@@ -11,7 +11,7 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 ## Problems, methods, and code you can run
 
 Each case follows the same five blocks: the business question, the data, the method and
-why that one, the result, and the code. What differs is what can be shown. Fourteen are
+why that one, the result, and the code. What differs is what can be shown. Fifteen are
 fully public, with repository, tests and results. Two describe doctoral research under
 peer review, so method is here and results are withheld until the journals rule. One
 runs on synthetic data, because the engagement behind it is under NDA. Each page says
@@ -177,6 +177,18 @@ which it is, at the top.
       Filtered historical simulation &middot; Back-testing &middot; Stress testing
     </p>
     <p><a href="clearing-margin-risk.html">Read the case </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="fleet-telematics.html">Fleet Telematics: Driving, Fuel, Maintenance and a Camera</a></h3>
+    <p>Which driving habits cost fuel once the car, road and weather are taken out, and what they are
+    worth in reais; a workshop alert tuned to the cost of a missed failure on Scania trucks; an int8
+    camera model that runs in the browser, and why its data cannot teach the task; and how big a
+    coaching trial must be.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Fixed-effects panel &middot; Cost-sensitive alerts &middot; ONNX int8
+    </p>
+    <p><a href="fleet-telematics.html">Read the case </a></p>
   </div>
 
   <div class="rh-card">

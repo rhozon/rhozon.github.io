@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Which driving habits cost fuel, which trucks are about to fail, and what an in-cab camera can see on the device. 22 million OBD-II samples, a fixed-effects panel, LightGBM with SHAP out of time, failure risk on Scania trucks with the challenge’s own cost matrix, an int8 MobileNetV2 that runs in the browser, and the power of a coaching trial randomised by branch.">
+
+<title>Fleet Telematics — Case Study – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../styles.css">
+<meta property="og:title" content="Fleet Telematics — Case Study">
+<meta property="og:description" content="Which driving habits cost fuel, which trucks are about to fail, and what an in-cab camera can see on the device. 22 million OBD-II samples, a fixed-effects panel, LightGBM with SHAP out of time, failure risk on Scania trucks with the challenge’s own cost matrix, an int8 MobileNetV2 that runs in the browser, and the power of a coaching trial randomised by branch.">
+<meta property="og:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Fleet Telematics — Case Study">
+<meta name="twitter:description" content="Which driving habits cost fuel, which trucks are about to fail, and what an in-cab camera can see on the device. 22 million OBD-II samples, a fixed-effects panel, LightGBM with SHAP out of time, failure risk on Scania trucks with the challenge’s own cost matrix, an int8 MobileNetV2 that runs in the browser, and the power of a coaching trial randomised by branch.">
+<meta name="twitter:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../experience.html"> 
+<span class="menu-text">Experience</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../portfolio/index.html"> 
+<span class="menu-text">Portfolio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../oquant.html"> 
+<span class="menu-text">Consulting</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../cv.html"> 
+<span class="menu-text">Full CV</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../pt/index.html"> 
+<span class="menu-text">PT</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Case Study 16 · Live, 28 November 2026
+</div>
+<section id="fleet-telematics-driving-behaviour-fuel-maintenance-and-an-in-cab-camera" class="level1">
+<h1>Fleet Telematics: Driving Behaviour, Fuel, Maintenance and an In-Cab Camera</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Fixed-effects panel · LightGBM · SHAP · Cost-sensitive alerts · MobileNetV2 · ONNX int8 · DuckDB · dbt · Spark · MLflow · Cluster-randomised design · 23 tests
+</p>
+</section>
+</div>
+<section id="the-business-question" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-business-question">The business question</h2>
+<p>A company that runs a connected fleet pays for diesel, for breakdowns on the road and for accidents. The telematics box and the camera in the cab already collect the data. Four questions turn it into money. Which driving habits raise fuel use once the vehicle, the road and the weather are taken out, and how much is a coaching programme worth in reais a month? Which trucks should go to the workshop this week, given that a missed failure costs far more than an early inspection? Can a small model spot a driver on the phone without sending any image out of the cab? And how many trucks, branches and weeks does it take to prove that coaching saved 3% to 5% of fuel?</p>
+</section>
+<section id="the-data" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-data">The data</h2>
+<p><strong>Driving and fuel.</strong> The Vehicle Energy Dataset (VED) logged 383 private cars in Ann Arbor, Michigan, from November 2017 to November 2018 with OBD-II loggers: <strong>22.4 million samples</strong> of GPS, speed, engine speed, load, air flow and fuel trims, about one every 0.6 seconds. The analysis keeps the 264 petrol cars, builds one row per trip, and keeps trips of at least 2 km and 3 minutes with fuel logged on 90% of the samples: <strong>10,577 trips of 194 cars</strong>, 10.2 L/100 km on average. Fuel comes from the mass air flow corrected by the fuel trims, as the dataset’s authors do.</p>
+<p><strong>Maintenance.</strong> The SCANIA Component X data, released for the IDA 2024 Industrial Challenge: operational readouts (counters and histograms of 14 anonymised variables) of <strong>23,550 trucks</strong> in training, 2,272 of which had Component X repaired during the study, plus validation and test files in which each truck’s history stops at a readout drawn at random, as it would when a model is used in practice.</p>
+<p><strong>Camera.</strong> The Driver Behavior Image Dataset (Mendeley Data, CC BY 4.0): <strong>464 photos</strong> of drivers in cars and buses in Bangladesh, in five classes (safe driving, turning, talking on the phone, texting, other activities). It has no drowsiness class and no driver id.</p>
+<p><strong>Diesel price.</strong> ANP’s weekly survey of retail prices, diesel S10, state by state, week ending 28 November 2026: <strong>R$ 7.24 per litre</strong> on average across the country.</p>
+</section>
+<section id="try-it" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="try-it">Try it</h2>
+<p>Set a driving profile and a fleet and see the predicted consumption and the diesel bill; follow a trip second by second with its harsh events; choose the alert threshold for the workshop and see what it catches and what it costs; run the camera model on this device, on example images or on your own webcam; and size the coaching trial. Nothing you enter or film leaves the page.</p>
+<link rel="stylesheet" href="../assets/case16/sim.css?v=1">
+<div id="flt-app" data-src="../assets/case16/data.json?v=1" data-base="../assets/case16/"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case16/core.js?v=1"></script>
+<script src="../assets/case16/sim.js?v=1"></script>
+</section>
+<section id="method" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="method">Method</h2>
+<p><strong>From samples to trips (DuckDB and dbt).</strong> The weekly CSV files go to Parquet with DuckDB. Four dbt models then do the rest in SQL: fuel rate from air flow, increments between samples at most 5 seconds apart, acceleration over a window of 1.5 to 3 seconds (samples arrive every 0.1 to 2 seconds, and a one-sample difference turns speed noise into false events), and one row per trip. A harsh brake is a deceleration beyond 3 m/s², a harsh launch an acceleration beyond 2.5 m/s², each counted once at its start. Idling is time stopped with the engine running; speeding is time above 113 km/h (70 mph). Road type comes from GPS alone: each cell of about 220 m is a highway, an arterial or a local street by the median speed of every car that drove through it. Temperature is the fleet’s median for the day, since fewer than half the cars log it. A PySpark job computes the same trip totals and a test checks that both give identical numbers.</p>
+<p><strong>Behaviour or condition?</strong> A rough driver in a big car on short winter trips burns more fuel for reasons that are not the driving. The panel regression of L/100 km on the four habits and speed variability, with <strong>fixed effects for each car and each month</strong> and controls for temperature (and its square around 18 °C), road mix, trip length, average speed and stops per km, compares each car with itself. Standard errors are clustered by car.</p>
+<p><strong>Prediction out of time.</strong> LightGBM, trained on November 2017 to July 2018 and scored on August to November 2018, is set against two baselines: the car’s own average and the fixed-effects panel. SHAP values show what drives each prediction.</p>
+<p><strong>Maintenance.</strong> Each readout gets the counters, the counters per unit of time in use and their change since the previous readout. Training uses every readout in the 48 time units before a repair and four earlier ones per truck; a binary LightGBM gives the probability of failure within 48 units. Folds are grouped by truck. Because the training rows over-represent failures, the alert threshold is chosen on a copy of the training trucks cut at a random readout, like the validation file, by <strong>minimising the challenge’s own cost matrix</strong> (an alert costs 7 to 10, a missed or late failure 200 to 500). The validation file is touched only at the end.</p>
+<p><strong>Camera.</strong> MobileNetV2 pretrained on ImageNet, with the last blocks and a new head fine-tuned in PyTorch on four random crops per image. With no driver id, images are grouped in <strong>capture blocks</strong> (EXIF time, a new block after 3 minutes without a photo or after 10 minutes): 20 blocks, and a five-fold cross-validation keeps every block whole, so each image is scored by a model that never saw its block. The model shipped to the page is one of these fold models, the one whose held-out blocks cover every class, so the example images in the app (from its 93 held-out images) are unseen too. The backbone’s first 14 blocks stay at their ImageNet weights and their output is computed once, which makes the training fast on a CPU. The model is exported to ONNX and quantized to int8 (static, per-channel, calibrated on training images). The repository has the Label Studio interface and a script that sends the images on which the model hesitates most (smallest margin between the two likeliest classes) to the next labelling round.</p>
+<p><strong>Coaching trial.</strong> Coaching is assigned by branch, so that drivers who share a yard do not contaminate the control group. The variance of a branch’s mean consumption combines the spread between trucks of the same model, the share of it that is between branches (ICC) and the week-to-week noise of one truck; a two-sided test at 5% gives the power. The week-to-week and between-truck variation come from VED. Schall and Mohnen (2017) ran this kind of field experiment with company drivers.</p>
+</section>
+<section id="results" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="results">Results</h2>
+<p><strong>Idling and speeding cost the most per unit; harsh events add up.</strong> Within the same car and month, ten more harsh brakes per 100 km add <strong>0.05 L/100 km (+0.5%)</strong>, ten more harsh launches 0.03 L/100 km (+0.3%), ten more percentage points of time idling <strong>+0.26 L/100 km (+2.6%)</strong> and ten more points of moving time above 113 km/h <strong>+0.41 L/100 km (+4.0%)</strong>; all are at least four standard errors from zero. Moving a driver from the 90th percentile of the fleet (59 harsh brakes and 104 harsh launches per 100 km, 35% of the time idling, 5% speeding) to the median would cut consumption by about <strong>9.8%</strong>: on 50 trucks running 10,000 km a month at 35 L/100 km, about <strong>R$ 138 thousand a month</strong> at today’s ANP price. That is the upper end; a fleet whose drivers are near the median has much less to gain.</p>
+<p><strong>Out of time, the model beats the car’s own average by 44%.</strong> On 2,029 trips of August to November 2018, the mean absolute error is <strong>0.80 L/100 km</strong> for LightGBM, 0.96 for the fixed-effects panel and 1.43 for the car’s average from earlier months (mean consumption 9.75). Average speed, engine size, engine speed and weight lead the SHAP ranking; among the habits, speed variability, harsh launches and idling come first.</p>
+<p><strong>Maintenance: a 20% cut against “inspect everything”, and the honest gap.</strong> On the 5,046 validation trucks (136 with a failure ahead), the threshold chosen on training data alone, <strong>0.180</strong>, alerts 3,577 trucks, catches <strong>124 of the 136</strong> failures and costs <strong>39,629</strong> under the challenge’s matrix, against 49,566 for alerting every truck and 57,400 for never alerting. The best threshold in hindsight would cost 39,249, so the choice made before seeing the validation file loses little. Discrimination is modest: AUC 0.79 on held-out training trucks cut at random readouts, <strong>0.64 on validation</strong>. With failures this rare and misses this expensive, the right policy alerts widely and lets the workshop sort: the value is in not missing failures, not in precision.</p>
+<p><strong>Camera: the pipeline works, this data set cannot teach the task.</strong> The int8 file is <strong>2.6 MB</strong> (8.9 MB in float), agrees with the float model on 92% of the held-out images, and one image takes <strong>21.0 ms</strong> on one CPU thread (24.7 ms in float). But on capture blocks it never saw, the model gets <strong>29% of images right</strong> (macro F1 0.32), below the 33% of always guessing the most common class. The reason is in the data: each class was photographed in its own sessions (the phone classes only in six of the 20 blocks, turning mostly in another run), so the scene gives the class away. A linear model on the ImageNet features shows it: <strong>51% with folds drawn at random, 15% with folds grouped by block</strong>. A random split would have reported more than three times the honest figure, and the model would have been recognising the bus, not the phone. This is why the split matters, and why a fleet needs its own labelled images, split by driver, before any accuracy claim. The camera tab shows the on-device part (loading, preprocessing, int8 inference, latency) with this model.</p>
+<p><strong>How big a trial.</strong> With 15 trucks per branch for 8 weeks, week-to-week variation of 10% and 12.8% between trucks of the same model, and an ICC of 0.1, detecting a <strong>5% saving needs 17 branches per arm, 4% needs 27 and 3% needs 48</strong>, for 80% power. Most of the noise is between branches and trucks, not between weeks, so adding weeks helps less than adding branches.</p>
+</section>
+<section id="limits" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limits">Limits</h2>
+<p>The fuel effects come from private petrol cars, not loaded diesel trucks: the simulator applies them as a percentage change, which is a reasonable order of magnitude for idling and speeding and a weaker one for harsh events, whose cost grows with mass. The panel separates behaviour from the car, the month, the weather and the road type, but a driver who brakes hard may also choose busier roads in ways the GPS cells do not capture. Fuel is computed from air flow, not measured at the pump. Scania’s variables are anonymised and the challenge notes that repair and readout frequencies may have been altered, so the costs are in the challenge’s units. The camera data set has few distinct drivers, no drowsiness class and no driver id; the capture-block split can still let a driver whose photos straddle two blocks appear on both sides. The trial planner assumes the coaching effect is the same in every branch.</p>
+</section>
+<section id="applied-to-your-business" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="applied-to-your-business">Applied to your business</h2>
+<p>This is the <a href="../oquant.html#packages">Custom Forecasting package</a> applied to fleet telematics. On your own trips, workshop records and cameras, the same pieces give a driver score that separates habit from route and vehicle, the reais at stake per habit, a workshop alert tuned to what a breakdown costs you, a camera model that runs on the device, and a coaching trial sized before it starts.</p>
+</section>
+<section id="code" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/fleet-telematics-analytics">github.com/rhozon/fleet-telematics-analytics</a>
+</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev,ml]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> fleet.cli ved        <span class="co"># VED to Parquet (DuckDB), then dbt build</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> fleet.cli drive      <span class="co"># panel, LightGBM out of time, SHAP (MLflow)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> fleet.cli scania     <span class="co"># failure risk and alert threshold</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> fleet.cli camera     <span class="co"># MobileNetV2, ONNX int8, latency, next labelling batch</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> fleet.cli anp        <span class="co"># diesel S10 prices</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> fleet.cli export     <span class="co"># data for the page</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="references" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Data: Oh, LeBlanc and Peng, Vehicle Energy Dataset (Apache-2.0); Scania CV AB, SCANIA Component X dataset, Swedish National Data Service (CC BY 4.0); Sahin Afridi et al., Driver Behavior Image Dataset, Mendeley Data (CC BY 4.0); ANP, Levantamento de Preços de Combustíveis, weekly series by state.</p>
+<ul>
+<li>Ayuso, M., Guillen, M. and Nielsen, J. P. (2019). Improving automobile insurance ratemaking using telematics: incorporating mileage and driver behaviour data. <em>Transportation</em>, 46(3), 735-752. <a href="https://doi.org/10.1007/s11116-018-9890-7">doi:10.1007/s11116-018-9890-7</a></li>
+<li>Barkenbus, J. N. (2010). Eco-driving: An overlooked climate change initiative. <em>Energy Policy</em>, 38(2), 762-769. <a href="https://doi.org/10.1016/j.enpol.2009.10.021">doi:10.1016/j.enpol.2009.10.021</a></li>
+<li>Guo, F. and Fang, Y. (2013). Individual driver risk assessment using naturalistic driving data. <em>Accident Analysis &amp; Prevention</em>, 61, 3-9. <a href="https://doi.org/10.1016/j.aap.2012.06.014">doi:10.1016/j.aap.2012.06.014</a></li>
+<li>Huang, Y., Ng, E. C. Y., Zhou, J. L., Surawski, N. C., Chan, E. F. C. and Hong, G. (2018). Eco-driving technology for sustainable road transport: A review. <em>Renewable and Sustainable Energy Reviews</em>, 93, 596-609. <a href="https://doi.org/10.1016/j.rser.2018.05.030">doi:10.1016/j.rser.2018.05.030</a></li>
+<li>Kharazian, Z., Lindgren, T., Magnússon, S., Steinert, O. and Andersson Reyna, O. (2025). SCANIA Component X dataset: a real-world multivariate time series dataset for predictive maintenance. <em>Scientific Data</em>, 12(1). <a href="https://doi.org/10.1038/s41597-025-04802-6">doi:10.1038/s41597-025-04802-6</a></li>
+<li>Lindgren, T., Steinert, O., Andersson Reyna, O., Kharazian, Z. and Magnússon, S. (2024). SCANIA Component X Dataset: A Real-World Multivariate Time Series Dataset for Predictive Maintenance. <em>Scania CV AB</em>. <a href="https://doi.org/10.5878/jvb5-d390">doi:10.5878/jvb5-d390</a></li>
+<li>Oh, G., Leblanc, D. J. and Peng, H. (2022). Vehicle Energy Dataset (VED), A Large-Scale Dataset for Vehicle Energy Consumption Research. <em>IEEE Transactions on Intelligent Transportation Systems</em>, 23(4), 3302-3312. <a href="https://doi.org/10.1109/TITS.2020.3035596">doi:10.1109/TITS.2020.3035596</a></li>
+<li>Ortega, J. D., Kose, N., Cañas, P., Chao, M. A., Unnervik, A., Nieto, M. et al.&nbsp;(2020). DMD: A Large-Scale Multi-modal Driver Monitoring Dataset for Attention and Alertness Analysis. <em>Lecture Notes in Computer Science</em>, 387-405. <a href="https://doi.org/10.1007/978-3-030-66823-5_23">doi:10.1007/978-3-030-66823-5_23</a></li>
+<li>Prytz, R., Nowaczyk, S., Rögnvaldsson, T. and Byttner, S. (2015). Predicting the need for vehicle compressor repairs using maintenance records and logged vehicle data. <em>Engineering Applications of Artificial Intelligence</em>, 41, 139-150. <a href="https://doi.org/10.1016/j.engappai.2015.02.009">doi:10.1016/j.engappai.2015.02.009</a></li>
+<li>Romera, E., Bergasa, L. M. and Arroyo, R. (2016). Need data for driver behaviour analysis? Presenting the public UAH-DriveSet. <em>2016 IEEE 19th International Conference on Intelligent Transportation Systems (ITSC)</em>, 387-392. <a href="https://doi.org/10.1109/ITSC.2016.7795584">doi:10.1109/ITSC.2016.7795584</a></li>
+<li>Sahin Afridi, A., Kafy, A., Nessa Moon, M. N. and Shakil, M. S. (2024). Driver Behavior Image Dataset. <em>Mendeley Data</em>. <a href="https://doi.org/10.17632/6y3g6vs2k4.2">doi:10.17632/6y3g6vs2k4.2</a></li>
+<li>Sandler, M., Howard, A., Zhu, M., Zhmoginov, A. and Chen, L. C. (2018). MobileNetV2: Inverted Residuals and Linear Bottlenecks. <em>2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition</em>, 4510-4520. <a href="https://doi.org/10.1109/CVPR.2018.00474">doi:10.1109/CVPR.2018.00474</a></li>
+<li>Schall, D. L. and Mohnen, A. (2017). Incentivizing energy-efficient behavior at work: An empirical investigation using a natural field experiment on eco-driving. <em>Applied Energy</em>, 185, 1757-1768. <a href="https://doi.org/10.1016/j.apenergy.2015.10.163">doi:10.1016/j.apenergy.2015.10.163</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrician &amp; Data Scientist · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

@@ -11,7 +11,7 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 ## Problemas, métodos e código que roda
 
 Cada caso segue os mesmos cinco blocos: a pergunta de negócio, os dados, o método e por
-que esse, o resultado e o código. O que muda é o que pode ser mostrado. Catorze são
+que esse, o resultado e o código. O que muda é o que pode ser mostrado. Quinze são
 totalmente públicos, com repositório, testes e resultados. Dois descrevem pesquisa
 de doutorado em avaliação por pares, então o método está aqui e os resultados ficam
 retidos até os periódicos se pronunciarem. Um roda sobre dados sintéticos, porque o
@@ -178,6 +178,18 @@ projeto por trás dele está sob NDA. Cada página diz qual é o caso, logo no t
       Simulação histórica filtrada &middot; Backtesting &middot; Teste de estresse
     </p>
     <p><a href="clearing-margin-risk.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="fleet-telematics.html">Telemetria de Frota: Condução, Consumo, Manutenção e Câmera</a></h3>
+    <p>Quais hábitos ao volante custam combustível depois de tirar o carro, a via e o clima, e quanto
+    valem em reais; um alerta de oficina ajustado ao custo de uma falha perdida em caminhões Scania; um
+    modelo de câmera int8 que roda no navegador, e por que sua base não ensina a tarefa; e o tamanho de
+    um teste de treinamento de motoristas.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Painel com efeitos fixos &middot; Alertas por custo &middot; ONNX int8
+    </p>
+    <p><a href="fleet-telematics.html">Ler o caso </a></p>
   </div>
 
   <div class="rh-card">
