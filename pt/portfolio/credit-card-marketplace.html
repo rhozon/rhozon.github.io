@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Chance de aprovação que diz a verdade, recomendação de cartões ponderada pela chance de aprovação e experimentos lidos com as checagens que pegam testes quebrados: a pesquisa de acesso a crédito do Fed de Nova York, um experimento de publicidade com 13,98 milhões de usuários e um teste de e-mail.">
+
+<title>Marketplace de Cartões: Chance de Aprovação, Recomendação e Experimentos — Estudo de Caso – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="Marketplace de Cartões: Chance de Aprovação, Recomendação e Experimentos — Estudo de Caso">
+<meta property="og:description" content="Chance de aprovação que diz a verdade, recomendação de cartões ponderada pela chance de aprovação e experimentos lidos com as checagens que pegam testes quebrados: a pesquisa de acesso a crédito do Fed de Nova York, um experimento de publicidade com 13,98 milhões de usuários e um teste de e-mail.">
+<meta property="og:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Marketplace de Cartões: Chance de Aprovação, Recomendação e Experimentos — Estudo de Caso">
+<meta name="twitter:description" content="Chance de aprovação que diz a verdade, recomendação de cartões ponderada pela chance de aprovação e experimentos lidos com as checagens que pegam testes quebrados: a pesquisa de acesso a crédito do Fed de Nova York, um experimento de publicidade com 13,98 milhões de usuários e um teste de e-mail.">
+<meta name="twitter:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Procurar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/index.html"> 
+<span class="menu-text">Início</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/experience.html"> 
+<span class="menu-text">Experiência</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/research.html"> 
+<span class="menu-text">Pesquisa</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/portfolio/index.html"> 
+<span class="menu-text">Portfólio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/teaching.html"> 
+<span class="menu-text">Ensino</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/oquant.html"> 
+<span class="menu-text">Consultoria</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV Completo</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/contact.html"> 
+<span class="menu-text">Contato</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">EN</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Estudo de Caso 17 · No ar, 28 de novembro de 2026
+</div>
+<section id="marketplace-de-cartões-chance-de-aprovação-recomendação-e-experimentos" class="level1">
+<h1>Marketplace de Cartões: Chance de Aprovação, Recomendação e Experimentos</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Métricas de funil em SQL · Classes latentes · Calibração · Probit com seleção amostral · Ranking por valor esperado · SRM · CUPED · Método delta · mSPRT · Holm · X- e DR-learners · Qini · PySpark · Delta · MLflow · Bundle do Databricks · Python · JavaScript · 20 testes
+</p>
+</section>
+</div>
+<section id="a-pergunta-de-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-pergunta-de-negócio">A pergunta de negócio</h2>
+<p>Um marketplace de cartões mostra ao consumidor ofertas de vários emissores. O consumidor quer saber qual cartão vale a pena para ele e se vai ser aprovado; um pedido negado custa uma consulta ao bureau e a confiança dele no site. O produto precisa de três coisas: uma chance de aprovação que diga a verdade (calibrada), uma recomendação que pese o valor do cartão contra a chance de consegui-lo, e uma forma confiável de saber se cada mudança no produto funcionou. Este caso responde às três com dados públicos.</p>
+</section>
+<section id="os-dados" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="os-dados">Os dados</h2>
+<ul>
+<li><strong>Fed de Nova York, SCE Credit Access Survey</strong> (microdados, outubro de 2013 a outubro de 2025): 39.025 entrevistas com 17.904 pessoas, três ondas por ano. Se a pessoa pediu cartão nos últimos 12 meses, se foi aprovada, aprovada em parte ou negada, se deixou de pedir por esperar uma negativa, a faixa de score que ela declara, saldo no cartão, atrasos, e a chance que ela mesma se dá de ser aprovada. O arquivo não tem renda, idade nem escolaridade, então os modelos não usam nenhuma.</li>
+<li><strong>Criteo Uplift v2.1</strong> (Diemert et al., 2021): um experimento de publicidade com 13.979.592 usuários, 85% expostos, com visitas, conversões e 12 variáveis anteriores ao tratamento. A licença (CC BY-NC-SA 4.0) só permite agregados, que é tudo o que esta página mostra.</li>
+<li><strong>Teste de e-mail Hillstrom</strong> (2008): 64 mil clientes receberam um e-mail masculino, um feminino ou nenhum.</li>
+<li><strong>Base de reclamações da CFPB</strong> (API, 366.831 reclamações sobre cartão) para a métrica de proteção, e <strong>FRED</strong> para a parcela de bancos apertando o crédito de cartão e o juro médio.</li>
+</ul>
+</section>
+<section id="experimente" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
+<p>Escolha um perfil e veja a chance de aprovação e os cartões ordenados por valor esperado; dimensione um experimento; leia um teste real de 13,98 milhões de usuários com suas checagens; acompanhe o funil desde 2013.</p>
+<link rel="stylesheet" href="../../assets/case17/sim.css?v=1">
+<div id="ccm-app" data-src="../../assets/case17/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case17/sim.js?v=1"></script>
+<p>A chance, o valor dos cartões, o tamanho de amostra e a estatística do mSPRT desta página são calculados por uma tradução do Python, conferida contra ele em 46 casos a cada push.</p>
+</section>
+<section id="método-e-por-que-este" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="método-e-por-que-este">Método, e por que este</h2>
+<p><strong>Uma métrica norte, definida uma vez.</strong> Pedidos de cartão aprovados por pessoa com necessidade de crédito (pediu algum crédito, ou não pediu por esperar negativa). As entradas são a taxa de pedido, a taxa de aprovação e a taxa de desistência; negativas por 100 pedidos e reclamações por pedido negado são métricas de proteção. As definições ficam num arquivo SQL versionado que roda no DuckDB aqui e como Databricks SQL no bundle; um teste confere o SQL contra o código em pandas. Os segmentos de comportamento vêm de um modelo de classes latentes (mistura de variáveis de Bernoulli ajustada por EM, cinco classes pelo BIC), nomeados por uma regra escrita.</p>
+<p><strong>Chance que se sustenta um ano depois.</strong> Três modelos preveem a aprovação entre quem pediu: um logit com splines, um gradient boosting obrigado a subir com a faixa de score, e um logit pequeno com as sete perguntas que o visitante consegue responder, que é o que a página usa. Eles são treinados até outubro de 2022, calibrados em 2023 e testados em 2024 e 2025, um período que nunca viram. Calibração é o critério principal (Niculescu-Mizil e Caruana, 2005; Guo et al., 2017): curva de confiabilidade, Brier, erro esperado de calibração, intercepto e inclinação de calibração; um mapa isotônico ajustado em 2023 é conferido no teste. A página mostra a chance com a taxa de aprovação observada da sua faixa (baixa abaixo de 75%, média até 90%, alta acima).</p>
+<p><strong>Quem não pede.</strong> Só se vê a aprovação de quem pediu, e essas pessoas não são uma amostra aleatória (Heckman, 1979). Um probit com seleção amostral (Van de Ven e Van Praag, 1981), ajustado por máxima verossimilhança, modela juntos o pedido e a aprovação; a chance de precisar de US$ 2.000 no mês seguinte entra só na equação do pedido. Ele dá a chance de aprovação dos 3,3% que não pediram por esperar uma negativa (Jappelli, 1990). A versão em duas etapas, mais rápida, deu coeficiente de Mills de 2,5, fora do intervalo que uma correlação pode ter; por isso aparece no relatório e não é usada.</p>
+<p><strong>Crença contra resultado.</strong> A pesquisa pergunta a chance que a pessoa acha que tem de ser aprovada. O painel acompanha as pessoas, então a chance declarada pode ser comparada com o resultado que a mesma pessoa relata numa onda seguinte: 3.774 pares.</p>
+<p><strong>O valor de um cartão, ponderado pela chance.</strong> Valor no primeiro ano = recompensa sobre o gasto mensal, menos a anuidade, menos os juros sobre o saldo rotativo (num ponto da faixa de juros do cartão definido pela faixa de score), com os meses iniciais a 0%. Valor esperado = chance x valor menos (1 menos chance) x o custo de uma negativa. Não pedir vale zero, então um cartão só aparece se superar isso. Tarifas e juros são onde está o custo do cartão para a maioria dos consumidores (Agarwal et al., 2015).</p>
+<p><strong>Ler um experimento: checagens primeiro.</strong> Divisão observada contra a planejada (Fabijan et al., 2019); um A/A dentro do controle; diferenças padronizadas das 12 variáveis anteriores ao tratamento, e um classificador que tenta prever o braço por elas, contra o mesmo classificador com rótulos embaralhados. Depois o efeito com intervalo de 95%, métricas de razão pelo método delta, ajuste por regressão nas variáveis anteriores (CUPED; Deng et al., 2013; Lin, 2013), Holm entre métricas, e o tamanho de amostra que cada efeito mínimo pede (Kohavi, Tang e Xu, 2020). A espiada é simulada em usuários reais do controle (A/A, 300 repetições, de 1 a 100 olhadas): o teste fixo parado no primeiro p &lt; 0,05 contra o mSPRT sempre válido (Johari et al., 2022) e sua sequência de confiança (Howard et al., 2021). O efeito por usuário vem de X- e DR-learners (Künzel et al., 2019; Kennedy, 2023) treinados em 400 mil usuários e julgados em outros 200 mil pela curva Qini e pelo efeito dentro dos 10%, 25% e 50% do topo. O plano de análise está no repositório.</p>
+<p><strong>Pipeline.</strong> O experimento roda como job PySpark (bronze, prata, ouro); a tabela ouro guarda as somas por braço, o bastante para toda a leitura. A mesma camada ouro é escrita pelo DuckDB e pelo pacote deltalake como tabelas Delta, e um teste confere que os dois caminhos batem. O MLflow registra o modelo de aprovação e sua calibração. Um Databricks Asset Bundle define quatro jobs (ingestão, métricas, leitura, retreino depois de cada onda da pesquisa); o CI valida a estrutura. Uma página de leitura para o gerente de produto é escrita por regras fixas a partir dos resultados.</p>
+</section>
+<section id="resultado" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="resultado">Resultado</h2>
+<p><strong>O funil.</strong> Metade dos entrevistados precisa de crédito num ano e cerca de um quarto pede cartão. A aprovação entre quem pediu caiu de 83,6% em 2019 para 78,1% em 2025, e as negativas por 100 pedidos subiram de 19,6 em 2023 para 21,9 em 2025. A métrica norte caiu de 0,43 em 2019 para 0,35 em 2021 e estava em 0,40 em 2025. Por faixa de score a distância é grande: quem está abaixo de 620 é aprovado em 38% dos pedidos e quem está acima de 760, em 98%; 19% das pessoas abaixo de 620 deixaram de pedir por esperar negativa, contra 0,2% acima de 760. Cinco segmentos: estáveis com score alto (42%), estáveis (24%), em busca de crédito (18%, aprovados em 84%), desistentes (9%, aprovados em 35%) e no limite (7%, a maioria com cartão estourado ou atraso, aprovados em 52%).</p>
+<p><strong>A chance se sustenta fora do tempo.</strong> Em 1.525 pedidos de 2024 e 2025, o logit pequeno da página tem AUC de 0,868 (0,844 a 0,888) e Brier de 0,098, contra 0,142 da taxa média. A inclinação de calibração é 0,90 e o erro esperado de calibração, 2,2 pontos; o mapa isotônico leva a inclinação a 0,95 sem mudar o Brier. O logit com splines empata (AUC 0,868, Brier 0,100) e o gradient boosting monotônico fica um pouco atrás (0,858, 0,101): com sete respostas de pesquisa, um modelo mais rico não tem o que acrescentar. Usar só a taxa de aprovação da faixa de score dá 0,843 e 0,105. No teste, os pedidos mostrados como “alta” (57% deles) foram aprovados em 97,1% das vezes (95,8% a 98,0%), “média” em 84,2% e “baixa” em 58,1%. Previsto e observado ficam a menos de 3 pontos em toda faixa de score com mais de 100 pedidos no teste (os 37 que não sabiam o score: 73% previsto, 78% observado) e entre as pessoas financeiramente frágeis (64,2% contra 65,0%).</p>
+<p><strong>Os desistentes seriam, na maioria, negados.</strong> Aplicar a eles o modelo de quem pediu diz que 54% seriam aprovados. Corrigindo a seleção, 23%: a correlação entre pedir e ser aprovado é 0,86, ou seja, quem pede é quem tende a ser aprovado. Só 6,6% dos desistentes têm chance acima de 50%. O crescimento de mostrar a chance antes do pedido é menor do que o modelo ingênuo promete, e fica sobretudo nas faixas de 620 a 760 (28% a 46%). A correlação é identificada por uma variável de exclusão e pela forma do probit, então este número tem a maior margem da página.</p>
+<p><strong>As pessoas erram a própria chance, e esse é o argumento para mostrá-la.</strong> Quem disse ter chance abaixo de 50% (em média 14%) foi aprovado em 56% das vezes quando pediu depois; o modelo dizia 65%. O Brier do modelo nesses 3.774 pares é 0,088; o das próprias pessoas, 0,135. Entre todos que declaram uma chance, o quinto mais pessimista em relação ao modelo (53 pontos abaixo dele) deixou de pedir por medo da negativa em 11,4% dos casos, contra 0,5% no quinto do meio.</p>
+<p><strong>Recomendação.</strong> A pesquisa não diz qual cartão foi pedido, então a chance é a mesma para todos os cartões de um perfil: ela não reordena os cartões, ela decide se vale recomendar algum. Em 3.000 perfis tirados das respostas, ordenar por valor ignorando a chance deixa US$ 58 por ano por pessoa na mesa, tudo por recomendar um cartão quando não pedir seria melhor (37% dos perfis); escolher o cartão de maior recompensa deixa US$ 352, e o de menor juro, US$ 553.</p>
+<p><strong>O experimento: a divisão passa, o balanço não.</strong> 85,0000% dos usuários ficaram no tratamento (p = 0,999), e a diferença do A/A no controle é 0,06 ponto (p = 0,04; uma divisão em vinte cai aí por acaso, e a simulação de espiada com uma olhada dá 5,7%, como deve). Mas sete das 12 variáveis diferem em mais de 0,02 desvio padrão (até 0,049), e um classificador prevê o braço com AUC de 0,508 em usuários separados, acima de 0,502, o máximo que alcança com rótulos embaralhados. A publicidade sobe as visitas de 3,82% para 4,85%, 1,03 ponto (1,01 a 1,06); ajustado pelas variáveis, 0,70 ponto (0,67 a 0,72). O ajuste corta a variância em 25%, mas aqui também corrige um desbalanceamento, então os dois números divergem muito além dos seus erros. A direção é segura; o tamanho não, até alguém conferir o registro de atribuição. A leitura diz exatamente isso. A conversão sobe 0,12 ponto (59% relativo), e as conversões por visita de 5,07% para 6,36% (método delta); todas passam por Holm.</p>
+<p><strong>Espiada.</strong> Olhar um teste A/A 10 vezes e parar no primeiro p &lt; 0,05 declara um vencedor em 20% dos testes; 100 vezes, em 40%. O mSPRT fica em 1,7% ou menos com qualquer número de olhadas. O preço: no efeito real, o teste fixo cruzaria primeiro com 15 mil usuários e o mSPRT com 50 mil.</p>
+<p><strong>Quem responde.</strong> Tratar os 10% de usuários do topo pelo X-learner rende 67 visitas a mais por mil tratados, contra 13 tratando ao acaso; o DR-learner dá 62. Metade do ganho de tratar todo mundo vem de cerca de um décimo dos usuários. Os dois foram treinados nos dados desbalanceados, então a ordem merece mais confiança que o tamanho.</p>
+<p><strong>Hillstrom.</strong> Os braços estão balanceados (p = 0,90). O e-mail masculino sobe as visitas em 7,6 pontos e o feminino em 4,5; a conversão em 0,68 e 0,31 ponto; o gasto em US$ 0,77 e US$ 0,42 por cliente. Os seis passam por Holm. O ajuste pelo período anterior corta a variância em 3% nas visitas e quase nada no gasto, e o gasto já vem limitado a US$ 499 na fonte (12 dos 578 compradores estão no limite), então winsorizar no percentil 99 não muda nada. O CUPED vale o quanto as covariáveis preveem, e aqui elas preveem pouco.</p>
+</section>
+<section id="limites" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limites">Limites</h2>
+<p>A pesquisa traz faixa de score e resultado declarados pela pessoa, não dados de bureau, e não diz qual cartão ou emissor foi pedido, então a chance é a de um pedido genérico de cartão, não de um cartão específico. Os termos dos cartões na calculadora são exemplos, não produtos reais: as planilhas Terms of Credit Card Plans da CFPB, a fonte planejada de termos reais, recusaram o download automatizado no dia em que o caso foi construído, então nenhum catálogo real é ordenado aqui. A checagem de equidade compara a calibração pelos grupos que os dados têm (faixa de score, fragilidade financeira, casa própria), no espírito de Fuster et al.&nbsp;(2022); renda, idade e atributos protegidos não estão no arquivo, e nada aqui afirma conformidade com regra de crédito. O modelo de seleção depende de uma variável de exclusão. A recomendação nunca foi testada online; os números de arrependimento comparam regras sob o mesmo modelo e os mesmos termos. O experimento da Criteo falha na checagem de balanço; o efeito ajustado é a melhor estimativa, não uma certeza.</p>
+</section>
+<section id="aplicado-ao-seu-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="aplicado-ao-seu-negócio">Aplicado ao seu negócio</h2>
+<p>Para um marketplace, uma financeira ou um emissor de cartão, as mesmas peças rodam nos seus dados: chance de aprovação calibrada nas suas decisões e mostrada em faixas que cumprem o que prometem, recomendações que sabem quando não recomendar, e uma leitura de experimento que confere o teste antes de anunciar o ganho. Começa pelo <a href="../oquant.html#packages">Diagnóstico de Dados e IA</a> e roda no seu ambiente.</p>
+</section>
+<section id="código" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="código">Código</h2>
+<p>
+<a class="rh-btn rh-btn-primary" href="../../assets/credit-card-marketplace-paper.pdf">Ler o artigo (PDF, em inglês)</a>
+<a class="rh-btn" href="https://github.com/rhozon/credit-card-marketplace-analytics">github.com/rhozon/credit-card-marketplace-analytics</a>
+</p>
+<p>Com Python 3.11 ou mais novo:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> ccm.cli all                 <span class="co"># dados em ~/data/card-marketplace</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> ccm.report                  <span class="co"># a leitura do experimento</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> tests/check_js.js                <span class="co"># os cálculos da página = Python</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A suíte tem <strong>20 testes</strong> (o de PySpark roda no CI, com Java), e o CI também roda as 46 checagens do JavaScript contra o Python a cada push.</p>
+</section>
+<section id="referências" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="referências">Referências</h2>
+<p>Dados: Survey of Consumer Expectations, Credit Access Survey, © 2013-2026 Federal Reserve Bank of New York (FRBNY), usado conforme seus termos; o FRBNY não se responsabiliza por esta análise e interpretação. Criteo Uplift Prediction Dataset v2.1 (CC BY-NC-SA 4.0). Kevin Hillstrom, MineThatData E-Mail Analytics and Data Mining Challenge (2008). CFPB Consumer Complaint Database. FRED, Federal Reserve Bank of St.&nbsp;Louis (DRTSCLCC, TERMCBCCINTNS).</p>
+<ul>
+<li>Agarwal, S., Chomsisengphet, S., Mahoney, N. and Stroebel, J. (2015). Regulating Consumer Financial Products: Evidence from Credit Cards. <em>The Quarterly Journal of Economics</em>, 130(1), 111-164. <a href="https://doi.org/10.1093/qje/qju037">doi:10.1093/qje/qju037</a></li>
+<li>Deng, A., Xu, Y., Kohavi, R. and Walker, T. (2013). Improving the sensitivity of online controlled experiments by utilizing pre-experiment data. <em>Proceedings of the sixth ACM international conference on Web search and data mining</em>, 123-132. <a href="https://doi.org/10.1145/2433396.2433413">doi:10.1145/2433396.2433413</a></li>
+<li>Diemert, E., Betlei, A., Renaudin, C., Amini, M. R., Gregoir, T. and Rahier, T. (2021). A Large Scale Benchmark for Individual Treatment Effect Prediction and Uplift Modeling. <em>arXiv</em>. <a href="https://doi.org/10.48550/arXiv.2111.10106">doi:10.48550/arXiv.2111.10106</a></li>
+<li>Fabijan, A., Gupchup, J., Gupta, S., Omhover, J., Qin, W., Vermeer, L. et al.&nbsp;(2019). Diagnosing Sample Ratio Mismatch in Online Controlled Experiments. <em>Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery &amp; Data Mining</em>, 2156-2164. <a href="https://doi.org/10.1145/3292500.3330722">doi:10.1145/3292500.3330722</a></li>
+<li>Fuster, A., Goldsmith-Pinkham, P., Ramadorai, T. and Walther, A. (2022). Predictably Unequal? The Effects of Machine Learning on Credit Markets. <em>The Journal of Finance</em>, 77(1), 5-47. <a href="https://doi.org/10.1111/jofi.13090">doi:10.1111/jofi.13090</a></li>
+<li>Guo, C., Pleiss, G., Sun, Y. and Weinberger, K. Q. (2017). On Calibration of Modern Neural Networks. <em>arXiv</em>. <a href="https://doi.org/10.48550/arXiv.1706.04599">doi:10.48550/arXiv.1706.04599</a></li>
+<li>Heckman, J. J. (1979). Sample Selection Bias as a Specification Error. <em>Econometrica</em>, 47(1), 153. <a href="https://doi.org/10.2307/1912352">doi:10.2307/1912352</a></li>
+<li>Howard, S. R., Ramdas, A., McAuliffe, J. and Sekhon, J. (2021). Time-uniform, nonparametric, nonasymptotic confidence sequences. <em>The Annals of Statistics</em>, 49(2), 1055-1080. <a href="https://doi.org/10.1214/20-AOS1991">doi:10.1214/20-AOS1991</a></li>
+<li>Jappelli, T. (1990). Who is Credit Constrained in the U. S. Economy?. <em>The Quarterly Journal of Economics</em>, 105(1), 219. <a href="https://doi.org/10.2307/2937826">doi:10.2307/2937826</a></li>
+<li>Johari, R., Koomen, P., Pekelis, L. and Walsh, D. (2022). Always Valid Inference: Continuous Monitoring of A/B Tests. <em>Operations Research</em>, 70(3), 1806-1821. <a href="https://doi.org/10.1287/opre.2021.2135">doi:10.1287/opre.2021.2135</a></li>
+<li>Kennedy, E. H. (2023). Towards optimal doubly robust estimation of heterogeneous causal effects. <em>Electronic Journal of Statistics</em>, 17(2), 3008-3049. <a href="https://doi.org/10.1214/23-EJS2157">doi:10.1214/23-EJS2157</a></li>
+<li>Kohavi, R., Tang, D. and Xu, Y. (2020). <em>Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing</em>. Cambridge University Press. <a href="https://doi.org/10.1017/9781108653985">doi:10.1017/9781108653985</a></li>
+<li>Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). Metalearners for estimating heterogeneous treatment effects using machine learning. <em>Proceedings of the National Academy of Sciences</em>, 116(10), 4156-4165. <a href="https://doi.org/10.1073/pnas.1804597116">doi:10.1073/pnas.1804597116</a></li>
+<li>Lin, W. (2013). Agnostic notes on regression adjustments to experimental data: Reexamining Freedman’s critique. <em>The Annals of Applied Statistics</em>, 7(1), 295-318. <a href="https://doi.org/10.1214/12-AOAS583">doi:10.1214/12-AOAS583</a></li>
+<li>Niculescu-Mizil, A. and Caruana, R. (2005). Predicting good probabilities with supervised learning. <em>Proceedings of the 22nd international conference on Machine learning - ICML ’05</em>, 625-632. <a href="https://doi.org/10.1145/1102351.1102430">doi:10.1145/1102351.1102430</a></li>
+<li>Van de Ven, W. P. M. M. and Van Praag, B. M. S. (1981). The demand for deductibles in private health insurance. <em>Journal of Econometrics</em>, 17(2), 229-252. <a href="https://doi.org/10.1016/0304-4076(81)90028-2">doi:10.1016/0304-4076(81)90028-2</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrista &amp; Cientista de Dados · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
