@@ -1,0 +1,221 @@
+---
+title: ""
+pagetitle: "Experimentação Bayesiana e ML Causal para um Produto de Assinatura — Estudo de Caso"
+description: "Como ler, planejar e aprender com testes A/B: decisões bayesianas com perda esperada, o que a espiada faz, priors aprendidos de 32 mil experimentos reais, quem responde a um tratamento com ML causal em dados randomizados, e retenção, valor do cliente e surrogate index num produto de assinatura."
+toc: false
+lang: pt-BR
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Estudo de Caso 18 · No ar, 28 de novembro de 2026</div>
+# Experimentação Bayesiana e ML Causal para um Produto de Assinatura
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Beta-Binomial · Perda esperada · ROPE · mSPRT · Bayes empírico · Erros tipo S e M · Meta-learners · Causal forest (grf) · Qini · GATES · sBG · Surrogate index · DuckDB SQL · Python · R · JavaScript · 24 testes
+</p>
+:::
+
+::: {.rh-section}
+## A pergunta de negócio
+
+Um produto de assinatura roda testes o tempo todo: um onboarding novo, um preço, um paywall, uma
+mensagem. Para cada um, o gerente de produto pergunta quatro coisas. A variante é melhor, e com que
+certeza? Quanto tempo o teste precisa rodar? A quem ela ajuda, para chegar só a eles? E um ganho de
+conversão nesta semana ainda vai estar na receita e na retenção daqui a seis meses?
+
+Este caso responde a cada pergunta com o método que um time de ciência de dados defenderia, e mostra
+as armadilhas que fazem times lançarem mudanças que não funcionam.
+
+**Os dados de assinatura são simulados, para que a resposta certa seja conhecida.** Os experimentos
+reais vêm de arquivos públicos: 32 mil testes de manchete, uma campanha de e-mail e um experimento de
+publicidade.
+:::
+
+::: {.rh-section}
+## Os dados
+
+* **Upworthy Research Archive** (Matias et al., 2021): 32.487 testes randomizados de manchetes e
+  imagens feitos por um site de notícias de 2013 a 2015. Os autores dividiram o arquivo em partes
+  exploratória, confirmatória e de holdout; este caso aprende com a exploratória (4.873 testes) e
+  confere no holdout (4.871).
+* **Experimento de e-mail de Hillstrom** (2008): 64 mil clientes que receberam ao acaso um e-mail
+  masculino, um feminino ou nada; visitas, conversões e gasto nas duas semanas seguintes.
+* **Criteo Uplift** (Diemert et al., 2018): 13,9 milhões de usuários expostos ou não à publicidade,
+  ao acaso. Usa-se uma amostra aleatória de 1 milhão e só agregados são mostrados, como pede a licença.
+* **Um simulador de assinatura**: usuários com idade, objetivo, canal, dispositivo e sessões na
+  primeira semana; teste grátis de 14 dias, plano mensal e cancelamento que varia entre usuários. Dois
+  experimentos rodam nele: onboarding com coach, que ajuda quem quase não usa o app na primeira
+  semana, e desconto no primeiro mês, que aumenta a conversão com usuários que cancelam logo.
+:::
+
+::: {.rh-section}
+## Experimente
+
+Informe os usuários e as conversões de um teste e leia a decisão; veja o que olhar o teste todo dia
+faz com ele; planeje a duração com poder clássico e com garantia bayesiana; veja quanto encolhem os
+vencedores de 4.871 testes reais; compare métodos que escolhem quem tratar em três experimentos; e
+acompanhe retenção, valor do cliente e o surrogate index.
+
+```{=html}
+<link rel="stylesheet" href="../../assets/case18/sim.css?v=1">
+<div id="abx-app" data-src="../../assets/case18/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case18/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## O método, e por que esse
+
+**Uma decisão, não um p-valor.** A taxa de conversão de cada braço recebe uma distribuição Beta a
+posteriori. A leitura dá a chance de a variante ser melhor e a perda esperada de cada escolha: quanto
+de conversão se perde, em média, se a escolha estiver errada. As duas têm fórmula exata, sem
+amostragem, então a página calcula os mesmos números que o Python. Uma região de equivalência prática
+(Kruschke, 2018) separa "melhor", "pior", "igual na prática" e "ainda não". Um fator de Bayes confere
+se os usuários foram divididos como planejado (Fabijan et al., 2019). A receita, com sua cauda longa
+de zeros e grandes compradores, onde médias enganam (Azevedo et al., 2020), é lida com o bootstrap
+bayesiano (Rubin, 1981).
+
+**A espiada, simulada.** Testes com e sem efeito real são olhados de 1 a 20 vezes. Quatro regras são
+comparadas: o teste fixo lido uma vez no fim, o mesmo teste parado no primeiro p < 0,05, a regra
+bayesiana parada na primeira chance acima de 97,5%, e o mSPRT, o teste sequencial sempre válido
+(Johari et al., 2022).
+
+**Priors do arquivo.** Em cada teste do Upworthy, dois braços são sorteados e a diferença na taxa de
+clique é medida em log-odds, próximo do lift relativo. Entre testes, as diferenças verdadeiras seguem
+um prior aprendido do arquivo por Bayes empírico: uma mistura de duas normais centradas em zero, uma
+para os muitos efeitos pequenos e outra para os poucos grandes. Com ele cada estimativa é encolhida,
+os "vencedores" são corrigidos, e a chance de sinal errado (tipo S) e o exagero (tipo M) de um
+resultado significativo são medidos por tamanho de teste (Gelman e Carlin, 2014). O mesmo prior
+define a garantia do planejador: a chance de um teste de certa duração terminar com uma decisão
+confiante e correta, ao lado do poder clássico, com ou sem redução de variância por uma covariável
+anterior ao teste (CUPED; Deng et al., 2013), seguindo a prática de Kohavi, Tang e Xu (2020).
+
+**Quem tratar, em dados randomizados.** Cinco meta-learners (S, T, X, DR e R; Künzel et al., 2019;
+Kennedy, 2023; Nie e Wager, 2021) com gradient boosting, em validação cruzada para que o efeito de
+nenhum usuário seja previsto por um modelo que o viu, e a causal forest do grf em R (Athey,
+Tibshirani e Wager, 2019). Onde a verdade é desconhecida, as previsões são julgadas pelo que fazem: a
+curva Qini, o melhor preditor linear e o efeito médio por quintil (Chernozhukov, Demirer, Duflo e
+Fernández-Val, 2018), e o ganho de tratar os 10%, 25% ou 50% do topo.
+
+**Da conversão à receita.** Sobrevivência dos assinantes pagantes por braço; o modelo beta-geométrico
+deslocado (Fader e Hardie, 2007) para o valor do cliente em 36 meses, com intervalo por bootstrap; e
+o surrogate index (Athey, Chetty, Imbens e Kang, 2019), que prevê a retenção em seis meses a partir
+das duas primeiras semanas para ler o teste cedo, conferido contra a verdade em seis meses. O growth
+accounting mensal (assinantes novos, retidos e perdidos, e o quick ratio) roda em DuckDB SQL.
+
+**Um resumo que o gerente de produto lê.** A leitura também sai como um texto curto, escrito por
+regras, e uma conferência garante que todo número do texto vem do resultado.
+:::
+
+::: {.rh-section}
+## Resultado
+
+**O coach funciona, e a leitura diz com que certeza.** No teste simulado, 33,9% de 19.880 usuários do
+controle e 38,1% de 20.120 usuários com coach viraram pagantes. A diferença fica entre 3,3 e 5,2
+pontos (95%); o efeito verdadeiro é 4,0. A receita em doze meses sobe US$ 10,00 por usuário que se
+cadastrou (US$ 7,78 a US$ 12,16).
+
+**A espiada cria vencedores falsos, bayesiana ou não.** Sem efeito real e com 10 mil usuários por
+braço, ler uma vez no fim declara vencedor em 4,4% dos testes. Olhar 20 vezes e parar no primeiro
+p < 0,05 declara em 24%, e a regra bayesiana que para no primeiro 97,5% faz o mesmo: 24%. O mSPRT
+segura os falsos vencedores abaixo de 1%, a um preço: com lift real de 1 ponto ele detecta 29% dos
+efeitos, contra 63% do teste fixo. Uma regra de parada combinada antes protege o time; a escolha da
+estatística, não.
+
+**A maioria dos efeitos é pequena, e os vencedores exageram.** O prior do arquivo põe 60% dos testes
+numa faixa estreita em torno de zero (desvio-padrão de cerca de 15% em lift relativo) e 40% numa larga
+(cerca de 45%). Reestimado no holdout, quase não muda (55%, 15% e 44%), e prevê que 22,7% dos testes
+do holdout sejam significativos, contra 24,5% observados. Dos 4.871 testes do holdout, 1.193 são
+significativos a 5%; o lift observado médio deles é 1,6 vez o encolhido. Benjamini-Hochberg mantém
+554 e a regra bayesiana com o prior do arquivo, 578. No quinto mais ruidoso dos testes, um resultado
+significativo tem o sinal errado 7,7% das vezes e exagera o efeito 2,3 vezes; no quinto mais preciso,
+1,4% e 1,2 vez.
+
+**O efeito muda entre usuários, e o método certo acha quem responde.** No simulador, onde o efeito
+verdadeiro de cada usuário é conhecido, os learners X e R cortam em um terço o erro do efeito em
+relação a supor a média para todos (1,8 e 1,9 ponto, contra 2,8); o T-learner e a causal forest
+ficam piores que a média aqui. O efeito por quintil da previsão do R-learner vai de 0,5 ponto a 7,5. No
+Criteo, quase todo o ganho está num quinto dos usuários: o efeito do quintil de cima é 4,1 pontos e os
+outros quatro ficam em 0,2 ponto ou menos, então tratar os 10% do topo rende 85% das visitas ganhas
+tratando todos. No Hillstrom o e-mail ajuda todo mundo (6,1 pontos a mais de visitas em média, de 4,6
+no quintil mais baixo a 7,8 no mais alto), então focar economiza envios, não resultado.
+
+**Ganho de conversão não é ganho de receita.** O coach sobe a conversão em 4,3 pontos e segura os
+assinantes por mais tempo: o valor em 36 meses por assinante vai de US$ 256 a US$ 275, e a receita
+em doze meses por usuário de US$ 56,03 a US$ 67,11. O desconto sobe mais a conversão, 6,3 pontos, mas
+os assinantes a mais saem logo: o valor por assinante cai de US$ 259 para US$ 219 e a receita em doze
+meses por usuário de US$ 56,75 para US$ 52,88. O surrogate index, lido em duas semanas, diz que o
+desconto aumenta a retenção em seis meses em 2,0 pontos; a verdade é -0,3. Para o coach ele diz 1,3,
+contra 2,8 verdadeiros. É um sinal antecipado útil quando o tratamento age pelo engajamento, e
+enganoso quando o tratamento muda quem converte.
+:::
+
+::: {.rh-section}
+## Limites
+
+Os dados de assinatura são simulados: os parâmetros estão no código, e os resultados que dependem
+deles estão marcados como tal. O arquivo é de testes de manchete sobre taxa de clique, não de um
+produto de saúde; o prior aparece como o método para um time aprender o próprio prior com os próprios
+testes. O Criteo é usado numa amostra de 1 milhão de linhas e o efeito é sobre visitas, não
+conversões, raras demais numa amostra para uma leitura estável. A causal forest roda com a
+configuração padrão; o resultado mais fraco no simulador diz respeito a essa configuração nestes
+dados, não ao método. A regra de parada por perda esperada e os números de tipo S e M dependem do
+prior; um time deveria atualizar o prior a cada trimestre, conforme os testes se acumulam.
+:::
+
+::: {.rh-section}
+## Aplicado ao seu negócio
+
+Para um app de assinatura, um marketplace ou um varejista, as mesmas ferramentas rodam sobre os seus
+registros de experimentos: uma leitura que todo gerente de produto consegue usar, duração definida
+antes do teste, um prior aprendido do seu próprio arquivo, os usuários que vale a pena tratar dentro
+do orçamento, e o efeito na receita e na retenção, não só na conversão da semana. Começa pelo
+<a href="../oquant.html#packages">Diagnóstico de Dados e IA</a> e roda no seu ambiente.
+:::
+
+::: {.rh-section}
+## O código
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/bayesian-experimentation-causal-ml">github.com/rhozon/bayesian-experimentation-causal-ml</a>
+</p>
+```
+
+Com Python 3.11 ou mais recente (e R com grf para a causal forest):
+
+```bash
+pip install -e ".[dev]"
+pytest -v
+node tests/check_js.js                                # funções bayesianas da página = Python
+python -I tools/fetch_ab_data.py ~/data/ab-bayes      # dados públicos, sem conta
+python -m abx.cli all
+```
+
+A suíte tem **24 testes**, e o CI roda todos, e as 63 conferências do JavaScript contra o Python, a
+cada push.
+:::
+
+::: {.rh-section}
+## Referências
+
+Dados: Upworthy Research Archive (Open Science Framework, CC BY 4.0); Kevin Hillstrom, MineThatData E-Mail Analytics and Data Mining Challenge (2008); Criteo Uplift Prediction Dataset v2.1 (Diemert, Betlei, Renaudin e Amini, 2018, CC BY-NC-SA 4.0).
+
+- Athey, S., Chetty, R., Imbens, G. and Kang, H. (2019). The Surrogate Index: Combining Short-Term Proxies to Estimate Long-Term Treatment Effects More Rapidly and Precisely. *National Bureau of Economic Research*. [doi:10.3386/w26463](https://doi.org/10.3386/w26463)
+- Athey, S., Tibshirani, J. and Wager, S. (2019). Generalized random forests. *The Annals of Statistics*, 47(2), 1148-1178. [doi:10.1214/18-AOS1709](https://doi.org/10.1214/18-AOS1709)
+- Azevedo, E. M., Deng, A., Montiel Olea, J. L., Rao, J. and Weyl, E. G. (2020). A/B Testing with Fat Tails. *Journal of Political Economy*, 128(12), 4614-4672. [doi:10.1086/710607](https://doi.org/10.1086/710607)
+- Chernozhukov, V., Demirer, M., Duflo, E. and Fernández-Val, I. (2018). Generic Machine Learning Inference on Heterogeneous Treatment Effects in Randomized Experiments, with an Application to Immunization in India. *National Bureau of Economic Research*. [doi:10.3386/w24678](https://doi.org/10.3386/w24678)
+- Deng, A., Xu, Y., Kohavi, R. and Walker, T. (2013). Improving the sensitivity of online controlled experiments by utilizing pre-experiment data. *Proceedings of the sixth ACM international conference on Web search and data mining*, 123-132. [doi:10.1145/2433396.2433413](https://doi.org/10.1145/2433396.2433413)
+- Fabijan, A., Gupchup, J., Gupta, S., Omhover, J., Qin, W., Vermeer, L. et al. (2019). Diagnosing Sample Ratio Mismatch in Online Controlled Experiments. *Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining*, 2156-2164. [doi:10.1145/3292500.3330722](https://doi.org/10.1145/3292500.3330722)
+- Fader, P. S. and Hardie, B. G. S. (2007). How to project customer retention. *Journal of Interactive Marketing*, 21(1), 76-90. [doi:10.1002/dir.20074](https://doi.org/10.1002/dir.20074)
+- Gelman, A. and Carlin, J. (2014). Beyond Power Calculations: Assessing Type S (Sign) and Type M (Magnitude) Errors. *Perspectives on Psychological Science*, 9(6), 641-651. [doi:10.1177/1745691614551642](https://doi.org/10.1177/1745691614551642)
+- Johari, R., Koomen, P., Pekelis, L. and Walsh, D. (2022). Always Valid Inference: Continuous Monitoring of A/B Tests. *Operations Research*, 70(3), 1806-1821. [doi:10.1287/opre.2021.2135](https://doi.org/10.1287/opre.2021.2135)
+- Kennedy, E. H. (2023). Towards optimal doubly robust estimation of heterogeneous causal effects. *Electronic Journal of Statistics*, 17(2), 3008-3049. [doi:10.1214/23-EJS2157](https://doi.org/10.1214/23-EJS2157)
+- Kohavi, R., Tang, D. and Xu, Y. (2020). *Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing*. Cambridge University Press. [doi:10.1017/9781108653985](https://doi.org/10.1017/9781108653985)
+- Kruschke, J. K. (2018). Rejecting or Accepting Parameter Values in Bayesian Estimation. *Advances in Methods and Practices in Psychological Science*, 1(2), 270-280. [doi:10.1177/2515245918771304](https://doi.org/10.1177/2515245918771304)
+- Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). Metalearners for estimating heterogeneous treatment effects using machine learning. *Proceedings of the National Academy of Sciences*, 116(10), 4156-4165. [doi:10.1073/pnas.1804597116](https://doi.org/10.1073/pnas.1804597116)
+- Matias, J. N., Munger, K., Le Quere, M. A. and Ebersole, C. (2021). The Upworthy Research Archive, a time series of 32,487 experiments in U.S. media. *Scientific Data*, 8(1). [doi:10.1038/s41597-021-00934-7](https://doi.org/10.1038/s41597-021-00934-7)
+- Nie, X. and Wager, S. (2021). Quasi-oracle estimation of heterogeneous treatment effects. *Biometrika*, 108(2), 299-319. [doi:10.1093/biomet/asaa076](https://doi.org/10.1093/biomet/asaa076)
+- Rubin, D. B. (1981). The Bayesian Bootstrap. *The Annals of Statistics*, 9(1), 130-134. [doi:10.1214/aos/1176345338](https://doi.org/10.1214/aos/1176345338)
+:::

@@ -11,7 +11,7 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 ## Problemas, métodos e código que roda
 
 Cada caso segue os mesmos cinco blocos: a pergunta de negócio, os dados, o método e por
-que esse, o resultado e o código. O que muda é o que pode ser mostrado. Quinze são
+que esse, o resultado e o código. O que muda é o que pode ser mostrado. Dezesseis são
 totalmente públicos, com repositório, testes e resultados. Dois descrevem pesquisa
 de doutorado em avaliação por pares, então o método está aqui e os resultados ficam
 retidos até os periódicos se pronunciarem. Um roda sobre dados sintéticos, porque o
@@ -190,6 +190,17 @@ projeto por trás dele está sob NDA. Cada página diz qual é o caso, logo no t
       Painel com efeitos fixos &middot; Alertas por custo &middot; ONNX int8
     </p>
     <p><a href="fleet-telematics.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="bayesian-experimentation.html">Experimentação Bayesiana e ML Causal para um Produto de Assinatura</a></h3>
+    <p>Decisões bayesianas com perda esperada, o que a espiada faz, priors aprendidos de 32 mil testes
+    reais que mostram quanto os vencedores exageram, quem responde a um tratamento em três experimentos
+    randomizados, e por que um ganho de conversão pode perder receita.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      A/B bayesiano &middot; Meta-learners &middot; Surrogate index
+    </p>
+    <p><a href="bayesian-experimentation.html">Ler o caso </a></p>
   </div>
 
   <div class="rh-card">
