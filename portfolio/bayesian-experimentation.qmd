@@ -105,6 +105,11 @@ growth accounting (new, retained and churned subscribers, and the quick ratio) r
 
 **A summary a product manager can read.** The reading is also written as a short text, by rules,
 and a check confirms that every number in it comes from the result.
+
+**The frequentist side.** The <a href="credit-card-marketplace.html">credit card marketplace case</a>
+reads an experiment the classical way: sample-ratio and balance checks before any effect, an A/A
+split, regression adjustment (CUPED), the delta method and mSPRT, on the full 13.98 million-user
+Criteo test. This case takes the Bayesian side of the same decisions.
 :::
 
 ::: {.rh-section}

@@ -106,6 +106,12 @@ accounting mensal (assinantes novos, retidos e perdidos, e o quick ratio) roda e
 
 **Um resumo que o gerente de produto lê.** A leitura também sai como um texto curto, escrito por
 regras, e uma conferência garante que todo número do texto vem do resultado.
+
+**O lado frequentista.** O <a href="credit-card-marketplace.html">case do marketplace de cartões</a>
+lê um experimento do jeito clássico: checagem da proporção entre os braços e do balanço antes de
+qualquer efeito, uma divisão A/A, ajuste por regressão (CUPED), método delta e mSPRT, sobre o teste
+inteiro da Criteo, com 13,98 milhões de usuários. Este case fica com o lado bayesiano das mesmas
+decisões.
 :::
 
 ::: {.rh-section}
