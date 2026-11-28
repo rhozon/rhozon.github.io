@@ -112,6 +112,17 @@ Fixed scope, fixed timeline and a fixed fee agreed before any work starts. The f
     <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">Timeline: 6 weeks</p>
   </div>
   <div class="rh-card">
+    <h3>Expected Credit Loss and Credit Scoring</h3>
+    <p>For fintechs, credit unions, finance companies and retailers that sell on credit, moving from provisions by arrears bands to expected credit loss under CMN Resolution 4,966.</p>
+    <ul>
+      <li>Application or behaviour scorecard, with the reasons for every decline</li>
+      <li>PD, LGD and EAD for the three stages, and the test of a significant increase in credit risk</li>
+      <li>Scenarios from Banco Central and Focus data, and a stress table</li>
+      <li>Validation report and a monthly monitoring routine your team can run</li>
+    </ul>
+    <p>See it working in the <a href="portfolio/retail-credit-risk.html">retail credit risk case</a>.</p>
+  </div>
+  <div class="rh-card">
     <h3>Reliable AI Assistant (pilot)</h3>
     <p>An assistant that answers questions about your documents or data, and never invents a number.</p>
     <ul>

@@ -112,6 +112,17 @@ Escopo, prazo e valor fechados antes de começar. O valor depende dos seus dados
     <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">Prazo: 6 semanas</p>
   </div>
   <div class="rh-card">
+    <h3>Perda Esperada e Escore de Crédito</h3>
+    <p>Para fintechs, cooperativas, financeiras e varejistas com crediário que trocaram a provisão por faixas de atraso pela perda esperada da Resolução CMN 4.966.</p>
+    <ul>
+      <li>Escore de concessão ou comportamental, com o motivo de cada recusa</li>
+      <li>PD, LGD e EAD para os três estágios, e o teste de aumento significativo do risco de crédito</li>
+      <li>Cenários com dados do Banco Central e da Focus, e uma tabela de estresse</li>
+      <li>Relatório de validação e uma rotina mensal de monitoramento que a sua equipe consegue rodar</li>
+    </ul>
+    <p>Veja funcionando no <a href="portfolio/retail-credit-risk.html">caso de risco de crédito de varejo</a>.</p>
+  </div>
+  <div class="rh-card">
     <h3>Assistente de IA Confiável (piloto)</h3>
     <p>Um assistente que responde perguntas sobre seus documentos ou dados e nunca inventa um número.</p>
     <ul>

@@ -11,7 +11,7 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 ## Problems, methods, and code you can run
 
 Each case follows the same five blocks: the business question, the data, the method and
-why that one, the result, and the code. What differs is what can be shown. Seventeen are
+why that one, the result, and the code. What differs is what can be shown. Eighteen are
 fully public, with repository, tests and results. Two describe doctoral research under
 peer review, so method is here and results are withheld until the journals rule. One
 runs on synthetic data, because the engagement behind it is under NDA. Each page says
@@ -233,6 +233,17 @@ which it is, at the top.
       Cost-sensitive threshold &middot; GraphSAGE &middot; Sanctions screening
     </p>
     <p><a href="fraud-detection-analytics.html">Read the case </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="retail-credit-risk.html">Retail Credit Risk: Scorecards, Expected Credit Loss and Capital</a></h3>
+    <p>A scorecard in R against a monotonic LightGBM judged on money, rejected applicants with a known
+    outcome, a card book's arrears as a Markov chain, lifetime PD and LGD, expected loss in three stages
+    under Brazilian scenarios, and Basel IRB capital through the cycle.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Scorecard and challenger &middot; IFRS 9 / CMN 4,966 &middot; Basel IRB
+    </p>
+    <p><a href="retail-credit-risk.html">Read the case </a></p>
   </div>
 </div>
 ```

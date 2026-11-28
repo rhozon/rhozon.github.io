@@ -26,6 +26,7 @@ project:
     - portfolio/bayesian-experimentation.qmd
     - portfolio/fuel-retail-analytics.qmd
     - portfolio/fraud-detection-analytics.qmd
+    - portfolio/retail-credit-risk.qmd
     - teaching.qmd
     - oquant.qmd
     - contact.qmd

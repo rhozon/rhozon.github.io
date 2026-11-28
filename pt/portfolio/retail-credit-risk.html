@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Um scorecard de concessão em R contra um desafiante de gradient boosting monotônico, inferência de rejeitados com verdade conhecida, escore comportamental e atraso, PD de vida inteira e LGD, perda esperada em três estágios com cenários macro brasileiros, capital IRB de Basileia e monitoramento, em dados públicos, com um app que roda no navegador.">
+
+<title>Risco de Crédito de Varejo: Escore, Perda Esperada e Capital — Estudo de Caso – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="Risco de Crédito de Varejo: Escore, Perda Esperada e Capital — Estudo de Caso">
+<meta property="og:description" content="Um scorecard de concessão em R contra um desafiante de gradient boosting monotônico, inferência de rejeitados com verdade conhecida, escore comportamental e atraso, PD de vida inteira e LGD, perda esperada em três estágios com cenários macro brasileiros, capital IRB de Basileia e monitoramento, em dados públicos, com um app que roda no navegador.">
+<meta property="og:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Risco de Crédito de Varejo: Escore, Perda Esperada e Capital — Estudo de Caso">
+<meta name="twitter:description" content="Um scorecard de concessão em R contra um desafiante de gradient boosting monotônico, inferência de rejeitados com verdade conhecida, escore comportamental e atraso, PD de vida inteira e LGD, perda esperada em três estágios com cenários macro brasileiros, capital IRB de Basileia e monitoramento, em dados públicos, com um app que roda no navegador.">
+<meta name="twitter:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Procurar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/index.html"> 
+<span class="menu-text">Início</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/experience.html"> 
+<span class="menu-text">Experiência</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/research.html"> 
+<span class="menu-text">Pesquisa</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/portfolio/index.html"> 
+<span class="menu-text">Portfólio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/teaching.html"> 
+<span class="menu-text">Ensino</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/oquant.html"> 
+<span class="menu-text">Consultoria</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV Completo</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/contact.html"> 
+<span class="menu-text">Contato</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">EN</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Estudo de Caso 21 · No ar, 28 de novembro de 2026
+</div>
+<section id="risco-de-crédito-de-varejo-escore-perda-esperada-e-capital" class="level1">
+<h1>Risco de Crédito de Varejo: Escore, Perda Esperada e Capital</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Scorecard WoE · Gradient boosting monotônico · Teste de DeLong · Inferência de rejeitados · Cadeia de Markov · Sobrevivência e riscos concorrentes · Regressão beta · IFRS 9 / CMN 4.966 · IRB de Basileia · PSI · R · Python · JavaScript · 28 testes
+</p>
+</section>
+</div>
+<section id="a-pergunta-de-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-pergunta-de-negócio">A pergunta de negócio</h2>
+<p>Um banco, uma fintech, uma cooperativa ou um varejista com crediário fazem as mesmas perguntas sobre a carteira de varejo. Quem aprovar, e um modelo de machine learning vale o que custa para explicar? O que teriam feito os clientes que recusamos? Quanto provisionar agora que a provisão segue a perda esperada (IFRS 9; no Brasil, a Resolução CMN 4.966, cujo capítulo de perda esperada vale desde 1º de janeiro de 2025) e não faixas de atraso? Quanto capital a carteira consome, e o que acontece com os dois numa recessão? E como saber, mês a mês, que o modelo continua funcionando?</p>
+<p>Este caso responde a cada uma delas com dados públicos, em R e Python, com os testes que um validador de modelos pede. Ele mostra o método; não é a provisão nem o capital de nenhuma instituição e não afirma conformidade regulatória. O lado corporativo do risco de crédito está no <a href="credit-early-warning.html">caso de alerta antecipado de crédito corporativo</a>.</p>
+</section>
+<section id="os-dados" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="os-dados">Os dados</h2>
+<p>Todos públicos, baixados por um script sem conta:</p>
+<ul>
+<li><strong>Empréstimo pessoal:</strong> 1.347.681 empréstimos da Lending Club emitidos de 2007 a 2018, com a situação final, preparados para modelos de concessão por Ariza-Garzón e coautores (Zenodo, CC BY 4.0 conforme declarado por eles, a partir de uma cópia pública dos dados da Lending Club). Não tem nota, taxa de juros nem prazo, então nada vaza do preço que o próprio credor cobrou.</li>
+<li><strong>Cartão de crédito:</strong> 30.000 contas de cartão de Taiwan com seis meses de limite, faturas, pagamentos e atraso, de abril a setembro de 2005, e o default no mês seguinte (Yeh e Lien, UCI, CC BY 4.0).</li>
+<li><strong>Empréstimo a pequenas empresas:</strong> 687.375 empréstimos a prazo do programa SBA 7(a) de até US$ 1 milhão, aprovados nos anos fiscais de 2000 a 2019, com data e valor de cada baixa (Small Business Administration dos EUA). Basileia trata empréstimos pequenos a empresas pequenas como “outros varejo”.</li>
+<li><strong>Brasil:</strong> inadimplência de 90+ dias por produto, Selic, IPCA e desocupação das séries do SGS do Banco Central, e a pesquisa Focus de 19 de novembro de 2026 para 2027.</li>
+<li><strong>Estados Unidos:</strong> perda líquida de cartão (FRED) e o fluxo de saldos de cartão para atraso de 90+ dias (Household Debt and Credit Report do Fed de Nova York).</li>
+</ul>
+<p>Nenhuma base pública sem conta traz empréstimos de pessoas físicas brasileiras com default e recuperação por contrato. Cada fonte faz o que seus dados permitem, e a página diz o que falta em cada uma.</p>
+</section>
+<section id="experimente" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
+<p>Mova o corte e o custo de um mau pagador; compare o scorecard e o desafiante num cliente exemplo; veja o que cada método de inferência de rejeitados erra; escolha o limiar de aumento significativo do risco de crédito e o peso de cada cenário e acompanhe a provisão por estágio; calcule o capital para qualquer PD e LGD; dê um choque na Selic e leia a provisão, o capital e o monitoramento mensal.</p>
+<link rel="stylesheet" href="../../assets/case21/sim.css?v=1">
+<div id="crr-app" data-src="../../assets/case21/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case21/core.js?v=1"></script>
+<script src="../../assets/case21/sim.js?v=1"></script>
+</section>
+<section id="método-e-por-que-este" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="método-e-por-que-este">Método, e por que este</h2>
+<p><strong>Fora do tempo, sempre.</strong> Os empréstimos da Lending Club emitidos de 2007 a 2013 treinam os modelos (230.702 empréstimos, 15,6% de maus); 2014 recalibra e fixa o corte (223.102, 18,4%); 2015-2016 é o teste (668.600, 21,5%). Os empréstimos de 2017-2018 que ainda corriam não estão na fonte, então esses anos só entram no relatório de estabilidade.</p>
+<p><strong>Um scorecard em R como campeão.</strong> Binagem ótima, peso de evidência e valor de informação (pacote <code>scorecard</code>), variáveis mantidas com valor de informação de 0,02 ou mais, regressão logística e pontos: 600 pontos na chance de 50 para 1 e 20 pontos para dobrar a chance (Hand e Henley, 1997; Siddiqi, 2017; Thomas, Crook e Edelman, 2017). O Python recalcula o peso de evidência nas mesmas faixas e bate com o R até 5 × 10⁻¹⁶.</p>
+<p><strong>Gradient boosting como desafiante, com a mesma régua.</strong> LightGBM obrigado a ser monotônico onde o sinal não deixa dúvida (a PD cai com o FICO e a renda, sobe com a dívida e o valor), recalibrado em 2014. A discriminação é comparada com o teste de DeLong (DeLong, DeLong e Clarke-Pearson, 1988) e intervalos por bootstrap; a calibração com os testes de Hosmer-Lemeshow (Hosmer e Lemeshow, 1980), Spiegelhalter (1986), binomial e de Jeffreys; o valor em dinheiro como em Blöchlinger e Leippold (2006): o corte de maior lucro em 2014, aplicado sem mudança ao teste. Os motivos da recusa vêm dos pontos perdidos (scorecard) e do SHAP (Lundberg et al., 2020).</p>
+<p><strong>Inferência de rejeitados com verdade conhecida.</strong> Todo empréstimo da Lending Club foi aprovado, então o desfecho de um proponente recusado pode ser conhecido, como em Crook e Banasik (2004): um escore antigo treinado em 2007-2012 recusa os 30% de maior risco das propostas de 2013 e 2014, com exceções ao acaso. O modelo novo é feito com os aprovados de 2013 por cada método (ignorar os rejeitados, aumento por pesos, parcelamento, aumento difuso e um probit bivariado com seleção amostral, Van de Ven e Van Praag, 1981; Banasik e Crook, 2007) e julgado em 2014, recusados incluídos.</p>
+<p><strong>Comportamento e atraso.</strong> Na carteira de cartão: um escore comportamental feito só com o uso da conta, uma cadeia de Markov mensal entre faixas de atraso (em dia, um a dois meses, três meses ou mais) e a parte do limite não usado que é sacada antes do default (o fator de conversão de crédito). Sexo, idade e estado civil nunca entram num modelo; servem só para conferir aprovação e erro por grupo (Fuster et al., 2022).</p>
+<p><strong>PD de vida inteira.</strong> Nos empréstimos do SBA: um modelo de risco em tempo discreto, uma logística para cada trimestre de vida do empréstimo com a inadimplência do consumidor americano como variável macro (Bellotti e Crook, 2009), treinado nos anos fiscais de 2000 a 2009 e julgado em 2010-2014; um modelo de Cox (Cox, 1972) e a incidência acumulada de baixa com a quitação antecipada como risco concorrente (Fine e Gray, 1999), em R, como comparados para crédito por Dirick, Claeskens e Baesens (2017).</p>
+<p><strong>LGD e EAD.</strong> O arquivo do SBA traz o saldo baixado, depois da venda das garantias, mas não o saldo no default, que vem anos antes, nem as recuperações depois da baixa. Por isso a LGD aparece como limites, e é modelada pela média por segmento, por regressão beta (Ferrari e Cribari-Neto, 2004, com o ajuste de Smithson e Verkuilen, 2006) e por um modelo em duas partes, fora do tempo (Loterman et al., 2012), com os anos de recessão à parte (Calabrese, 2014). A LGD de cartão vem agregada: a perda líquida de cartão nos EUA sobre o fluxo de saldos para 90+ dias.</p>
+<p><strong>Perda esperada em três estágios.</strong> Estágio 1: perdas de defaults nos próximos 12 meses; estágio 2: no restante da vida, descontadas pela taxa efetiva; estágio 3, atraso acima de 90 dias: LGD × EAD, nunca abaixo do piso do Anexo I da Resolução BCB 352 para a carteira C5 (crédito pessoal e rotativo sem garantia), 50% no primeiro mês depois do default, subindo até 100% depois de 15 meses. O aumento significativo do risco de crédito (artigos 37 e 38 da Resolução CMN 4.966) compara a PD de 12 meses de hoje com a da alocação original, o que o artigo 38 admite, com o atraso acima de 30 dias como gatilho mínimo.</p>
+<p><strong>Cenários com dados brasileiros.</strong> Um modelo satélite explica o log-odds da inadimplência de 90+ dias por produto com a Selic (seis meses antes) e o IPCA (três meses antes), erros de Newey-West, 2011-2026, no espírito dos testes de estresse de cartão de Bellotti e Crook (2013). Um cenário move a Selic e o IPCA a partir dos valores de hoje; a mudança no log-odds vira uma razão de risco sobre cada PD. Base: a Focus para 2027; adverso: Selic +3 p.p. e IPCA +2 p.p.; otimista: Selic -2 p.p. e IPCA -1 p.p.</p>
+<p><strong>Capital.</strong> A fórmula IRB de Basileia para varejo (CRE31.14 a 31.16; Gordy, 2003), com correlação de 0,04 para o rotativo qualificado e de 0,03 a 0,16 para outros varejo, contra os 75% do padronizado, com PD no ponto do ciclo e de ciclo inteiro.</p>
+<p><strong>Monitoramento e uso.</strong> Um relatório mensal do índice de estabilidade populacional do escore e de cada variável, e da taxa de mau observada contra a prevista, com semáforos; uma API de escore que devolve a PD, os pontos, a faixa e três motivos; e um cartão do modelo no espírito da orientação revisada de risco de modelo das agências americanas (SR 26-2, abril de 2026, que substituiu a SR 11-7).</p>
+</section>
+<section id="resultado" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="resultado">Resultado</h2>
+<p><strong>O desafiante ganha, e isso vale dinheiro.</strong> Fora do tempo, o scorecard chega a uma AUC de 0,634 e o LightGBM a 0,657 (DeLong z = 46); KS de 0,193 contra 0,223 (intervalo de 95% da diferença de 0,026 a 0,035). Dos 0,023 de diferença, 0,007 vêm de três variáveis que o scorecard descarta por baixo valor de informação: um scorecard com as oito chega a 0,641. Com um bom pagador valendo 1 e um mau custando 4, o corte escolhido em 2014 dá ao scorecard um lucro de 69.326 nos anos de teste e ao LightGBM 91.494, 32% a mais; aprovar todos daria prejuízo de 51.555. Os estudos comparativos acham a regressão logística difícil de superar por muito (Baesens et al., 2003) e os ensembles à frente nos estudos seguintes (Lessmann et al., 2015); aqui a diferença é pequena em AUC e grande em dinheiro, porque o dinheiro está no corte.</p>
+<p><strong>Nenhum dos dois está calibrado dois anos depois.</strong> Os dois têm PD média de 18,2% contra 21,5% de maus em 2015-2016: Hosmer-Lemeshow, Spiegelhalter e o teste de Jeffreys rejeitam em todas as faixas menos a melhor. A população não mudou (índice de estabilidade abaixo de 0,10 em 55 de 60 meses); o risco de default mudou. O relatório mensal fica vermelho na calibração a partir de abril de 2016: recalibrar, não refazer.</p>
+<p><strong>Os motivos da recusa diferem.</strong> O scorecard culpa o FICO em 97% das recusas; o LightGBM divide a culpa entre FICO (43%), valor do empréstimo (32%) e renda (17%). Os dois concordam no primeiro motivo em 46% dos recusados.</p>
+<p><strong>A inferência de rejeitados não ajuda aqui.</strong> Em 2014, os aprovados viraram maus 16,9% das vezes e os recusados 22,0%. Ignorando os rejeitados, a PD do grupo recusado é 19,5%; o aumento por pesos, o aumento difuso e o modelo que viu todos os desfechos dão o mesmo com diferença de até 0,15 p.p., com a mesma AUC (0,62). Todos ficam abaixo da verdade porque 2014 foi pior que 2013. O parcelamento soma 4,5 p.p. por construção. Quando a decisão depende só do que o modelo vê, a amostra de aprovados basta, o que Crook e Banasik (2004) encontraram. O probit bivariado com seleção não convergiu (a correlação foi para o limite, 1): a variável de exclusão, morar de aluguel, mexe pouco na decisão.</p>
+<p><strong>No cartão, o atraso explica a maior parte do risco.</strong> O escore comportamental chega a uma AUC de 0,76 em 30% das contas separadas. Uma conta em dia passa a um ou dois meses de atraso com 6,1% de chance por mês; uma conta com um ou dois meses de atraso volta a ficar em dia 25,3% das vezes e chega a três meses 6,3%. A cadeia dá uma PD de 12 meses de 9,3% para uma conta em dia e de 24,9% para uma já atrasada. As contas que deram default não sacaram mais do limite antes: metade não sacou nada e o fator de conversão médio do limite não usado é 0,24.</p>
+<p><strong>Equidade, conferida fora do modelo.</strong> Recusando os 20% de maior risco, as mulheres são aprovadas em 81,2% e os homens em 77,9% (razão de impacto de 1,04); as faixas de 21-29 e de 60+ anos ficam em 0,94 da faixa de 30-44, todas acima da referência de quatro quintos. O escore superestima um pouco o default das mulheres (21,5% contra 20,3%) e subestima o dos homens (23,2% contra 24,8%).</p>
+<p><strong>A safra pesa mais que o ciclo.</strong> Nos empréstimos do SBA, a baixa acumulada em cinco anos é de 6,5% para os aprovados em 2000-2004, 18,9% em 2005-2009, 3,7% em 2010-2014 e 4,4% em 2015-2019. Tratar a quitação como censura superestima: um menos Kaplan-Meier dá 40,6% em dez anos para 2005-2009, contra 27,1% com a quitação como risco concorrente. O modelo de risco ordena bem fora do tempo (AUC de 0,83 para a baixa em cinco anos), mas prevê de duas a quase três vezes as perdas das safras de 2010-2014: a inadimplência americana não capta o quanto pior foi a concessão de 2005-2009.</p>
+<p><strong>A perda dado o default resiste à modelagem.</strong> Em 106.791 empréstimos baixados, a perda é de 71% do valor original em média (mediana de 77%), um limite inferior; o limite superior, sobre o saldo que o cronograma indica na data da baixa, é 97%. As baixas de 2009-2011 perderam 75% contra 69% nos outros anos; a parte do credor depois da garantia do SBA é 22%. Fora do tempo, nenhum modelo supera a média do treino (R² entre -0,022 e -0,018), em linha com Loterman et al.&nbsp;(2012). A LGD agregada de cartão é 0,73 (percentis 10 a 90 de 0,59 a 0,87; 0,92 em 2009-2010).</p>
+<p><strong>A inadimplência brasileira segue a Selic, não a desocupação.</strong> Um ponto a mais de Selic seis meses antes eleva o log-odds da inadimplência de 90+ dias em 0,076 no rotativo do cartão e em 0,035 no crédito pessoal não consignado (p &lt; 0,01). A desocupação sai negativa ou nula em todos os produtos, em nível e em diferenças de 12 meses: a parcela 90+ é um estoque, movida por baixas e pelo aperto dos credores quando o emprego cai. Ela fica fora dos cenários, e o app tem um ajuste gerencial para o que o modelo não vê.</p>
+<p><strong>A provisão se move com a PD antes de se mover com os estágios.</strong> Na carteira de cartão (exposição de NT$ 2,38 bi, com o limite não usado convertido a 0,24), a provisão base é de NT$ 217,0 mi (9,1%): o estágio 1 tem 23.182 contas e NT$ 99,4 mi; o estágio 2, 6.355 contas e NT$ 97,2 mi; o estágio 3, 463 contas e NT$ 20,3 mi. Por unidade de exposição, o estágio 2 custa 4,6 vezes o estágio 1. O cenário adverso da Focus (razão de risco 1,19) eleva a provisão em 19,7% sem nenhuma conta mudar de estágio. Só um choque severo (Selic +5 p.p. e ajuste de 0,5, razão de risco 2,4) move contas: o estágio 2 quase triplica, para 18.649, e 36% da alta vem das mudanças. Nesta carteira o gatilho de 30 dias decide o estágio 2; o critério relativo só acrescenta contas com limiar de 1,5 vez a PD original ou menos. Na carteira parcelada na originação (US$ 9,74 bi), a provisão é de 4,1% e nenhum cenário chega a dobrar a PD, o que moveria um empréstimo: o degrau existe, fora de vista.</p>
+<p><strong>O capital IRB é maior que o padronizado nestas carteiras, e se move com o ciclo.</strong> Os pesos de risco IRB são de 130% no cartão e 113% no parcelado, contra 75% no padronizado: as PDs são altas. Com PD no ponto do ciclo brasileiro, o capital do cartão oscila entre 83% e 120% do nível de ciclo inteiro (Krüger, Rösch e Scheule, 2018, discutem a mesma prociclicidade). Um choque de 3 p.p. na Selic eleva a provisão do cartão em 22,6% e o capital em 11,2%.</p>
+</section>
+<section id="limites" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limites">Limites</h2>
+<p>Os dados de cartão são de Taiwan em 2005, os de empréstimo pessoal de uma plataforma americana, e os tomadores do SBA são pequenas empresas; os dados brasileiros entram pelos cenários. O arquivo da Lending Club não tem prazo nem taxa, então a carteira parcelada supõe 36 meses e 13% ao ano, e a de cartão uma taxa efetiva de 20% e vida comportamental de 36 meses. A LGD de cartão é agregada, e a do SBA é um par de limites. Nas colunas de situação de Taiwan, “um mês de atraso” quase nunca aparece antes de setembro, então um e dois meses são juntados. O modelo satélite é uma regressão de um estoque em duas variáveis macro; um banco usaria os próprios fluxos de default. O caso não cobre precificação por risco, cobrança nem fraude (veja o <a href="fraud-detection-analytics.html">caso de detecção de fraude</a>).</p>
+</section>
+<section id="aplicado-ao-seu-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="aplicado-ao-seu-negócio">Aplicado ao seu negócio</h2>
+<p>Para uma fintech, uma cooperativa, uma financeira ou um varejista com crediário, os mesmos passos rodam na sua carteira: um scorecard com o motivo de cada recusa, um desafiante julgado pelo dinheiro, PD, LGD e EAD para os três estágios, cenários com dados do Banco Central, uma tabela de estresse e uma rotina mensal de monitoramento que a sua equipe consegue rodar. Começa pelo <a href="../oquant.html#packages">Diagnóstico de Dados &amp; IA</a> e roda no seu ambiente.</p>
+</section>
+<section id="código" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="código">Código</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/retail-credit-risk">github.com/rhozon/retail-credit-risk</a>
+</p>
+<p>Com Python 3.11 ou mais novo, R 4.4 e Node 18 ou mais novo:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev,ml]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-I</span> tools/fetch_data.py ~/data/credit-retail/raw <span class="at">--scr</span>   <span class="co"># dados públicos, sem conta</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> crx.cli all <span class="at">--data</span> ~/data/credit-retail</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span>                                                      <span class="co"># Python, e o JavaScript da página contra ele</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'testthat::test_dir("R/tests")'</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">uvicorn</span> crx.api:app <span class="at">--port</span> 8000                                <span class="co"># POST /score</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<p>São <strong>28 testes</strong> (24 em Python, 4 em R) e o CI roda todos a cada push.</p>
+</section>
+<section id="referências" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="referências">Referências</h2>
+<p>Dados: Ariza-Garzón et al., Lending Club loan dataset for granting models (Zenodo, CC BY 4.0); Yeh, Default of Credit Card Clients (UCI Machine Learning Repository, CC BY 4.0); US Small Business Administration, 7(a) and 504 FOIA data; Banco Central do Brasil, SGS e Focus (ODbL); FRED, Federal Reserve Bank of St.&nbsp;Louis; New York Fed Consumer Credit Panel / Equifax. Regulação: Basel Committee on Banking Supervision, Basel Framework, CRE31; Resolução CMN nº 4.966, de 25/11/2021; Resolução BCB nº 352, de 23/11/2023; Board of Governors of the Federal Reserve System, OCC and FDIC, SR 26-2, Revised Guidance on Model Risk Management (17 April 2026).</p>
+<ul>
+<li>Ariza-Garzón, M. J., Sanz-Guerrero, M., Arroyo Gallardo, J. and Lending Club (2024). Lending Club loan dataset for granting models. <em>Universidad Complutense de Madrid</em>. <a href="https://doi.org/10.5281/zenodo.11295916">doi:10.5281/zenodo.11295916</a></li>
+<li>Baesens, B., Van Gestel, T., Viaene, S., Stepanova, M., Suykens, J. and Vanthienen, J. (2003). Benchmarking state-of-the-art classification algorithms for credit scoring. <em>Journal of the Operational Research Society</em>, 54(6), 627-635. <a href="https://doi.org/10.1057/palgrave.jors.2601545">doi:10.1057/palgrave.jors.2601545</a></li>
+<li>Banasik, J. and Crook, J. (2007). Reject inference, augmentation, and sample selection. <em>European Journal of Operational Research</em>, 183(3), 1582-1594. <a href="https://doi.org/10.1016/j.ejor.2006.06.072">doi:10.1016/j.ejor.2006.06.072</a></li>
+<li>Bellotti, T. and Crook, J. (2009). Credit scoring with macroeconomic variables using survival analysis. <em>Journal of the Operational Research Society</em>, 60(12), 1699-1707. <a href="https://doi.org/10.1057/jors.2008.130">doi:10.1057/jors.2008.130</a></li>
+<li>Bellotti, T. and Crook, J. (2013). Forecasting and stress testing credit card default using dynamic models. <em>International Journal of Forecasting</em>, 29(4), 563-574. <a href="https://doi.org/10.1016/j.ijforecast.2013.04.003">doi:10.1016/j.ijforecast.2013.04.003</a></li>
+<li>Blöchlinger, A. and Leippold, M. (2006). Economic benefit of powerful credit scoring. <em>Journal of Banking &amp; Finance</em>, 30(3), 851-873. <a href="https://doi.org/10.1016/j.jbankfin.2005.07.014">doi:10.1016/j.jbankfin.2005.07.014</a></li>
+<li>Calabrese, R. (2014). Downturn Loss Given Default: Mixture distribution estimation. <em>European Journal of Operational Research</em>, 237(1), 271-277. <a href="https://doi.org/10.1016/j.ejor.2014.01.043">doi:10.1016/j.ejor.2014.01.043</a></li>
+<li>Cox, D. R. (1972). Regression Models and Life-Tables. <em>Journal of the Royal Statistical Society Series B: Statistical Methodology</em>, 34(2), 187-202. <a href="https://doi.org/10.1111/j.2517-6161.1972.tb00899.x">doi:10.1111/j.2517-6161.1972.tb00899.x</a></li>
+<li>Crook, J. and Banasik, J. (2004). Does reject inference really improve the performance of application scoring models? <em>Journal of Banking &amp; Finance</em>, 28(4), 857-874. <a href="https://doi.org/10.1016/j.jbankfin.2003.10.010">doi:10.1016/j.jbankfin.2003.10.010</a></li>
+<li>DeLong, E. R., DeLong, D. M. and Clarke-Pearson, D. L. (1988). Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach. <em>Biometrics</em>, 44(3), 837. <a href="https://doi.org/10.2307/2531595">doi:10.2307/2531595</a></li>
+<li>Dirick, L., Claeskens, G. and Baesens, B. (2017). Time to default in credit scoring using survival analysis: a benchmark study. <em>Journal of the Operational Research Society</em>, 68(6), 652-665. <a href="https://doi.org/10.1057/s41274-016-0128-9">doi:10.1057/s41274-016-0128-9</a></li>
+<li>Ferrari, S. and Cribari-Neto, F. (2004). Beta Regression for Modelling Rates and Proportions. <em>Journal of Applied Statistics</em>, 31(7), 799-815. <a href="https://doi.org/10.1080/0266476042000214501">doi:10.1080/0266476042000214501</a></li>
+<li>Fine, J. P. and Gray, R. J. (1999). A Proportional Hazards Model for the Subdistribution of a Competing Risk. <em>Journal of the American Statistical Association</em>, 94(446), 496-509. <a href="https://doi.org/10.1080/01621459.1999.10474144">doi:10.1080/01621459.1999.10474144</a></li>
+<li>Fuster, A., Goldsmith-Pinkham, P., Ramadorai, T. and Walther, A. (2022). Predictably Unequal? The Effects of Machine Learning on Credit Markets. <em>The Journal of Finance</em>, 77(1), 5-47. <a href="https://doi.org/10.1111/jofi.13090">doi:10.1111/jofi.13090</a></li>
+<li>Gordy, M. B. (2003). A risk-factor model foundation for ratings-based bank capital rules. <em>Journal of Financial Intermediation</em>, 12(3), 199-232. <a href="https://doi.org/10.1016/S1042-9573(03)00040-8">doi:10.1016/S1042-9573(03)00040-8</a></li>
+<li>Hand, D. J. and Henley, W. E. (1997). Statistical Classification Methods in Consumer Credit Scoring: A Review. <em>Journal of the Royal Statistical Society Series A: Statistics in Society</em>, 160(3), 523-541. <a href="https://doi.org/10.1111/j.1467-985X.1997.00078.x">doi:10.1111/j.1467-985X.1997.00078.x</a></li>
+<li>Hosmer, D. W. and Lemeshow, S. (1980). Goodness of fit tests for the multiple logistic regression model. <em>Communications in Statistics - Theory and Methods</em>, 9(10), 1043-1069. <a href="https://doi.org/10.1080/03610928008827941">doi:10.1080/03610928008827941</a></li>
+<li>Krüger, S., Rösch, D. and Scheule, H. (2018). The impact of loan loss provisioning on bank capital requirements. <em>Journal of Financial Stability</em>, 36, 114-129. <a href="https://doi.org/10.1016/j.jfs.2018.02.009">doi:10.1016/j.jfs.2018.02.009</a></li>
+<li>Lessmann, S., Baesens, B., Seow, H. V. and Thomas, L. C. (2015). Benchmarking state-of-the-art classification algorithms for credit scoring: An update of research. <em>European Journal of Operational Research</em>, 247(1), 124-136. <a href="https://doi.org/10.1016/j.ejor.2015.05.030">doi:10.1016/j.ejor.2015.05.030</a></li>
+<li>Loterman, G., Brown, I., Martens, D., Mues, C. and Baesens, B. (2012). Benchmarking regression algorithms for loss given default modeling. <em>International Journal of Forecasting</em>, 28(1), 161-170. <a href="https://doi.org/10.1016/j.ijforecast.2011.01.006">doi:10.1016/j.ijforecast.2011.01.006</a></li>
+<li>Lundberg, S. M., Erion, G., Chen, H., DeGrave, A., Prutkin, J. M., Nair, B. et al.&nbsp;(2020). From local explanations to global understanding with explainable AI for trees. <em>Nature Machine Intelligence</em>, 2(1), 56-67. <a href="https://doi.org/10.1038/s42256-019-0138-9">doi:10.1038/s42256-019-0138-9</a></li>
+<li>Siddiqi, N. (2017). Intelligent Credit Scoring. <em>Wiley</em>. <a href="https://doi.org/10.1002/9781119282396">doi:10.1002/9781119282396</a></li>
+<li>Smithson, M. and Verkuilen, J. (2006). A better lemon squeezer? Maximum-likelihood regression with beta-distributed dependent variables. <em>Psychological Methods</em>, 11(1), 54-71. <a href="https://doi.org/10.1037/1082-989X.11.1.54">doi:10.1037/1082-989X.11.1.54</a></li>
+<li>Spiegelhalter, D. J. (1986). Probabilistic prediction in patient management and clinical trials. <em>Statistics in Medicine</em>, 5(5), 421-433. <a href="https://doi.org/10.1002/sim.4780050506">doi:10.1002/sim.4780050506</a></li>
+<li>Thomas, L., Crook, J. and Edelman, D. (2017). Credit Scoring and Its Applications, Second Edition. <em>SIAM</em>. <a href="https://doi.org/10.1137/1.9781611974560">doi:10.1137/1.9781611974560</a></li>
+<li>Van de Ven, W. P. M. M. and Van Praag, B. M. S. (1981). The demand for deductibles in private health insurance. <em>Journal of Econometrics</em>, 17(2), 229-252. <a href="https://doi.org/10.1016/0304-4076(81)90028-2">doi:10.1016/0304-4076(81)90028-2</a></li>
+<li>Yeh, I. C. (2009). Default of Credit Card Clients. <em>UCI Machine Learning Repository</em>. <a href="https://doi.org/10.24432/C55S3H">doi:10.24432/C55S3H</a></li>
+<li>Yeh, I. C. and Lien, C. H. (2009). The comparisons of data mining techniques for the predictive accuracy of probability of default of credit card clients. <em>Expert Systems with Applications</em>, 36(2), 2473-2480. <a href="https://doi.org/10.1016/j.eswa.2007.12.020">doi:10.1016/j.eswa.2007.12.020</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrista &amp; Cientista de Dados · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
