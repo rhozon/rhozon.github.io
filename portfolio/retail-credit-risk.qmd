@@ -73,7 +73,7 @@ where Brazilian household credit stands, by product, institution, income and sta
 <div id="crr-app" data-src="../assets/case21/data.json?v=3"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../assets/case21/core.js?v=1"></script>
-<script src="../assets/case21/sim.js?v=3"></script>
+<script src="../assets/case21/sim.js?v=4"></script>
 ```
 :::
 

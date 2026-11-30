@@ -59,7 +59,7 @@ three experiments; and follow retention, lifetime value and the surrogate index.
 <link rel="stylesheet" href="../assets/case18/sim.css?v=1">
 <div id="abx-app" data-src="../assets/case18/data.json?v=1"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="../assets/case18/sim.js?v=1"></script>
+<script src="../assets/case18/sim.js?v=2"></script>
 ```
 :::
 
