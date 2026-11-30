@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Preço do milho e da soja nas 19 praças do Paraná, 2001-2025: previsões semanais testadas com origem móvel contra a previsão ingênua, basis contra o principal polo e contra a paridade de exportação, cointegração com limiar entre praças e o que o armazenamento guiado pela previsão teria rendido, em dados públicos, com um app que roda no navegador.">
+
+<title>Preço e Basis de Grãos por Praça: Previsão e a Decisão de Vender ou Armazenar — Estudo de Caso – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="Preço e Basis de Grãos por Praça: Previsão e a Decisão de Vender ou Armazenar — Estudo de Caso">
+<meta property="og:description" content="Preço do milho e da soja nas 19 praças do Paraná, 2001-2025: previsões semanais testadas com origem móvel contra a previsão ingênua, basis contra o principal polo e contra a paridade de exportação, cointegração com limiar entre praças e o que o armazenamento guiado pela previsão teria rendido, em dados públicos, com um app que roda no navegador.">
+<meta property="og:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Preço e Basis de Grãos por Praça: Previsão e a Decisão de Vender ou Armazenar — Estudo de Caso">
+<meta name="twitter:description" content="Preço do milho e da soja nas 19 praças do Paraná, 2001-2025: previsões semanais testadas com origem móvel contra a previsão ingênua, basis contra o principal polo e contra a paridade de exportação, cointegração com limiar entre praças e o que o armazenamento guiado pela previsão teria rendido, em dados públicos, com um app que roda no navegador.">
+<meta name="twitter:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Procurar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/index.html"> 
+<span class="menu-text">Início</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/experience.html"> 
+<span class="menu-text">Experiência</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/research.html"> 
+<span class="menu-text">Pesquisa</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/portfolio/index.html"> 
+<span class="menu-text">Portfólio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/teaching.html"> 
+<span class="menu-text">Ensino</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/oquant.html"> 
+<span class="menu-text">Consultoria</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV Completo</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/contact.html"> 
+<span class="menu-text">Contato</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">EN</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Estudo de Caso 22 · No ar, 30 de novembro de 2026
+</div>
+<section id="preço-e-basis-de-grãos-por-praça-previsão-e-a-decisão-de-vender-ou-armazenar" class="level1">
+<h1>Preço e Basis de Grãos por Praça: Previsão e a Decisão de Vender ou Armazenar</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Backtest com origem móvel · ETS · ARIMA · LightGBM global · Intervalos conformais · Diebold-Mariano · Basis hierárquico · Cointegração com limiar · Decisão de armazenagem · SQL no DuckDB · R · Python · JavaScript · 89 testes
+</p>
+</section>
+</div>
+<section id="a-pergunta-de-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-pergunta-de-negócio">A pergunta de negócio</h2>
+<p>Uma cooperativa ou um produtor do Paraná vende milho e soja numa praça cujo preço segue o porto e o preço internacional, mas não um para um nem na mesma hora. Três perguntas voltam a cada safra. Dá para prever o preço da praça bem o bastante para fazer diferença? O basis, a distância entre o preço da praça e um preço de referência, é mais fácil de prever que o próprio preço, como sugere a literatura de previsão de basis? E quando a colheita chega, vale a pena armazenar e vender depois, pagando a armazenagem e os juros do dinheiro parado?</p>
+<p>Este caso responde às três com 25 anos de cotações diárias públicas, do jeito que uma previsão deve ser julgada antes que alguém confie nela: cada modelo só vê o que se sabia na data, e todo resultado é comparado com a previsão mais simples que existe, o último preço. Ele mostra o método; não é recomendação de mercado. Os outros casos de commodities são o da <a href="commodity-forecasting.html">distribuição do preço</a> e o do <a href="multiagent-commodities.html">analista multiagente</a>.</p>
+</section>
+<section id="os-dados" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="os-dados">Os dados</h2>
+<p>Todos públicos, baixados por um script, sem conta:</p>
+<ul>
+<li><strong>Preços nas praças:</strong> o SIMA, levantamento diário da Secretaria da Agricultura do Paraná (SEAB/DERAL), com o preço que o mercado atacadista pretende pagar pelo milho e pela soja em cada um dos 19 núcleos regionais (mínimo, mais comum e máximo, em R$ por saca de 60 kg), de agosto de 2001 a dezembro de 2025: 25 arquivos anuais em três formatos de planilha, 209.279 cotações, cerca de 240 pregões por ano. O leitor acha datas, praças e produtos pelo conteúdo e é testado em cada formato.</li>
+<li><strong>Preços internacionais:</strong> Commodity Price Data do Banco Mundial (Pink Sheet, CC BY 4.0): milho, US No.&nbsp;2 amarelo, f.o.b. Golfo; soja, US, c.i.f. Roterdã; mensal, em US$ por tonelada.</li>
+<li><strong>Câmbio, juros e inflação:</strong> SGS do Banco Central do Brasil (ODbL): PTAX (série 1), Selic mensal (4390) e IPCA (433).</li>
+<li><strong>Uma conferência:</strong> o preço semanal recebido pelos produtores do Paraná da Conab, cujo arquivo aberto começa em novembro de 2025. Nas 7 semanas em que coincide com o SIMA, as médias estaduais diferem em R$ 0,25 (milho) e R$ 0,17 (soja) por saca, com correlação de 0,99.</li>
+</ul>
+<p>Não existe série pública do porto de Paranaguá nem da bolsa que se possa redistribuir: os indicadores do porto têm licença não comercial, e os dados da bolsa têm política própria de distribuição. Por isso o basis aqui é medido contra Ponta Grossa, a praça no corredor rodoviário e ferroviário até o porto e sede das esmagadoras, e contra a paridade de exportação (preço internacional vezes o câmbio), que carrega o frete, os custos portuários e o prêmio de exportação.</p>
+</section>
+<section id="experimente" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
+<p>Veja preço e basis por praça e por mês; escolha um modelo e uma data passada e compare a previsão com o que aconteceu; leia a faixa de preço dentro da qual duas praças se afastam sem que o comércio corrija; defina o custo de armazenagem e veja quanto cada jeito de vender teria rendido em cada safra; e cole as suas próprias previsões para auditá-las contra a previsão ingênua, no seu navegador.</p>
+<link rel="stylesheet" href="../../assets/case22/sim.css?v=1">
+<div id="gbf-app" data-src="../../assets/case22/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case22/core.js?v=1"></script>
+<script src="../../assets/case22/sim.js?v=1"></script>
+</section>
+<section id="método-e-por-que-este" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="método-e-por-que-este">Método, e por que este</h2>
+<p><strong>Um painel semanal em SQL.</strong> As cotações diárias viram um painel semanal no DuckDB: a média dos dias cotados em cada semana, a PTAX da semana, a paridade de exportação e os preços reais em dinheiro de outubro de 2026 (IPCA). Um relatório de qualidade conta, por praça, as semanas com cotação, o maior buraco, as semanas com o mesmo preço da anterior e os saltos acima de 15%.</p>
+<p><strong>Um backtest que só olha para trás.</strong> A partir de janeiro de 2013, a cada quatro semanas, cada modelo prevê o preço de cada praça para 1, 4, 8 e 12 semanas à frente, usando só dados até aquela data; a avaliação começa em 2015, depois de dois anos de aquecimento. Modelos: a previsão ingênua (o último preço), o carregamento sazonal (o último preço mais a variação média das mesmas semanas nos cinco anos anteriores), ETS e ARIMA escolhidos automaticamente nos últimos dez anos (Hyndman e Khandakar, 2008), e um LightGBM por horizonte treinado em todas as praças e nos dois grãos, com retornos defasados, o basis e o seu desvio da norma sazonal, o câmbio e a paridade de exportação, retreinado a cada doze semanas. A precisão é o erro absoluto médio em R$ por saca e a sua razão contra a previsão ingênua (Hyndman e Koehler, 2006); as diferenças são testadas com Diebold e Mariano (1995), com a correção de amostra pequena de Harvey, Leybourne e Newbold (1997), sobre o erro médio entre praças de cada data.</p>
+<p><strong>Intervalos conferidos.</strong> As faixas de 80% e 95% de cada modelo vêm dos quantis dos seus próprios erros passados, já realizados, nas 104 semanas anteriores (uma faixa conformal com janela móvel, que mantém a cobertura quando os erros mudam; Barber et al., 2023). Para ETS e ARIMA a página mostra também a cobertura das faixas que os próprios modelos produzem. A perda pinball avalia a faixa e a mediana juntas (Gneiting e Raftery, 2007).</p>
+<p><strong>Previsão do basis.</strong> Quatro previsões para cada basis: o último valor; a média de cinco anos da mesma semana; essa média corrigida pelo quanto o basis está longe da norma hoje, com a correção estimada em dados passados (a abordagem comparada por Sanders e Manfredo, 2006); e a mesma com o perfil sazonal de cada praça encolhido em direção ao formato comum a todas, mais onde os anos da própria praça são poucos ou ruidosos. O encolhimento é Bayes empírico em fórmula fechada, conferido contra um amostrador de Gibbs do mesmo modelo hierárquico.</p>
+<p><strong>Integração entre praças.</strong> Para cada praça contra Ponta Grossa, com preços semanais em log de 2003 a 2025: a relação de Engle e Granger (1987) com valores-p de MacKinnon (1994), o teste do traço de Johansen (1988), a velocidade de correção do erro e o modelo de faixa com limiar de Balke e Fomby (1997): dentro de uma faixa a diferença pode vagar porque levar o grão não compensa; fora dela, o comércio fecha a diferença (Goodwin e Piggott, 2001). A faixa é escolhida por mínimos quadrados e a linearidade é testada por bootstrap (Hansen, 1997). O estimador está escrito em R e em Python, e um teste confere que os dois dão a mesma faixa e as mesmas velocidades.</p>
+<p><strong>Vender ou armazenar, fora da amostra.</strong> Para cada safra desde 2015 (soja a partir de março, milho segunda safra a partir de julho), praça e modelo, quatro jeitos de vender em 24 semanas, revistos a cada quatro: tudo na colheita; um sétimo em cada revisão; segurar enquanto alguma previsão de 4, 8 ou 12 semanas, descontados a armazenagem e os juros extras, superar vender agora; e a melhor data olhando para trás, como teto. Os resultados são em R$ por saca sobre o preço da colheita, líquidos de armazenagem (R$ 1,00 por saca por mês por padrão, um parâmetro no app) e da Selic que o dinheiro da colheita teria rendido. Armazenar só paga quando o preço sobe mais que o custo de carregar o grão, que é a teoria da armazenagem (Fama e French, 1987; Deaton e Laroque, 1992); se uma previsão consegue acertar esse momento é o que os estudos sobre assessoria de comercialização acham difícil (Zulauf e Irwin, 1998; Cabrini, Irwin e Good, 2007).</p>
+</section>
+<section id="resultado" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="resultado">Resultado</h2>
+<p><strong>Passando de uma semana, o último preço é a previsão a bater, e nada bate.</strong> Em 2015-2025, nas 19 praças e nos dois grãos, a previsão ingênua erra R$ 1,18 por saca no milho e R$ 1,98 na soja uma semana à frente, e R$ 5,34 e R$ 7,83 doze semanas à frente. De quatro semanas em diante, o melhor modelo (ARIMA) fica a menos de 2% da previsão ingênua e nunca é significativamente melhor (Diebold-Mariano com p entre 0,22 e 0,86). O LightGBM, com retornos defasados, basis, câmbio e paridade de exportação, fica 5% a 15% pior de quatro semanas em diante, de forma significativa na soja, e o carregamento sazonal fica 10% a 20% pior: a alta média depois das colheitas passadas não é previsão. É o que Tomek (1997) e Fama e French (1987) levam a esperar de uma commodity armazenável, e combina com a forma como o preço internacional da soja chega ao Brasil (Margarido, Turolla e Bueno, 2007).</p>
+<p><strong>A vantagem de uma semana vem da média.</strong> Uma semana à frente, ARIMA, ETS e LightGBM erram o preço da soja 5% a 7% menos que a previsão ingênua (p entre 0,001 e 0,011), e o LightGBM ganha dela no milho em todas as praças (4% menos erro, p = 0,14). Uma média semanal de cotações diárias tem variações correlacionadas mesmo quando o preço diário é um passeio aleatório (Working, 1960), então parte da média da semana seguinte já é conhecida. É uma propriedade da série, não um sinal para operar.</p>
+<p><strong>As faixas cumprem o prometido em uma semana, não numa ruptura.</strong> As faixas conformais de 80% cobrem de 77% a 81% dos resultados uma semana à frente. Doze semanas à frente cobrem de 70% a 74%, e só de 58% a 69% na soja em 2020-2022, quando as variações de preço ficaram maiores que os erros dos dois anos anteriores. As faixas que o ETS e o ARIMA produzem são mais largas: cobrem de 81% a 92% no geral, mais que o prometido, e de 74% a 91% em 2020-2022. Uma mesa que cota uma faixa para doze semanas deve alargá-la depois de um choque, qualquer que seja o método.</p>
+<p><strong>O basis não é muito mais fácil de prever que o preço.</strong> A média simples de cinco anos da mesma semana é pior que o último valor até oito semanas à frente, porque o nível do basis mudou: o basis de exportação da soja passou de R$ 13 a 16 abaixo da paridade em 2015-2019 para R$ 31 a 45 abaixo em 2021-2023. Corrigida pelo desvio de hoje e encolhida entre praças, a média vai melhor: na soja contra Ponta Grossa, 9% a 10% menos erro que o último valor em 8 e 12 semanas, em 16 e 17 das 18 praças; no milho contra a paridade de exportação, 6% menos em 8 e 12 semanas, nas 19. O teste de Diebold-Mariano agregado não acusa diferença significativa em nenhum dos dois (p entre 0,15 e 0,40). O encolhimento entre praças acrescenta menos de 2% à média corrigida: com 19 praças e cinco anos cada, os perfis regionais já estão bem medidos.</p>
+<p><strong>As praças andam juntas, dentro de uma faixa de cerca de R$ 5 por saca.</strong> Todas as praças são cointegradas com Ponta Grossa (estatística do traço de Johansen entre 46 e 131, contra valor crítico de 20 a 5%). A faixa dentro da qual uma diferença pode durar é de cerca de 8% do preço no milho e 4,4% na soja, o que aos preços de 2025 dá o mesmo dinheiro, R$ 4,80 e R$ 5,20 por saca: levar uma saca de uma praça para outra custa o mesmo, seja qual for o grão dentro dela. Fora da faixa, metade de uma diferença se fecha em 2,4 semanas nos dois grãos; dentro, em 9,5 semanas no milho e 4,3 na soja. A faixa importa no milho (linearidade rejeitada em 14 das 18 praças) e bem menos na soja (6 de 18), cujo mercado mais profundo mantém os preços juntos mesmo em diferenças pequenas.</p>
+<p><strong>Armazenar pagou em poucos anos, e nenhuma previsão os achou.</strong> Com armazenagem a R$ 1,00 por saca por mês e o dinheiro da colheita rendendo a Selic, vender um sétimo em cada revisão perde R$ 1,36 por saca em média no milho (ganho em 2 de 10 safras, 2020 e 2024) e R$ 4,14 na soja (ganho em 4 de 11, perdas de R$ 22 em 2022 e 2023). A regra guiada pela previsão quase sempre vende na colheita: com as previsões do ETS ela raramente segura e termina perto de zero (R$ -0,12 no milho, R$ -0,05 na soja; ARIMA, R$ +0,12 e R$ -0,93); com o carregamento sazonal segura cinco semanas em média e perde R$ 2,60 e R$ 3,14; com o LightGBM perde R$ 0,96 e R$ 2,39, quase tudo em 2023, quando segurou a soja e o preço caiu (R$ 24,94 por saca). O momento perfeito teria rendido R$ 3,94 (milho) e R$ 5,55 (soja) por saca, abaixo de R$ 0,96 e R$ 1,70 em metade dos anos. Com os juros brasileiros, a alta depois da colheita raramente paga o custo de carregar o grão (Fama e French, 1987; Deaton e Laroque, 1992), e acertar o momento é tão difícil quanto os estudos sobre assessoria de comercialização mostram (Zulauf e Irwin, 1998; Cabrini, Irwin e Good, 2007). O app deixa baixar o custo de armazenagem ou tirar os juros e ver quando armazenar passa a compensar.</p>
+</section>
+<section id="limites" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limites">Limites</h2>
+<p>O SIMA é o preço que o mercado atacadista pretende pagar, levantado pelo Estado, não um registro de negócios, e as cotações de milho muitas vezes se repetem de uma semana para outra (20% das semanas). Sem série pública do porto ou da bolsa que se possa republicar, o basis é medido contra uma praça polo e contra um preço internacional que carrega frete e prêmio; uma mesa com dados de bolsa acrescentaria o basis contra o futuro. Os preços internacionais são mensais. Custos de armazenagem reais, descontos de qualidade, impostos e a necessidade de caixa do produtor ficam fora do modelo de decisão, e uma saca representa a safra inteira. O caso mostra o método; não é uma previsão de preços futuros.</p>
+</section>
+<section id="aplicado-ao-seu-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="aplicado-ao-seu-negócio">Aplicado ao seu negócio</h2>
+<p>Para uma cooperativa, uma trading ou um financiador do agronegócio, os mesmos passos rodam nas suas praças e nos seus preços: um painel semanal com relatório de qualidade, previsões julgadas contra a ingênua antes que alguém as use, o basis de cada praça onde você compra ou vende, a faixa dentro da qual as suas praças se afastam e um backtest da sua própria regra de comercialização ou de hedge. A aba de auditoria é o começo: as suas previsões, avaliadas contra o último preço, com o teste que diz se a diferença é real. Começa pelo <a href="../oquant.html#packages">Diagnóstico de Dados &amp; IA</a> e roda no seu ambiente.</p>
+</section>
+<section id="código" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="código">Código</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/grain-basis-forecasting">github.com/rhozon/grain-basis-forecasting</a>
+</p>
+<p>Com Python 3.11 ou mais novo, R 4.4 e Node 18 ou mais novo:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev,models]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-I</span> tools/fetch_data.py ~/data/grain-basis   <span class="co"># dados públicos, sem conta</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> gbx.cli all <span class="at">--data</span> ~/data/grain-basis</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span>                                          <span class="co"># Python, e o JavaScript da página contra ele</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> R/tests <span class="kw">&amp;&amp;</span> <span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'testthat::test_dir(".")'</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<p>São <strong>89 testes</strong> (86 em Python, 3 em R): o leitor em cada formato do SIMA, o painel semanal e o relatório de qualidade em SQL, as medidas de precisão contra conta feita à mão, a faixa conformal usando só erros já realizados, variáveis que não enxergam além da origem, o encolhimento hierárquico contra o seu amostrador de Gibbs, o estimador de limiar em R contra o Python, as regras de venda e a conta da auditoria da página contra o Python. O CI roda todos a cada push.</p>
+</section>
+<section id="referências" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="referências">Referências</h2>
+<p>Dados: SEAB/DERAL, Sistema de Informação de Mercado Agrícola (SIMA), histórico de cotações diárias (Fonte: SEAB/DERAL); World Bank, Commodity Price Data (The Pink Sheet), CC BY 4.0; Banco Central do Brasil, SGS (ODbL); Conab, Portal de Informações Agropecuárias, preços semanais (Fonte: Conab).</p>
+<ul>
+<li>Balke, N. S. and Fomby, T. B. (1997). Threshold Cointegration. <em>International Economic Review</em>, 38(3), 627-645. <a href="https://doi.org/10.2307/2527284">doi:10.2307/2527284</a></li>
+<li>Barber, R. F., Candès, E. J., Ramdas, A. and Tibshirani, R. J. (2023). Conformal prediction beyond exchangeability. <em>The Annals of Statistics</em>, 51(2), 816-845. <a href="https://doi.org/10.1214/23-AOS2276">doi:10.1214/23-AOS2276</a></li>
+<li>Cabrini, S. M., Irwin, S. H. and Good, D. L. (2007). Style and Performance of Agricultural Market Advisory Services. <em>American Journal of Agricultural Economics</em>, 89(3), 607-623. <a href="https://doi.org/10.1111/j.1467-8276.2007.01007.x">doi:10.1111/j.1467-8276.2007.01007.x</a></li>
+<li>Deaton, A. and Laroque, G. (1992). On the Behaviour of Commodity Prices. <em>The Review of Economic Studies</em>, 59(1), 1-23. <a href="https://doi.org/10.2307/2297923">doi:10.2307/2297923</a></li>
+<li>Diebold, F. X. and Mariano, R. S. (1995). Comparing Predictive Accuracy. <em>Journal of Business &amp; Economic Statistics</em>, 13(3), 253-263. <a href="https://doi.org/10.1080/07350015.1995.10524599">doi:10.1080/07350015.1995.10524599</a></li>
+<li>Engle, R. F. and Granger, C. W. J. (1987). Co-Integration and Error Correction: Representation, Estimation, and Testing. <em>Econometrica</em>, 55(2), 251-276. <a href="https://doi.org/10.2307/1913236">doi:10.2307/1913236</a></li>
+<li>Fama, E. F. and French, K. R. (1987). Commodity Futures Prices: Some Evidence on Forecast Power, Premiums, and the Theory of Storage. <em>The Journal of Business</em>, 60(1), 55-73. <a href="https://doi.org/10.1086/296385">doi:10.1086/296385</a></li>
+<li>Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. <em>Journal of the American Statistical Association</em>, 102(477), 359-378. <a href="https://doi.org/10.1198/016214506000001437">doi:10.1198/016214506000001437</a></li>
+<li>Goodwin, B. K. and Piggott, N. E. (2001). Spatial Market Integration in the Presence of Threshold Effects. <em>American Journal of Agricultural Economics</em>, 83(2), 302-317. <a href="https://doi.org/10.1111/0002-9092.00157">doi:10.1111/0002-9092.00157</a></li>
+<li>Hansen, B. E. (1997). Inference in TAR Models. <em>Studies in Nonlinear Dynamics &amp; Econometrics</em>, 2(1). <a href="https://doi.org/10.2202/1558-3708.1024">doi:10.2202/1558-3708.1024</a></li>
+<li>Harvey, D., Leybourne, S. and Newbold, P. (1997). Testing the equality of prediction mean squared errors. <em>International Journal of Forecasting</em>, 13(2), 281-291. <a href="https://doi.org/10.1016/S0169-2070(96)00719-4">doi:10.1016/S0169-2070(96)00719-4</a></li>
+<li>Hyndman, R. J. and Khandakar, Y. (2008). Automatic Time Series Forecasting: The forecast Package for R. <em>Journal of Statistical Software</em>, 27(3). <a href="https://doi.org/10.18637/jss.v027.i03">doi:10.18637/jss.v027.i03</a></li>
+<li>Hyndman, R. J. and Koehler, A. B. (2006). Another look at measures of forecast accuracy. <em>International Journal of Forecasting</em>, 22(4), 679-688. <a href="https://doi.org/10.1016/j.ijforecast.2006.03.001">doi:10.1016/j.ijforecast.2006.03.001</a></li>
+<li>Johansen, S. (1988). Statistical analysis of cointegration vectors. <em>Journal of Economic Dynamics and Control</em>, 12(2-3), 231-254. <a href="https://doi.org/10.1016/0165-1889(88)90041-3">doi:10.1016/0165-1889(88)90041-3</a></li>
+<li>MacKinnon, J. G. (1994). Approximate Asymptotic Distribution Functions for Unit-Root and Cointegration Tests. <em>Journal of Business &amp; Economic Statistics</em>, 12(2), 167-176. <a href="https://doi.org/10.1080/07350015.1994.10510005">doi:10.1080/07350015.1994.10510005</a></li>
+<li>Margarido, M. A., Turolla, F. A. and Bueno, C. R. F. (2007). The world market for soybeans: price transmission into Brazil and effects from the timing of crop and trade. <em>Nova Economia</em>, 17(2), 241-270. <a href="https://doi.org/10.1590/s0103-63512007000200002">doi:10.1590/s0103-63512007000200002</a></li>
+<li>Sanders, D. R. and Manfredo, M. R. (2006). Forecasting Basis Levels in the Soybean Complex: A Comparison of Time Series Methods. <em>Journal of Agricultural and Applied Economics</em>, 38(3), 513-523. <a href="https://doi.org/10.1017/s1074070800022586">doi:10.1017/s1074070800022586</a></li>
+<li>Tomek, W. G. (1997). Commodity Futures Prices as Forecasts. <em>Review of Agricultural Economics</em>, 19(1), 23-44. <a href="https://doi.org/10.2307/1349677">doi:10.2307/1349677</a></li>
+<li>Working, H. (1960). Note on the Correlation of First Differences of Averages in a Random Chain. <em>Econometrica</em>, 28(4), 916-918. <a href="https://doi.org/10.2307/1907574">doi:10.2307/1907574</a></li>
+<li>Zulauf, C. R. and Irwin, S. H. (1998). Market Efficiency and Marketing to Enhance Income of Crop Producers. <em>Applied Economic Perspectives and Policy</em>, 20(2), 308-331. <a href="https://doi.org/10.2307/1349992">doi:10.2307/1349992</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrista &amp; Cientista de Dados · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

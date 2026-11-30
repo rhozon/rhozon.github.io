@@ -1,0 +1,262 @@
+---
+title: ""
+pagetitle: "Preço e Basis de Grãos por Praça: Previsão e a Decisão de Vender ou Armazenar — Estudo de Caso"
+description: "Preço do milho e da soja nas 19 praças do Paraná, 2001-2025: previsões semanais testadas com origem móvel contra a previsão ingênua, basis contra o principal polo e contra a paridade de exportação, cointegração com limiar entre praças e o que o armazenamento guiado pela previsão teria rendido, em dados públicos, com um app que roda no navegador."
+toc: false
+lang: pt-BR
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Estudo de Caso 22 · No ar, 30 de novembro de 2026</div>
+# Preço e Basis de Grãos por Praça: Previsão e a Decisão de Vender ou Armazenar
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Backtest com origem móvel · ETS · ARIMA · LightGBM global · Intervalos conformais · Diebold-Mariano · Basis hierárquico · Cointegração com limiar · Decisão de armazenagem · SQL no DuckDB · R · Python · JavaScript · 89 testes
+</p>
+:::
+
+::: {.rh-section}
+## A pergunta de negócio
+
+Uma cooperativa ou um produtor do Paraná vende milho e soja numa praça cujo preço segue o porto e o preço
+internacional, mas não um para um nem na mesma hora. Três perguntas voltam a cada safra. Dá para prever o
+preço da praça bem o bastante para fazer diferença? O basis, a distância entre o preço da praça e um preço
+de referência, é mais fácil de prever que o próprio preço, como sugere a literatura de previsão de basis?
+E quando a colheita chega, vale a pena armazenar e vender depois, pagando a armazenagem e os juros do
+dinheiro parado?
+
+Este caso responde às três com 25 anos de cotações diárias públicas, do jeito que uma previsão deve ser
+julgada antes que alguém confie nela: cada modelo só vê o que se sabia na data, e todo resultado é
+comparado com a previsão mais simples que existe, o último preço. Ele mostra o método; não é recomendação
+de mercado. Os outros casos de commodities são o da [distribuição do preço](commodity-forecasting.html) e o
+do [analista multiagente](multiagent-commodities.html).
+:::
+
+::: {.rh-section}
+## Os dados
+
+Todos públicos, baixados por um script, sem conta:
+
+* **Preços nas praças:** o SIMA, levantamento diário da Secretaria da Agricultura do Paraná (SEAB/DERAL),
+  com o preço que o mercado atacadista pretende pagar pelo milho e pela soja em cada um dos 19 núcleos
+  regionais (mínimo, mais comum e máximo, em R$ por saca de 60 kg), de agosto de 2001 a dezembro de 2025:
+  25 arquivos anuais em três formatos de planilha, 209.279 cotações, cerca de 240 pregões por ano. O
+  leitor acha datas, praças e produtos pelo conteúdo e é testado em cada formato.
+* **Preços internacionais:** Commodity Price Data do Banco Mundial (Pink Sheet, CC BY 4.0): milho, US No. 2
+  amarelo, f.o.b. Golfo; soja, US, c.i.f. Roterdã; mensal, em US$ por tonelada.
+* **Câmbio, juros e inflação:** SGS do Banco Central do Brasil (ODbL): PTAX (série 1), Selic mensal (4390)
+  e IPCA (433).
+* **Uma conferência:** o preço semanal recebido pelos produtores do Paraná da Conab, cujo arquivo aberto
+  começa em novembro de 2025. Nas 7 semanas em que coincide com o SIMA, as médias estaduais diferem
+  em R$ 0,25 (milho) e R$ 0,17 (soja) por saca, com correlação de 0,99.
+
+Não existe série pública do porto de Paranaguá nem da bolsa que se possa redistribuir: os indicadores do
+porto têm licença não comercial, e os dados da bolsa têm política própria de distribuição. Por isso o basis
+aqui é medido contra Ponta Grossa, a praça no corredor rodoviário e ferroviário até o porto e sede das
+esmagadoras, e contra a paridade de exportação (preço internacional vezes o câmbio), que carrega o frete,
+os custos portuários e o prêmio de exportação.
+:::
+
+::: {.rh-section}
+## Experimente
+
+Veja preço e basis por praça e por mês; escolha um modelo e uma data passada e compare a previsão com o
+que aconteceu; leia a faixa de preço dentro da qual duas praças se afastam sem que o comércio corrija;
+defina o custo de armazenagem e veja quanto cada jeito de vender teria rendido em cada safra; e cole as
+suas próprias previsões para auditá-las contra a previsão ingênua, no seu navegador.
+
+```{=html}
+<link rel="stylesheet" href="../../assets/case22/sim.css?v=1">
+<div id="gbf-app" data-src="../../assets/case22/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case22/core.js?v=1"></script>
+<script src="../../assets/case22/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## Método, e por que este
+
+**Um painel semanal em SQL.** As cotações diárias viram um painel semanal no DuckDB: a média dos dias
+cotados em cada semana, a PTAX da semana, a paridade de exportação e os preços reais em dinheiro de
+outubro de 2026 (IPCA). Um relatório de qualidade conta, por praça, as semanas com cotação, o maior buraco, as
+semanas com o mesmo preço da anterior e os saltos acima de 15%.
+
+**Um backtest que só olha para trás.** A partir de janeiro de 2013, a cada quatro semanas, cada modelo
+prevê o preço de cada praça para 1, 4, 8 e 12 semanas à frente, usando só dados até aquela data; a
+avaliação começa em 2015, depois de dois anos de aquecimento. Modelos: a previsão ingênua (o último
+preço), o carregamento sazonal (o último preço mais a variação média das mesmas semanas nos cinco anos
+anteriores), ETS e ARIMA escolhidos automaticamente nos últimos dez anos (Hyndman e Khandakar, 2008), e um
+LightGBM por horizonte treinado em todas as praças e nos dois grãos, com retornos defasados, o basis e o
+seu desvio da norma sazonal, o câmbio e a paridade de exportação, retreinado a cada doze semanas. A
+precisão é o erro absoluto médio em R$ por saca e a sua razão contra a previsão ingênua (Hyndman e
+Koehler, 2006); as diferenças são testadas com Diebold e Mariano (1995), com a correção de amostra pequena
+de Harvey, Leybourne e Newbold (1997), sobre o erro médio entre praças de cada data.
+
+**Intervalos conferidos.** As faixas de 80% e 95% de cada modelo vêm dos quantis dos seus próprios erros
+passados, já realizados, nas 104 semanas anteriores (uma faixa conformal com janela móvel, que mantém a
+cobertura quando os erros mudam; Barber et al., 2023). Para ETS e ARIMA a página mostra também a cobertura
+das faixas que os próprios modelos produzem. A perda pinball avalia a faixa e a mediana juntas (Gneiting e
+Raftery, 2007).
+
+**Previsão do basis.** Quatro previsões para cada basis: o último valor; a média de cinco anos da mesma
+semana; essa média corrigida pelo quanto o basis está longe da norma hoje, com a correção estimada em
+dados passados (a abordagem comparada por Sanders e Manfredo, 2006); e a mesma com o perfil sazonal de
+cada praça encolhido em direção ao formato comum a todas, mais onde os anos da própria praça são poucos ou
+ruidosos. O encolhimento é Bayes empírico em fórmula fechada, conferido contra um amostrador de Gibbs do
+mesmo modelo hierárquico.
+
+**Integração entre praças.** Para cada praça contra Ponta Grossa, com preços semanais em log de 2003 a
+2025: a relação de Engle e Granger (1987) com valores-p de MacKinnon (1994), o teste do traço de Johansen
+(1988), a velocidade de correção do erro e o modelo de faixa com limiar de Balke e Fomby (1997): dentro de
+uma faixa a diferença pode vagar porque levar o grão não compensa; fora dela, o comércio fecha a
+diferença (Goodwin e Piggott, 2001). A faixa é escolhida por mínimos quadrados e a linearidade é testada
+por bootstrap (Hansen, 1997). O estimador está escrito em R e em Python, e um teste confere que os dois
+dão a mesma faixa e as mesmas velocidades.
+
+**Vender ou armazenar, fora da amostra.** Para cada safra desde 2015 (soja a partir de março, milho
+segunda safra a partir de julho), praça e modelo, quatro jeitos de vender em 24 semanas, revistos a cada
+quatro: tudo na colheita; um sétimo em cada revisão; segurar enquanto alguma previsão de 4, 8 ou 12
+semanas, descontados a armazenagem e os juros extras, superar vender agora; e a melhor data olhando para
+trás, como teto. Os resultados são em R$ por saca sobre o preço da colheita, líquidos de armazenagem
+(R$ 1,00 por saca por mês por padrão, um parâmetro no app) e da Selic que o dinheiro da colheita teria
+rendido. Armazenar só paga quando o preço sobe mais que o custo de carregar o grão, que é a teoria da
+armazenagem (Fama e French, 1987; Deaton e Laroque, 1992); se uma previsão consegue acertar esse momento é
+o que os estudos sobre assessoria de comercialização acham difícil (Zulauf e Irwin, 1998; Cabrini, Irwin e
+Good, 2007).
+:::
+
+::: {.rh-section}
+## Resultado
+
+**Passando de uma semana, o último preço é a previsão a bater, e nada bate.** Em 2015-2025, nas 19 praças e
+nos dois grãos, a previsão ingênua erra R$ 1,18 por saca no milho e R$ 1,98 na soja uma semana à frente, e
+R$ 5,34 e R$ 7,83 doze semanas à frente. De quatro semanas em diante, o melhor modelo (ARIMA) fica a menos
+de 2% da previsão ingênua e nunca é significativamente melhor (Diebold-Mariano com p entre 0,22 e 0,86). O
+LightGBM, com retornos defasados, basis, câmbio e paridade de exportação, fica 5% a 15% pior de quatro
+semanas em diante, de forma significativa na soja, e o carregamento sazonal fica 10% a 20% pior: a alta
+média depois das colheitas passadas não é previsão. É o que Tomek (1997) e Fama e French (1987) levam a
+esperar de uma commodity armazenável, e combina com a forma como o preço internacional da soja chega ao
+Brasil (Margarido, Turolla e Bueno, 2007).
+
+**A vantagem de uma semana vem da média.** Uma semana à frente, ARIMA, ETS e LightGBM erram o preço da soja
+5% a 7% menos que a previsão ingênua (p entre 0,001 e 0,011), e o LightGBM ganha dela no milho em todas as
+praças (4% menos erro, p = 0,14). Uma média semanal de cotações diárias tem variações correlacionadas mesmo
+quando o preço diário é um passeio aleatório (Working, 1960), então parte da média da semana seguinte já é
+conhecida. É uma propriedade da série, não um sinal para operar.
+
+**As faixas cumprem o prometido em uma semana, não numa ruptura.** As faixas conformais de 80% cobrem de 77%
+a 81% dos resultados uma semana à frente. Doze semanas à frente cobrem de 70% a 74%, e só de 58% a 69% na
+soja em 2020-2022, quando as variações de preço ficaram maiores que os erros dos dois anos anteriores. As
+faixas que o ETS e o ARIMA produzem são mais largas: cobrem de 81% a 92% no geral, mais que o prometido, e
+de 74% a 91% em 2020-2022. Uma mesa que cota uma faixa para doze semanas deve alargá-la depois de um choque,
+qualquer que seja o método.
+
+**O basis não é muito mais fácil de prever que o preço.** A média simples de cinco anos da mesma semana é
+pior que o último valor até oito semanas à frente, porque o nível do basis mudou: o basis de exportação da
+soja passou de R$ 13 a 16 abaixo da paridade em 2015-2019 para R$ 31 a 45 abaixo em 2021-2023. Corrigida
+pelo desvio de hoje e encolhida entre praças, a média vai melhor: na soja contra Ponta Grossa, 9% a 10%
+menos erro que o último valor em 8 e 12 semanas, em 16 e 17 das 18 praças; no milho contra a paridade de
+exportação, 6% menos em 8 e 12 semanas, nas 19. O teste de Diebold-Mariano agregado não acusa diferença
+significativa em nenhum dos dois (p entre 0,15 e 0,40). O encolhimento entre praças acrescenta menos de 2%
+à média corrigida: com 19 praças e cinco anos cada, os perfis regionais já estão bem medidos.
+
+**As praças andam juntas, dentro de uma faixa de cerca de R$ 5 por saca.** Todas as praças são cointegradas
+com Ponta Grossa (estatística do traço de Johansen entre 46 e 131, contra valor crítico de 20 a 5%). A
+faixa dentro da qual uma diferença pode durar é de cerca de 8% do preço no milho e 4,4% na soja, o que aos
+preços de 2025 dá o mesmo dinheiro, R$ 4,80 e R$ 5,20 por saca: levar uma saca de uma praça para outra
+custa o mesmo, seja qual for o grão dentro dela. Fora da faixa, metade de uma diferença se fecha em 2,4
+semanas nos dois grãos; dentro, em 9,5 semanas no milho e 4,3 na soja. A faixa importa no milho
+(linearidade rejeitada em 14 das 18 praças) e bem menos na soja (6 de 18), cujo mercado mais profundo
+mantém os preços juntos mesmo em diferenças pequenas.
+
+**Armazenar pagou em poucos anos, e nenhuma previsão os achou.** Com armazenagem a R$ 1,00 por saca por mês e
+o dinheiro da colheita rendendo a Selic, vender um sétimo em cada revisão perde R$ 1,36 por saca em média no
+milho (ganho em 2 de 10 safras, 2020 e 2024) e R$ 4,14 na soja (ganho em 4 de 11, perdas de R$ 22 em 2022 e
+2023). A regra guiada pela previsão quase sempre vende na colheita: com as previsões do ETS ela raramente
+segura e termina perto de zero (R$ -0,12 no milho, R$ -0,05 na soja; ARIMA, R$ +0,12 e R$ -0,93); com o
+carregamento sazonal segura cinco semanas em média e perde R$ 2,60 e R$ 3,14; com o LightGBM perde R$ 0,96
+e R$ 2,39, quase tudo em 2023, quando segurou a soja e o preço caiu (R$ 24,94 por saca). O momento perfeito
+teria rendido R$ 3,94 (milho) e R$ 5,55 (soja) por saca, abaixo de R$ 0,96 e R$ 1,70 em metade dos anos.
+Com os juros brasileiros, a alta depois da colheita raramente paga o custo de carregar o grão (Fama e
+French, 1987; Deaton e Laroque, 1992), e acertar o momento é tão difícil quanto os estudos sobre assessoria
+de comercialização mostram (Zulauf e Irwin, 1998; Cabrini, Irwin e Good, 2007). O app deixa baixar o custo
+de armazenagem ou tirar os juros e ver quando armazenar passa a compensar.
+:::
+
+::: {.rh-section}
+## Limites
+
+O SIMA é o preço que o mercado atacadista pretende pagar, levantado pelo Estado, não um registro de
+negócios, e as cotações de milho muitas vezes se repetem de uma semana para outra (20% das semanas).
+Sem série pública do porto ou da bolsa que se possa republicar, o basis é medido contra uma praça polo e
+contra um preço internacional que carrega frete e prêmio; uma mesa com dados de bolsa acrescentaria o
+basis contra o futuro. Os preços internacionais são mensais. Custos de armazenagem reais, descontos de
+qualidade, impostos e a necessidade de caixa do produtor ficam fora do modelo de decisão, e uma saca
+representa a safra inteira. O caso mostra o método; não é uma previsão de preços futuros.
+:::
+
+::: {.rh-section}
+## Aplicado ao seu negócio
+
+Para uma cooperativa, uma trading ou um financiador do agronegócio, os mesmos passos rodam nas suas
+praças e nos seus preços: um painel semanal com relatório de qualidade, previsões julgadas contra a
+ingênua antes que alguém as use, o basis de cada praça onde você compra ou vende, a faixa dentro da qual
+as suas praças se afastam e um backtest da sua própria regra de comercialização ou de hedge. A aba de
+auditoria é o começo: as suas previsões, avaliadas contra o último preço, com o teste que diz se a
+diferença é real. Começa pelo <a href="../oquant.html#packages">Diagnóstico de Dados &amp; IA</a> e roda no
+seu ambiente.
+:::
+
+::: {.rh-section}
+## Código
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/grain-basis-forecasting">github.com/rhozon/grain-basis-forecasting</a>
+</p>
+```
+
+Com Python 3.11 ou mais novo, R 4.4 e Node 18 ou mais novo:
+
+```bash
+pip install -e ".[dev,models]"
+python -I tools/fetch_data.py ~/data/grain-basis   # dados públicos, sem conta
+python -m gbx.cli all --data ~/data/grain-basis
+pytest -v                                          # Python, e o JavaScript da página contra ele
+cd R/tests && Rscript -e 'testthat::test_dir(".")'
+```
+
+São **89 testes** (86 em Python, 3 em R): o leitor em cada formato do SIMA, o painel
+semanal e o relatório de qualidade em SQL, as medidas de precisão contra conta feita à mão, a faixa
+conformal usando só erros já realizados, variáveis que não enxergam além da origem, o encolhimento
+hierárquico contra o seu amostrador de Gibbs, o estimador de limiar em R contra o Python, as regras de
+venda e a conta da auditoria da página contra o Python. O CI roda todos a cada push.
+:::
+
+::: {.rh-section}
+## Referências
+
+Dados: SEAB/DERAL, Sistema de Informação de Mercado Agrícola (SIMA), histórico de cotações diárias (Fonte: SEAB/DERAL); World Bank, Commodity Price Data (The Pink Sheet), CC BY 4.0; Banco Central do Brasil, SGS (ODbL); Conab, Portal de Informações Agropecuárias, preços semanais (Fonte: Conab).
+
+- Balke, N. S. and Fomby, T. B. (1997). Threshold Cointegration. *International Economic Review*, 38(3), 627-645. [doi:10.2307/2527284](https://doi.org/10.2307/2527284)
+- Barber, R. F., Candès, E. J., Ramdas, A. and Tibshirani, R. J. (2023). Conformal prediction beyond exchangeability. *The Annals of Statistics*, 51(2), 816-845. [doi:10.1214/23-AOS2276](https://doi.org/10.1214/23-AOS2276)
+- Cabrini, S. M., Irwin, S. H. and Good, D. L. (2007). Style and Performance of Agricultural Market Advisory Services. *American Journal of Agricultural Economics*, 89(3), 607-623. [doi:10.1111/j.1467-8276.2007.01007.x](https://doi.org/10.1111/j.1467-8276.2007.01007.x)
+- Deaton, A. and Laroque, G. (1992). On the Behaviour of Commodity Prices. *The Review of Economic Studies*, 59(1), 1-23. [doi:10.2307/2297923](https://doi.org/10.2307/2297923)
+- Diebold, F. X. and Mariano, R. S. (1995). Comparing Predictive Accuracy. *Journal of Business & Economic Statistics*, 13(3), 253-263. [doi:10.1080/07350015.1995.10524599](https://doi.org/10.1080/07350015.1995.10524599)
+- Engle, R. F. and Granger, C. W. J. (1987). Co-Integration and Error Correction: Representation, Estimation, and Testing. *Econometrica*, 55(2), 251-276. [doi:10.2307/1913236](https://doi.org/10.2307/1913236)
+- Fama, E. F. and French, K. R. (1987). Commodity Futures Prices: Some Evidence on Forecast Power, Premiums, and the Theory of Storage. *The Journal of Business*, 60(1), 55-73. [doi:10.1086/296385](https://doi.org/10.1086/296385)
+- Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. *Journal of the American Statistical Association*, 102(477), 359-378. [doi:10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437)
+- Goodwin, B. K. and Piggott, N. E. (2001). Spatial Market Integration in the Presence of Threshold Effects. *American Journal of Agricultural Economics*, 83(2), 302-317. [doi:10.1111/0002-9092.00157](https://doi.org/10.1111/0002-9092.00157)
+- Hansen, B. E. (1997). Inference in TAR Models. *Studies in Nonlinear Dynamics & Econometrics*, 2(1). [doi:10.2202/1558-3708.1024](https://doi.org/10.2202/1558-3708.1024)
+- Harvey, D., Leybourne, S. and Newbold, P. (1997). Testing the equality of prediction mean squared errors. *International Journal of Forecasting*, 13(2), 281-291. [doi:10.1016/S0169-2070(96)00719-4](https://doi.org/10.1016/S0169-2070(96)00719-4)
+- Hyndman, R. J. and Khandakar, Y. (2008). Automatic Time Series Forecasting: The forecast Package for R. *Journal of Statistical Software*, 27(3). [doi:10.18637/jss.v027.i03](https://doi.org/10.18637/jss.v027.i03)
+- Hyndman, R. J. and Koehler, A. B. (2006). Another look at measures of forecast accuracy. *International Journal of Forecasting*, 22(4), 679-688. [doi:10.1016/j.ijforecast.2006.03.001](https://doi.org/10.1016/j.ijforecast.2006.03.001)
+- Johansen, S. (1988). Statistical analysis of cointegration vectors. *Journal of Economic Dynamics and Control*, 12(2-3), 231-254. [doi:10.1016/0165-1889(88)90041-3](https://doi.org/10.1016/0165-1889(88)90041-3)
+- MacKinnon, J. G. (1994). Approximate Asymptotic Distribution Functions for Unit-Root and Cointegration Tests. *Journal of Business & Economic Statistics*, 12(2), 167-176. [doi:10.1080/07350015.1994.10510005](https://doi.org/10.1080/07350015.1994.10510005)
+- Margarido, M. A., Turolla, F. A. and Bueno, C. R. F. (2007). The world market for soybeans: price transmission into Brazil and effects from the timing of crop and trade. *Nova Economia*, 17(2), 241-270. [doi:10.1590/s0103-63512007000200002](https://doi.org/10.1590/s0103-63512007000200002)
+- Sanders, D. R. and Manfredo, M. R. (2006). Forecasting Basis Levels in the Soybean Complex: A Comparison of Time Series Methods. *Journal of Agricultural and Applied Economics*, 38(3), 513-523. [doi:10.1017/s1074070800022586](https://doi.org/10.1017/s1074070800022586)
+- Tomek, W. G. (1997). Commodity Futures Prices as Forecasts. *Review of Agricultural Economics*, 19(1), 23-44. [doi:10.2307/1349677](https://doi.org/10.2307/1349677)
+- Working, H. (1960). Note on the Correlation of First Differences of Averages in a Random Chain. *Econometrica*, 28(4), 916-918. [doi:10.2307/1907574](https://doi.org/10.2307/1907574)
+- Zulauf, C. R. and Irwin, S. H. (1998). Market Efficiency and Marketing to Enhance Income of Crop Producers. *Applied Economic Perspectives and Policy*, 20(2), 308-331. [doi:10.2307/1349992](https://doi.org/10.2307/1349992)
+:::

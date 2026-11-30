@@ -11,7 +11,7 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 ## Problems, methods, and code you can run
 
 Each case follows the same five blocks: the business question, the data, the method and
-why that one, the result, and the code. What differs is what can be shown. Eighteen are
+why that one, the result, and the code. What differs is what can be shown. Nineteen are
 fully public, with repository, tests and results. Two describe doctoral research under
 peer review, so method is here and results are withheld until the journals rule. One
 runs on synthetic data, because the engagement behind it is under NDA. Each page says
@@ -244,6 +244,17 @@ which it is, at the top.
       Scorecard and challenger &middot; IFRS 9 / CMN 4,966 &middot; Basel IRB
     </p>
     <p><a href="retail-credit-risk.html">Read the case </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="grain-basis-forecasting.html">Grain Prices and Basis by Local Market</a></h3>
+    <p>Corn and soybeans in the 19 markets of Paraná since 2001: forecasts judged against the last price
+    on a rolling-origin backtest, the basis against the hub and export parity, the price band within
+    which markets drift apart, and whether storing the harvest pays.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Rolling-origin backtest &middot; Threshold cointegration &middot; Forecast audit
+    </p>
+    <p><a href="grain-basis-forecasting.html">Read the case </a></p>
   </div>
 </div>
 ```

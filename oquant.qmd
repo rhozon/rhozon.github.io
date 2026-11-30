@@ -123,6 +123,18 @@ Fixed scope, fixed timeline and a fixed fee agreed before any work starts. The f
     <p>See it working in the <a href="portfolio/retail-credit-risk.html">retail credit risk case</a>.</p>
   </div>
   <div class="rh-card">
+    <h3>Forecast Audit and Basis Forecasting</h3>
+    <p>For cooperatives, trading companies and agribusiness lenders that buy or sell grain in more than one market.</p>
+    <ul>
+      <li>Your current forecasts scored against the last price, ETS, ARIMA and gradient boosting, out of sample</li>
+      <li>The Diebold-Mariano test and checked uncertainty bands, so a difference is shown to be real</li>
+      <li>The basis of each market you trade in, and the band within which your markets drift apart</li>
+      <li>A backtest of your own marketing or hedging rule, net of storage and interest</li>
+    </ul>
+    <p>See it working in the <a href="portfolio/grain-basis-forecasting.html">grain prices and basis case</a>.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">Timeline: 2 weeks</p>
+  </div>
+  <div class="rh-card">
     <h3>Reliable AI Assistant (pilot)</h3>
     <p>An assistant that answers questions about your documents or data, and never invents a number.</p>
     <ul>

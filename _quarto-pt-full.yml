@@ -28,6 +28,7 @@ project:
     - pt/portfolio/fuel-retail-analytics.qmd
     - pt/portfolio/fraud-detection-analytics.qmd
     - pt/portfolio/retail-credit-risk.qmd
+    - pt/portfolio/grain-basis-forecasting.qmd
     - pt/teaching.qmd
     - pt/oquant.qmd
     - pt/contact.qmd
