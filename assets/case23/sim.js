@@ -9,7 +9,7 @@
   var LOC = PT ? 'pt-BR' : 'en-US';
   var COL = {pesos: '#be123c', cpi: '#b45309', ratios: '#0f766e', median: '#0369a1', rank: '#6d28d9', grey: '#64748b', obs: '#334155'};
   var T = PT ? {
-    tabs: ['Pontuar um cliente', 'O escore envelhece', 'Importar um escore', 'A Argentina hoje'], loading: 'Carregando...', error: 'Não foi possível carregar os dados.',
+    tabs: ['Pontuar um cliente', 'O escore envelhece', 'Quem some', 'Importar um escore', 'A Argentina hoje'], loading: 'Carregando...', error: 'Não foi possível carregar os dados.',
     preset: 'Cliente exemplo (inventado)', presets: {good: 'Paga tudo', mid: 'Rola parte da fatura', late: 'Atrasado há 20 dias'}, missing: 'sem informação',
     pts: 'Pontos', pd: 'Chance de passar de 31 dias em 6 meses', times: 'vezes a média da carteira', why: 'Onde o cliente perde mais pontos', lost: 'pontos a menos que a melhor faixa',
     bandT: 'Taxa de maus por faixa de pontos (jul/2020 a fev/2021)', bandPred: 'PD prevista', bandObs: 'Observada', band: 'Faixa de pontos', share: 'da carteira nesta faixa',
@@ -33,10 +33,19 @@
     macT: ['Inflação em 12 meses e taxa do empréstimo pessoal (% ao ano)', 'Irregularidade da carteira privada por linha (%)', 'Saldo real de empréstimos (trilhões de pesos de {m})'], infl: 'Inflação em 12 meses', rate: 'Taxa do empréstimo pessoal',
     irr: {total: 'Total', personal: 'Pessoais', card: 'Cartões'}, realP: 'Pessoais', realC: 'Cartões',
     macNote: 'Fonte: Banco Central de la República Argentina (Estadísticas monetarias; anexo do Informe sobre Bancos, calidad de cartera por líneas) e INDEC (IPC nacional). Irregularidade: parcela da carteira em situação 3 ou pior. Uso educativo, com a fonte citada e os dados sem alteração.',
+    van: {delta: 'Quem some é pior do que quem fica parecido', seg: 'Clientes', segs: {auc: 'Todos', auc_current: 'Só em dia'}, zero: 'todos bons (como no alvo)', one: 'igual a quem ficou', odds: 'a chance de quem ficou', all: 'todos maus',
+      cAuc: 'AUC', cUnk: 'Maus entre os de desfecho desconhecido', cRate: 'Taxa de maus da carteira', cOe: 'Observado / previsto', of: 'clientes-mês', pub: 'publicado',
+      chT: 'AUC conforme a suposição sobre quem some', chX: 'Multiplicador da chance de quem some', stT: 'Como estavam no último mês em que foram vistos (jul/2020 a fev/2021)',
+      stH: ['Situação', 'Clientes-mês', 'Clientes', 'Meses que faltavam', 'Maus, pelos parecidos que ficaram'],
+      st: {'owes, on time': 'Deve e está em dia', 'late, or closing after arrears': 'Atrasado até 31 dias, ou fechando depois de atraso', 'owes nothing, card open': 'Não deve nada, cartão aberto', 'settled and closed': 'Quitado e fechado (desfecho conhecido)'},
+      scT: 'O que cada tratamento dá para o modelo escolhido', scH: ['Tratamento de quem some', 'AUC', 'Intervalo de 95%', 'Taxa de maus'],
+      sc: {'counted as good (published)': 'Contado como bom (o alvo)', 'dropped': 'Descartado', 'reweighted (inverse probability)': 'Descartado, com peso para quem ficou (IPCW)', 'imputed, scorecard bands': 'Imputado, faixas do scorecard', 'imputed, boosting bands': 'Imputado, faixas do LightGBM', 'imputed, state only': 'Imputado, só pela situação', 'odds x 10': 'Dez vezes a chance dos parecidos', 'odds x infinity': 'Todos os desconhecidos maus', 'every leaver bad, even the settled': 'Todos os que saem maus, até os quitados'},
+      bounds: 'Limites exatos (pior e melhor rotulagem possível)', models: {'scorecard|ratios': 'Scorecard, razões', 'scorecard|pesos': 'Scorecard, pesos', 'boosted|ratios': 'LightGBM, razões', 'boosted|pesos': 'LightGBM, pesos', 'days late only': 'Só os dias de atraso'},
+      note: 'Quem some com mais de 31 dias de atraso já é mau no alvo. Os outros são imputados por clientes da mesma situação, faixa de escore e mês que ficaram, sem usar nada depois do mês em que o desfecho seria conhecido. O controle multiplica a chance desses clientes.'},
     cards: {infl: 'Inflação em 12 meses', rate: 'Taxa do empréstimo pessoal', irrP: 'Irregularidade dos pessoais', irrC: 'Irregularidade dos cartões', since: 'Preços desde fev/2021'}, x: 'vezes', month: 'Mês',
     vars: {dpd_now: 'Dias de atraso agora', dpd_max3: 'Pior atraso em 3 meses (dias)', late_n3: 'Meses com atraso, dos últimos 3', n_cards: 'Cartões abertos', card_age: 'Idade do cartão mais antigo (dias)', tenure: 'Tempo de banco (meses)', cash_n3: 'Saques no cartão em 3 meses', bounced_n3: 'Cheques devolvidos em 3 meses', debit_n3: 'Compras no débito por mês', loans_n: 'Empréstimos pessoais abertos', payroll_n3: 'Meses com salário, dos últimos 3', use: 'Uso do limite', use3: 'Uso médio do limite em 3 meses', min_share: 'Pagamento mínimo / saldo', pay_ratio: 'Pago no mês / saldo do mês anterior', pay_ratio3: 'Pago / saldo anterior, 3 meses', spend_limit: 'Compras / limite', spend_payroll: 'Compras / salário', balance_payroll: 'Saldo do cartão / salário', loans_payroll: 'Empréstimos / salário mensal', deposits_balance: 'Saldo em contas / saldo do cartão', checking_limit: 'Conta corrente / limite (negativo = cheque especial)', dollar_share: 'Parcela dos depósitos em dólar'}
   } : {
-    tabs: ['Score a client', 'The score ages', 'Import a score', 'Argentina today'], loading: 'Loading...', error: 'The data could not be loaded.',
+    tabs: ['Score a client', 'The score ages', 'Who vanishes', 'Import a score', 'Argentina today'], loading: 'Loading...', error: 'The data could not be loaded.',
     preset: 'Example client (made up)', presets: {good: 'Pays in full', mid: 'Revolves part of the bill', late: '20 days late'}, missing: 'no information',
     pts: 'Points', pd: 'Chance of going over 31 days late within 6 months', times: 'times the average of the book', why: 'Where the client loses most points', lost: 'points below the best bin',
     bandT: 'Bad rate by band of points (Jul 2020 to Feb 2021)', bandPred: 'Predicted PD', bandObs: 'Observed', band: 'Band of points', share: 'of the book in this band',
@@ -60,6 +69,15 @@
     macT: ['12-month inflation and personal loan rate (% a year)', 'Irregular share of the private portfolio by line (%)', 'Real loan balances (trillions of pesos of {m})'], infl: '12-month inflation', rate: 'Personal loan rate',
     irr: {total: 'Total', personal: 'Personal loans', card: 'Cards'}, realP: 'Personal loans', realC: 'Cards',
     macNote: 'Source: Banco Central de la República Argentina (Estadísticas monetarias; annex of the Informe sobre Bancos, calidad de cartera por líneas) and INDEC (national CPI). Irregular: share of the portfolio in situation 3 or worse. Educational use, with the source cited and the data unaltered.',
+    van: {delta: 'Those who vanish are worse than similar stayers', seg: 'Clients', segs: {auc: 'All', auc_current: 'Current only'}, zero: 'all good (as in the target)', one: 'the same as those who stayed', odds: 'times the odds of those who stayed', all: 'all bad',
+      cAuc: 'AUC', cUnk: 'Bads among the unknown outcomes', cRate: 'Bad rate of the book', cOe: 'Observed / predicted', of: 'client-months', pub: 'published',
+      chT: 'AUC by the assumption about those who vanish', chX: 'Multiplier of the odds of those who vanish', stT: 'How they were in the last month seen (Jul 2020 to Feb 2021)',
+      stH: ['State', 'Client-months', 'Clients', 'Months missing', 'Bads, by similar clients who stayed'],
+      st: {'owes, on time': 'Owes and is on time', 'late, or closing after arrears': 'Up to 31 days late, or closing after arrears', 'owes nothing, card open': 'Owes nothing, card open', 'settled and closed': 'Settled and closed (outcome known)'},
+      scT: 'What each treatment gives for the chosen model', scH: ['Treatment of those who vanish', 'AUC', '95% interval', 'Bad rate'],
+      sc: {'counted as good (published)': 'Counted as good (the target)', 'dropped': 'Dropped', 'reweighted (inverse probability)': 'Dropped, with weights for those who stayed (IPCW)', 'imputed, scorecard bands': 'Imputed, scorecard bands', 'imputed, boosting bands': 'Imputed, LightGBM bands', 'imputed, state only': 'Imputed, by state only', 'odds x 10': 'Ten times the odds of similar clients', 'odds x infinity': 'Every unknown bad', 'every leaver bad, even the settled': 'Every leaver bad, even the settled'},
+      bounds: 'Exact bounds (worst and best possible labelling)', models: {'scorecard|ratios': 'Scorecard, ratios', 'scorecard|pesos': 'Scorecard, pesos', 'boosted|ratios': 'LightGBM, ratios', 'boosted|pesos': 'LightGBM, pesos', 'days late only': 'Days late only'},
+      note: 'Whoever vanishes more than 31 days late is already bad in the target. The others are imputed from clients in the same state, score band and month who stayed, using nothing after the month in which the outcome would be known. The control multiplies the odds of those clients.'},
     cards: {infl: '12-month inflation', rate: 'Personal loan rate', irrP: 'Irregular personal loans', irrC: 'Irregular cards', since: 'Prices since Feb 2021'}, x: 'times', month: 'Month',
     vars: {dpd_now: 'Days late now', dpd_max3: 'Worst arrears of 3 months (days)', late_n3: 'Months late, of the last 3', n_cards: 'Open cards', card_age: 'Age of the oldest card (days)', tenure: 'Time with the bank (months)', cash_n3: 'Card cash advances in 3 months', bounced_n3: 'Bounced cheques in 3 months', debit_n3: 'Debit purchases a month', loans_n: 'Open personal loans', payroll_n3: 'Months with salary, of the last 3', use: 'Use of the limit', use3: 'Mean use of the limit, 3 months', min_share: 'Minimum payment / balance', pay_ratio: 'Paid this month / last month’s balance', pay_ratio3: 'Paid / previous balance, 3 months', spend_limit: 'Purchases / limit', spend_payroll: 'Purchases / salary', balance_payroll: 'Card balance / salary', loans_payroll: 'Loans / monthly salary', deposits_balance: 'Account balances / card balance', checking_limit: 'Checking account / limit (negative = overdraft)', dollar_share: 'Share of deposits in dollars'}
   };
@@ -100,7 +118,7 @@
   function build(D) {
     root.innerHTML = '';
     var nav = add(root, 'div', 'abs-tabs'); nav.setAttribute('role', 'tablist');
-    var made = {}, makers = [scoreTab, ageTab, importTab, macroTab];
+    var made = {}, makers = [scoreTab, ageTab, vanishTab, importTab, macroTab];
     var panes = T.tabs.map(function (t, i) { var b = el('button', {type: 'button', role: 'tab'}, t); nav.appendChild(b); var p = add(root, 'div', 'abs-pane'); b.addEventListener('click', function () { show(i); }); return {b: b, p: p}; });
     function show(i) { panes.forEach(function (x, j) { x.p.style.display = i === j ? 'block' : 'none'; x.b.classList.toggle('on', i === j); x.b.setAttribute('aria-selected', i === j); }); if (!made[i]) { made[i] = 1; makers[i](panes[i].p, D); } }
     show(0);
@@ -176,6 +194,39 @@
       us.forEach(function (u, i) { var o = U[u].oe, e = o.reduce(function (s, v) { return s + Math.abs(Math.log(v)); }, 0) / o.length, a = U[u].auc.reduce(function (s, v) { return s + v; }, 0) / o.length; c3[i].v.textContent = fmt(e, 3); c3[i].s.textContent = T.updErr + ' · AUC ' + fmt(a, 3); });
     }
     [sK, sM, sF, sO, sV].forEach(function (s) { s.input.addEventListener('input', u1); s.input.addEventListener('change', u1); }); u1();
+  }
+
+  function vanishTab(p, D) {
+    var W = D.vanish, X = T.van, ks = Object.keys(X.models), n = W.delta.length;
+    var ctl = add(p, 'div', 'abs-ctls');
+    var sM = control(ctl, T.model, select(ks.map(function (k) { return [k, X.models[k]]; }), 'scorecard|ratios'));
+    var sS = control(ctl, X.seg, select([['auc', X.segs.auc], ['auc_current', X.segs.auc_current]], 'auc'));
+    var sD = control(ctl, X.delta, range(0, n - 1, 1, 1));
+    function name(i) { var d = W.delta[i]; return d === null ? X.all : d === 0 ? X.zero : d === 1 ? X.one : fmt(d) + ' ' + (PT ? 'vezes ' : '') + X.odds; }
+    var cards = add(p, 'div', 'abs-cards'), c1 = card(cards, X.cAuc), c2 = card(cards, X.cUnk), c3 = card(cards, X.cRate), c4 = card(cards, X.cOe);
+    var ch = line(chart(p, X.chT, 290), opts(function (v) { return fmt(v, 3); }, X.chX));
+    add(p, 'h4', null, X.stT);
+    table(add(p, 'div', 'abs-scroll'), X.stH, W.states.map(function (s) { return [X.st[s.state], fmt(s.rows), fmt(s.clients), fmt(s.months_left, 1), s.state === 'settled and closed' ? '0%' : pct(s.rate, 2)]; }));
+    add(p, 'h4', null, X.scT);
+    var box = add(p, 'div', 'abs-scroll');
+    add(p, 'p', 'abs-note', X.note);
+    var cols = {'scorecard|ratios': '#0f766e', 'scorecard|pesos': '#be123c', 'boosted|ratios': '#0369a1', 'boosted|pesos': '#b45309', 'days late only': COL.grey};
+    function upd() {
+      var m = sM.input.value, i = +sD.input.value, q = W[sS.input.value];
+      sD.out.textContent = name(i);
+      c1.v.textContent = fmt(q[m][i], 3); c1.s.textContent = X.pub + ' ' + fmt(q[m][0], 3);
+      c2.v.textContent = pct(W.rate_unknown[i], 1); c2.s.textContent = fmt(W.unknown.rows) + ' ' + X.of;
+      c3.v.textContent = pct(W.rate[i], 2); c3.s.textContent = X.pub + ' ' + pct(W.rate[0], 2);
+      c4.v.textContent = W.oe[m] ? fmt(W.oe[m][i], 2) : '–'; c4.s.textContent = W.oe[m] ? X.pub + ' ' + fmt(W.oe[m][0], 2) : '';
+      ch.data.labels = W.delta.map(function (d) { return d === null ? '∞' : fmt(d); });
+      ch.data.datasets = ks.map(function (k) { return ds(X.models[k], q[k], cols[k], {borderWidth: k === m ? 3 : 1.5, pointRadius: W.delta.map(function (_, j) { return j === i ? 6 : 2; })}); });
+      ch.update();
+      box.innerHTML = '';
+      var rows = Object.keys(X.sc).map(function (s) { var r = W.scenarios[s], v = r[m]; return [X.sc[s], fmt(v.auc, 3), v.lo === undefined ? '–' : fmt(v.lo, 3) + (PT ? ' a ' : ' to ') + fmt(v.hi, 3), pct(r.rate, 2)]; });
+      rows.push([X.bounds, fmt(W.bounds[m].lo, 3) + (PT ? ' a ' : ' to ') + fmt(W.bounds[m].hi, 3), '–', '–']);
+      table(box, X.scH, rows);
+    }
+    [sM, sS, sD].forEach(function (s) { s.input.addEventListener('input', upd); s.input.addEventListener('change', upd); }); upd();
   }
 
   function importTab(p, D) {

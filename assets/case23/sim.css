@@ -25,6 +25,7 @@
 #abs-app .abs-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; vertical-align: middle; }
 #abs-app .g { background: #15803d; } #abs-app .a { background: #d97706; } #abs-app .r { background: #b91c1c; }
 @media (max-width: 760px) { #abs-app .abs-split { grid-template-columns: minmax(0, 1fr); } #abs-app .abs-chart { height: 300px; } }
+#abs-app .abs-scroll td:first-child { white-space: normal; min-width: 9rem; }
 #abs-app .abs-why { font-size: .86rem; padding-left: 1.2rem; }
 #abs-app .abs-ctl .abs-miss { font-size: .74rem; opacity: .85; }
 #abs-app .abs-ctl .abs-miss input { width: auto; }

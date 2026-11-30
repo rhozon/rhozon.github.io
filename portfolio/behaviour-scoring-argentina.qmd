@@ -10,7 +10,7 @@ toc: false
 # Behaviour Scoring under High Inflation
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Behaviour score · WoE scorecard · Monotonic LightGBM · Inflation · Model ageing · Recalibration · Cross-country validation · PSI · SQL · DuckDB · Python · JavaScript · 37 tests
+Behaviour score · WoE scorecard · Monotonic LightGBM · Inflation · Model ageing · Recalibration · Cross-country validation · PSI · Missing outcomes · SQL · DuckDB · Python · JavaScript · 54 tests
 </p>
 :::
 
@@ -58,15 +58,16 @@ the ones the models use are treated as missing.
 ## Try it
 
 Score a made-up client on the real points table; pick a model and watch each treatment of inflation age month
-by month, or push prices up with everything else still; import the Taiwanese score, update it, and see how many
-local bads it takes to beat it; and see where Argentine credit stands today.
+by month, or push prices up with everything else still; make the clients who vanish worse than those who stayed and
+see when the conclusions change; import the Taiwanese score, update it, and see how many local bads it takes to beat
+it; and see where Argentine credit stands today.
 
 ```{=html}
-<link rel="stylesheet" href="../assets/case23/sim.css?v=1">
-<div id="abs-app" data-src="../assets/case23/data.json?v=1"></div>
+<link rel="stylesheet" href="../assets/case23/sim.css?v=2">
+<div id="abs-app" data-src="../assets/case23/data.json?v=2"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../assets/case23/core.js?v=1"></script>
-<script src="../assets/case23/sim.js?v=1"></script>
+<script src="../assets/case23/sim.js?v=2"></script>
 ```
 :::
 
@@ -109,6 +110,16 @@ the prevalence corrected without outcomes (Saerens, Latinne and Decaestecker, 20
 test of Vergouwe et al. (2017). A learning curve then asks how many local bads beat it, next to the minimum sample
 of Riley et al. (2019). Transfer of behaviour scores has been studied from a bureau to a central bank
 (Didkovskyi et al., 2024) and between lenders (Suryanto et al., 2020).
+
+**The outcome of those who leave.** A client who leaves more than 31 days late is bad by definition. One who closed the
+card, owed nothing and had no arrears in six months is good for certain. For the others the outcome is unknown, and it
+is imputed as in survival models of loans (Banasik, Crook and Thomas, 1999; Stepanova and Thomas, 2002): the hazard of
+each month left, from clients in the same state, score band and month who stayed, never past the month in which the
+outcome would be known. Estimates use fractional labels (Kim, 2011) and intervals draw the labels again in every
+resample, one draw per client (Rubin, 1996). Three checks rest on other assumptions: inverse probability weights
+(Robins and Finkelstein, 2000), a tilt that multiplies the odds of the unknown until a conclusion changes (Little,
+1993) and bounds without any assumption (Horowitz and Manski, 2000). A closed Visa card has no date of arrears in 91%
+of its months and still owes in 55%, so a client closing after arrears counts as late, not as on time.
 :::
 
 ::: {.rh-section}
@@ -167,12 +178,25 @@ clients the local model already ranks better than the import in 93% of samples, 
 test picks a full refit 93% of the time. The minimum sample of Riley et al. (2019) for this model is 1,912 clients and
 24 bads, the point where the curve flattens. The full Argentine scorecard, with twelve inputs, reaches 0.928.
 
-**The clients who vanish.** Of the 5,565 clients who first went over 31 days late by February 2021, 998 left the panel
-within six months still more than 31 days late, and 1,331 left with no arrears on record in their last month, most of
-them with the card closing or already closed. Balzarotti and Castelpoggi (2009) showed on the Argentine register that
-dropping such debtors biases a score. Here, dropping every leaver moves the AUC of the scorecard from 0.928 to 0.930;
-counting every leaver as bad takes it to 0.717, because most people who leave simply leave. A lender that knows why
-each account closed should use it.
+**The clients who vanish.** Balzarotti and Castelpoggi (2009) showed on the Argentine register that dropping debtors
+who vanish biases a score. Those who vanish over 31 days late are already bad here. The others, 27,415 client-months of
+the last eight months, count as good in the target: 1,695 had settled and closed; 14,516 owed and were on time, 10,568
+owed nothing with the card open, and 636 were late or closing after arrears. Imputed from similar clients who stayed,
+1.07% of these unknown outcomes are bad, against 1.05% of the known ones. The scorecard goes from 0.928 to **0.927**
+(0.923 to 0.932) and LightGBM from 0.937 to **0.936** (0.933 to 0.940). Matching on another score or on the state alone,
+dropping and reweighting leave the scorecard between 0.925 and 0.929.
+
+**How much worse would they have to be?** For the scorecard to fall below 0.90, the vanished would need 49 times the odds
+of similar clients who stayed, with 13.8% of them bad. LightGBM stays ahead of the scorecard at every multiplier. Two facts
+speak against such a gap. A client who owes and is on time goes over 31 days late in the next month 5 times in a million:
+it takes time. And of the 154 clients who vanished owing and came back, seven months later on average, none was over 31
+days late, though this is a favourable group, since written-off clients do not come back. Without any assumption the data
+only say that the AUC lies between 0.668 and 0.934; counting every leaver as bad, even the settled, gives 0.717.
+
+**What changes and what does not.** The order of the updating policies is the same: a calibration error of 0.285 left
+alone against 0.397, 0.393 and 0.415, and with ten times the odds 0.299 against 0.401, 0.397 and 0.430. Training on the
+imputed outcomes adds 225 bads to the 4,631 and leaves the ranking where it was, but moves observed over predicted from
+1.22 to 1.14: counting leavers as good costs level, not ranking.
 :::
 
 ::: {.rh-section}
@@ -185,7 +209,9 @@ target is early arrears. The same clients appear in training and in later months
 production; the intervals account for it, but this is a test in time, not on unseen people. The horizon is the pandemic, and the
 finding that recalibrating was worse belongs to a turn of the cycle: in a steady drift it could be the other way
 round. Taiwan predicts the next month and Argentina six; the comparison of rankings stands, that of probabilities only
-after updating. The learning curve samples one row per client from four months. In the search made, no study of
+after updating. The outcome of 2.2% of the client-months of the test is imputed, and the data cannot rule out that those
+who left were worse than every similar client who stayed; the intervals do not carry the uncertainty of the imputation
+model itself. The learning curve samples one row per client from four months. In the search made, no study of
 consumer scores under high inflation was found, which is not proof that none exists. Students of the same course
 compared corrections for inflation to predict who leaves the bank; this case asks the question for credit.
 :::
@@ -207,9 +233,10 @@ pytest -v                                                          # generated d
 python -m argscore.cli all --data ~/data/argentina-score           # with the files listed in the README
 ```
 
-The suite has **37 tests**: the target on hand-written clients, features that do not look ahead, what each treatment
+The suite has **54 tests**: the target on hand-written clients, features that do not look ahead, what each treatment
 does to a uniform rise in prices, missing ratios, the scorecard, recalibration, the client bootstrap, the published
-example of Riley et al. (2019), and the page's JavaScript against Python. They and a reading of the results caught three errors before publication:
+example of Riley et al. (2019), the imputed outcomes against a panel where the truth is known, the bounds against every
+possible labelling, and the page's JavaScript against Python. They and a reading of the results caught three errors before publication:
 a scorecard blind to arrears, a column broken in the source, and ratios without a denominator read as their maximum.
 :::
 
@@ -220,20 +247,27 @@ Data: panel of the course Data Mining en Economía y Finanzas, University of Bue
 
 - Adams, N. M., Tasoulis, D. K., Anagnostopoulos, C. and Hand, D. J. (2010). Temporally-Adaptive Linear Classification for Handling Population Drift in Credit Scoring. *Proceedings of COMPSTAT'2010*, 167-176. [doi:10.1007/978-3-7908-2604-3_15](https://doi.org/10.1007/978-3-7908-2604-3_15)
 - Balzarotti, V. and Castelpoggi, F. (2009). Modelos de puntuación crediticia: la falta de información y el uso de datos de una central de riesgos. *Ensayos Económicos*, 56 (October-December). [Banco Central de la República Argentina](https://www.bcra.gob.ar/archivos/Pdfs/investigaciones/56_balzarotti.pdf)
+- Banasik, J., Crook, J. N. and Thomas, L. C. (1999). Not if but when will borrowers default. *Journal of the Operational Research Society*, 50(12), 1185-1190. [doi:10.1057/palgrave.jors.2600851](https://doi.org/10.1057/palgrave.jors.2600851)
 - Butaru, F., Chen, Q., Clark, B., Das, S., Lo, A. W. and Siddique, A. (2016). Risk and risk management in the credit card industry. *Journal of Banking & Finance*, 72, 218-239. [doi:10.1016/j.jbankfin.2016.07.015](https://doi.org/10.1016/j.jbankfin.2016.07.015)
 - Didkovskyi, O., Jean, N., Le Pera, G. and Nordio, C. (2024). Cross-Domain Behavioral Credit Modeling: transferability from private to central data. *arXiv*. [doi:10.48550/arXiv.2401.09778](https://doi.org/10.48550/arXiv.2401.09778)
 - Gama, J., Žliobaitė, I., Bifet, A., Pechenizkiy, M. and Bouchachia, A. (2014). A survey on concept drift adaptation. *ACM Computing Surveys*, 46(4), 1-37. [doi:10.1145/2523813](https://doi.org/10.1145/2523813)
 - Gross, D. B. and Souleles, N. S. (2002). An Empirical Analysis of Personal Bankruptcy and Delinquency. *Review of Financial Studies*, 15(1), 319-347. [doi:10.1093/rfs/15.1.319](https://doi.org/10.1093/rfs/15.1.319)
 - Hertzberg, A., Liberti, J. M. and Paravisini, D. (2011). Public Information and Coordination: Evidence from a Credit Registry Expansion. *The Journal of Finance*, 66(2), 379-412. [doi:10.1111/j.1540-6261.2010.01637.x](https://doi.org/10.1111/j.1540-6261.2010.01637.x)
+- Horowitz, J. L. and Manski, C. F. (2000). Nonparametric Analysis of Randomized Experiments with Missing Covariate and Outcome Data. *Journal of the American Statistical Association*, 95(449), 77-84. [doi:10.1080/01621459.2000.10473902](https://doi.org/10.1080/01621459.2000.10473902)
 - Kennedy, K., Mac Namee, B., Delany, S. J., O’Sullivan, M. and Watson, N. (2013). A window of opportunity: Assessing behavioural scoring. *Expert Systems with Applications*, 40(4), 1372-1380. [doi:10.1016/j.eswa.2012.08.052](https://doi.org/10.1016/j.eswa.2012.08.052)
 - Khandani, A. E., Kim, A. J. and Lo, A. W. (2010). Consumer credit-risk models via machine-learning algorithms. *Journal of Banking & Finance*, 34(11), 2767-2787. [doi:10.1016/j.jbankfin.2010.06.001](https://doi.org/10.1016/j.jbankfin.2010.06.001)
+- Kim, J. K. (2011). Parametric fractional imputation for missing data analysis. *Biometrika*, 98(1), 119-132. [doi:10.1093/biomet/asq073](https://doi.org/10.1093/biomet/asq073)
 - Leow, M. and Crook, J. (2014). Intensity models and transition probabilities for credit card loan delinquencies. *European Journal of Operational Research*, 236(2), 685-694. [doi:10.1016/j.ejor.2013.12.026](https://doi.org/10.1016/j.ejor.2013.12.026)
 - Lessmann, S., Baesens, B., Seow, H. V. and Thomas, L. C. (2015). Benchmarking state-of-the-art classification algorithms for credit scoring: An update of research. *European Journal of Operational Research*, 247(1), 124-136. [doi:10.1016/j.ejor.2015.05.030](https://doi.org/10.1016/j.ejor.2015.05.030)
+- Little, R. J. A. (1993). Pattern-Mixture Models for Multivariate Incomplete Data. *Journal of the American Statistical Association*, 88(421), 125-134. [doi:10.1080/01621459.1993.10594302](https://doi.org/10.1080/01621459.1993.10594302)
 - Pavlidis, N. G., Tasoulis, D. K., Adams, N. M. and Hand, D. J. (2012). Adaptive consumer credit classification. *Journal of the Operational Research Society*, 63(12), 1645-1654. [doi:10.1057/jors.2012.15](https://doi.org/10.1057/jors.2012.15)
 - Powell, A., Mylenko, N., Miller, M. and Majnoni, G. (2004). Improving Credit Information, Bank Regulation, and Supervision: On the Role and Design of Public Credit Registries. *World Bank Policy Research Working Paper* 3443. [doi:10.1596/1813-9450-3443](https://doi.org/10.1596/1813-9450-3443)
 - Riley, R. D., Snell, K. I., Ensor, J., Burke, D. L., Harrell Jr, F. E., Moons, K. G. et al. (2019). Minimum sample size for developing a multivariable prediction model: PART II - binary and time-to-event outcomes. *Statistics in Medicine*, 38(7), 1276-1296. [doi:10.1002/sim.7992](https://doi.org/10.1002/sim.7992)
+- Robins, J. M. and Finkelstein, D. M. (2000). Correcting for Noncompliance and Dependent Censoring in an AIDS Clinical Trial with Inverse Probability of Censoring Weighted (IPCW) Log-Rank Tests. *Biometrics*, 56(3), 779-788. [doi:10.1111/j.0006-341X.2000.00779.x](https://doi.org/10.1111/j.0006-341X.2000.00779.x)
+- Rubin, D. B. (1996). Multiple Imputation after 18+ Years. *Journal of the American Statistical Association*, 91(434), 473-489. [doi:10.1080/01621459.1996.10476908](https://doi.org/10.1080/01621459.1996.10476908)
 - Saerens, M., Latinne, P. and Decaestecker, C. (2002). Adjusting the Outputs of a Classifier to New a Priori Probabilities: A Simple Procedure. *Neural Computation*, 14(1), 21-41. [doi:10.1162/089976602753284446](https://doi.org/10.1162/089976602753284446)
 - Siddiqi, N. (2017). Intelligent Credit Scoring. *Wiley*. [doi:10.1002/9781119282396](https://doi.org/10.1002/9781119282396)
+- Stepanova, M. and Thomas, L. (2002). Survival Analysis Methods for Personal Loan Data. *Operations Research*, 50(2), 277-289. [doi:10.1287/opre.50.2.277.426](https://doi.org/10.1287/opre.50.2.277.426)
 - Suryanto, H., Guan, C., Voumard, A. and Beydoun, G. (2020). Transfer Learning in Credit Risk. *Lecture Notes in Computer Science*, 483-498. [doi:10.1007/978-3-030-46133-1_29](https://doi.org/10.1007/978-3-030-46133-1_29)
 - Thomas, L. C. (2000). A survey of credit and behavioural scoring: forecasting financial risk of lending to consumers. *International Journal of Forecasting*, 16(2), 149-172. [doi:10.1016/S0169-2070(00)00034-0](https://doi.org/10.1016/S0169-2070(00)00034-0)
 - Thomas, L., Crook, J. and Edelman, D. (2017). Credit Scoring and Its Applications, Second Edition. *SIAM*. [doi:10.1137/1.9781611974560](https://doi.org/10.1137/1.9781611974560)
