@@ -11,7 +11,7 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 ## Problems, methods, and code you can run
 
 Each case follows the same five blocks: the business question, the data, the method and
-why that one, the result, and the code. What differs is what can be shown. Nineteen are
+why that one, the result, and the code. What differs is what can be shown. Twenty are
 fully public, with repository, tests and results. Two describe doctoral research under
 peer review, so method is here and results are withheld until the journals rule. One
 runs on synthetic data, because the engagement behind it is under NDA. Each page says
@@ -255,6 +255,17 @@ which it is, at the top.
       Rolling-origin backtest &middot; Threshold cointegration &middot; Forecast audit
     </p>
     <p><a href="grain-basis-forecasting.html">Read the case </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="crop-insurance-impact.html">Crop Insurance Subsidies in Brazil</a></h3>
+    <p>An impact evaluation of a federal programme on 2,754 municipalities: what the naive regression says,
+    what the estimators built for staggered adoption say, which effects survive the parallel-trends checks,
+    and how insurance cushions the year after a drought.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Staggered DiD &middot; Goodman-Bacon &middot; HonestDiD &middot; Power calculation
+    </p>
+    <p><a href="crop-insurance-impact.html">Read the case </a></p>
   </div>
 </div>
 ```

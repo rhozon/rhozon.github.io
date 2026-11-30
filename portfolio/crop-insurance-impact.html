@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="An impact evaluation of Brazil’s crop insurance premium subsidy (PSR) on 2,754 grain-producing municipalities, 2000-2024: staggered difference in differences with Callaway-Sant’Anna and Sun-Abraham, the Goodman-Bacon decomposition of the naive estimate, sensitivity bounds for parallel trends, drought from CRU TS rainfall, and a power calculator, on public data with no personal data.">
+
+<title>Crop Insurance Subsidies in Brazil: Farms, Drought and What the Estimators Say — Case Study – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../styles.css">
+<meta property="og:title" content="Crop Insurance Subsidies in Brazil: Farms, Drought and What the Estimators Say — Case Study">
+<meta property="og:description" content="An impact evaluation of Brazil’s crop insurance premium subsidy (PSR) on 2,754 grain-producing municipalities, 2000-2024: staggered difference in differences with Callaway-Sant’Anna and Sun-Abraham, the Goodman-Bacon decomposition of the naive estimate, sensitivity bounds for parallel trends, drought from CRU TS rainfall, and a power calculator, on public data with no personal data.">
+<meta property="og:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Crop Insurance Subsidies in Brazil: Farms, Drought and What the Estimators Say — Case Study">
+<meta name="twitter:description" content="An impact evaluation of Brazil’s crop insurance premium subsidy (PSR) on 2,754 grain-producing municipalities, 2000-2024: staggered difference in differences with Callaway-Sant’Anna and Sun-Abraham, the Goodman-Bacon decomposition of the naive estimate, sensitivity bounds for parallel trends, drought from CRU TS rainfall, and a power calculator, on public data with no personal data.">
+<meta name="twitter:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../experience.html"> 
+<span class="menu-text">Experience</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../portfolio/index.html"> 
+<span class="menu-text">Portfolio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../oquant.html"> 
+<span class="menu-text">Consulting</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../cv.html"> 
+<span class="menu-text">Full CV</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../pt/index.html"> 
+<span class="menu-text">PT</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Case Study 24 · Live, 30 November 2026
+</div>
+<section id="crop-insurance-subsidies-in-brazil-farms-drought-and-what-the-estimators-say" class="level1">
+<h1>Crop Insurance Subsidies in Brazil: Farms, Drought and What the Estimators Say</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Impact evaluation · Staggered difference in differences · Callaway-Sant’Anna · Sun-Abraham · Goodman-Bacon · HonestDiD · Drought index (SPI) · Power calculation · DuckDB SQL · R · Python · JavaScript · 40 tests
+</p>
+</section>
+</div>
+<section id="the-business-question" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-business-question">The business question</h2>
+<p>Since 2006 the federal government pays part of the premium of crop insurance bought by Brazilian farmers (Programa de Subvenção ao Prêmio do Seguro Rural, PSR). Insurance can make farmers plant more and invest, because a bad year no longer ruins them (Karlan et al., 2014; Cai, 2016; Mobarak and Rosenzweig, 2013), or make them take less care of a crop that is covered (Smith and Goodwin, 1996). Which one happened in Brazil? Did grain area, output and yields change where the subsidised insurance arrived? And when a drought hits, do municipalities with more insurance cut their planting less the next season?</p>
+<p>These are the questions a ministry, a development bank or an international agency asks of any programme, and they are answered here the way an evaluation should be done today. The insurance reached municipalities in different years, which is what makes an evaluation possible, and also what makes the textbook regression misleading. The case shows the method on public data; it is not an official evaluation of the programme and makes no policy recommendation. The sibling case on <a href="grain-basis-forecasting.html">grain prices and basis</a> covers the same markets from the selling side.</p>
+</section>
+<section id="the-data" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-data">The data</h2>
+<p>All public, downloaded by a script with no account:</p>
+<ul>
+<li><strong>The insurance:</strong> every subsidised policy from 2006 to 2025, from the MAPA open data (SISSER, CC BY): 1,710,869 policies with municipality, crop, area, insured value, premium, subsidy and the indemnity paid with its main cause (drought, hail, frost, excess rain). The files carry the name and a masked document of each farmer; the reader adds the policies up by municipality, year and crop while downloading, and never writes a line with a person on disk.</li>
+<li><strong>The farms:</strong> IBGE’s Produção Agrícola Municipal (SIDRA table 1612): area planted and harvested, output, yield and value of soybeans, corn and wheat in every municipality, 2000-2024.</li>
+<li><strong>The rain:</strong> CRU TS 4.09 monthly precipitation on a half-degree grid, 1901-2024 (University of East Anglia, Open Government Licence; Harris et al., 2020), turned into a six-month Standardised Precipitation Index (Guttman, 1999) at each municipality’s centroid, from IBGE’s municipal mesh.</li>
+</ul>
+<p>The sample is the 2,754 municipalities that planted at least 1,000 hectares of grains on average in 2000-2005, before the programme. A municipality adopts the insurance in the first year in which subsidised policies cover 5% or more of its grain area (1% and 10% are shown as alternatives). Coverage went up and down with the programme’s budget (4% of grain area in 2006, 20% in 2020 and 2021, 9% in 2024), so the effect measured is that of first entering the programme, not of a constant level of coverage.</p>
+</section>
+<section id="try-it" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="try-it">Try it</h2>
+<p>See where and when the insurance arrived; pick an outcome and an estimator and read the event study; see which comparisons the naive estimate is made of and how far parallel trends could fail before the effect disappears; read how drought and coverage interact; and size your own evaluation with the power calculator.</p>
+<link rel="stylesheet" href="../assets/case24/sim.css?v=1">
+<div id="cix-app" data-src="../assets/case24/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case24/core.js?v=1"></script>
+<script src="../assets/case24/sim.js?v=1"></script>
+</section>
+<section id="method-and-why-this-one" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="method-and-why-this-one">Method, and why this one</h2>
+<p><strong>A panel in SQL.</strong> DuckDB joins the insurance totals, the crop statistics and the drought index into a municipality-by-year panel, 2000-2024: grain area, output, value, soybean and corn yields, area under subsidised policies and its share of the area planted, indemnities by cause, and the February SPI-6, which covers the summer crop season from September.</p>
+<p><strong>Why not the usual regression.</strong> With adoption in different years, a regression with municipality and year fixed effects (TWFE) averages every two-by-two comparison in the data, including those that use municipalities already insured as controls for later ones. When effects grow with time, those “forbidden” comparisons pull the estimate down and can even flip its sign (Goodman-Bacon, 2021; de Chaisemartin and D’Haultfœuille, 2020). The case runs it anyway, and its Goodman-Bacon decomposition shows the weight of each kind of comparison.</p>
+<p><strong>Estimators built for staggered adoption.</strong> Callaway and Sant’Anna (2021) estimate an effect for each adoption cohort and year against municipalities never treated, or not yet treated, doubly robust with the pre-programme area and soybean share as covariates (Sant’Anna and Zhao, 2020), with bootstrap errors clustered by municipality; the cohort effects are averaged by years since adoption. Sun and Abraham (2021) give the same event study by regression. The estimator is also written in Python, and a test checks that it gives the same group-time effects as the R package.</p>
+<p><strong>Parallel trends, tested and stressed.</strong> The years before adoption show whether insured and control municipalities were already drifting apart; a pre-test can miss violations (Roth, 2022), so the Rambachan and Roth (2023) bounds show how large a violation after adoption, as a multiple of the largest one before, the effect survives; their smoothness version lets the pre-adoption trend carry on in a straight line. As a second check, the estimators are also run on each outcome net of the municipality’s own linear trend in 2000-2005.</p>
+<p><strong>Drought and resilience.</strong> A drought year is one with February SPI-6 below -1, in the South, Southeast and Centre-West, where that window is the summer crop season (in the North and Northeast it would measure the dry season). The change in grain area the next season is regressed on drought, coverage the year before and their product, with municipality and state-by-year fixed effects, errors clustered by municipality; a version by coverage band shows the shape. Indemnities per hectare in drought years show how much of the loss the insurance paid.</p>
+<p><strong>Designing the next evaluation.</strong> The power calculator gives the minimum detectable effect of a difference in differences with m periods before and r after and serial correlation (McKenzie, 2012), the first question when a programme is about to be evaluated.</p>
+</section>
+<section id="result" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="result">Result</h2>
+<p><strong>The naive estimate says the insurance added half again to grain area. It did not.</strong> A regression with municipality and year fixed effects finds that adopting the insurance raised grain area by 53%. The Goodman-Bacon decomposition shows what it averages: 55% of the weight on insured against never-insured municipalities (an estimate of +97%), 23% on earlier against later adopters, and 22% on “forbidden” comparisons that use municipalities already insured as controls (-11%). The estimators built for staggered adoption give smaller numbers: +22% with Callaway and Sant’Anna against not-yet-treated municipalities, going from -3% in the year of adoption to +34% ten years later.</p>
+<p><strong>But the adopters were already growing faster.</strong> In the six years before adoption, insured municipalities grew a little faster than their controls in five of them (up to 3.5% in one year, about 6% in all), and the joint test of no pre-trend is rejected (p &lt; 0.001). The insurance arrived first where soybeans were advancing. Net of each municipality’s own 2000-2005 trend, the effect on grain area is zero (-0.4%, standard error 8.8%), and so is the effect on the value of output (-10%, standard error 14%). The Rambachan and Roth bounds for the average of the first three years after adoption include zero even if parallel trends hold exactly (from -18% to +29%). There is no evidence that the subsidy added grain area beyond an expansion already under way.</p>
+<p><strong>Soybean yields fell where insurance arrived, and that survives the checks.</strong> Against not-yet-treated municipalities, soybean yield is 191 kg per hectare lower after adoption (standard error 52), about 7% of the average 2,770 kg. The drop survives letting the pre-adoption trend carry on in a straight line (smoothness bounds from -491 to -72 kg for the first three years), though not violations half as large as the largest seen before adoption, and against never-treated municipalities alone it is smaller and not significant (-71 kg, standard error 62). Lower yields fit both stories the literature tells: insured farmers planting riskier land, and taking less care of a covered crop (Smith and Goodwin, 1996). Municipal data cannot tell them apart.</p>
+<p><strong>Insurance cushions the year after a drought.</strong> In the South, Southeast and Centre-West (1,900 municipalities, 2007-2023), a drought cuts the next season’s grain area by 3.7% where coverage the year before was under 5%. The cut shrinks as coverage rises (by 2.0, 3.6 and 5.7 points in the 5-20%, 20-40% and 40%-or-more bands) and disappears where 40% or more was insured. In a drought year the indemnity paid was R$ 202 per hectare planted in the most insured municipalities, against R$ 2.70 in the least. A drought also lowers the value of output in the year by 4.3%, with no difference by coverage: insurance does not save the harvest, it replaces the income and keeps the farm planting. A linear interaction of drought and coverage gives the opposite sign (p = 0.047), driven by municipalities where insured area exceeds the area planted, a mismatch between policy year and crop year; the bands are the result to read.</p>
+<p><strong>What an evaluator would say.</strong> The programme’s visible effect is on risk, not on how much is planted: it keeps planting going after a drought, while the apparent expansion is the frontier that was already moving, and yields fell somewhat where coverage arrived. A credible answer on output would need farm-level data or a rule that assigned the subsidy, which the open data do not have; the power calculator shows what such a study would need.</p>
+</section>
+<section id="limits" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limits">Limits</h2>
+<p>Adoption was not random: the insurance reached first the municipalities with more grain, credit and insurers. The doubly robust estimates, the not-yet-treated controls, the pre-adoption years and the sensitivity bounds are there for that, and the page reports what survives them, not more. The crop statistics are municipal and annual, not by farm, so a farm-level response is averaged with the farms that did not buy insurance. Coverage rose and fell with the budget, and the effect is that of first entering the programme. The rainfall grid is half a degree, coarse for small municipalities. The plan also covered rural credit (the Banco Central SICOR data) and the state programmes that add to the federal subsidy; the open credit service did not answer filtered queries and its bulk files exceed what this case downloads, and the state programmes were intermittent and crop-specific, so neither is in this version.</p>
+</section>
+<section id="applied-to-your-business" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="applied-to-your-business">Applied to your business</h2>
+<p>For a ministry, a state secretariat, a development bank, a cooperative or a foundation with a programme to evaluate, the same steps run on your programme: a panel built from administrative and public data with personal data kept out, the estimator that fits how the programme was rolled out, the test of the identifying assumption and how far it can fail, effects by group and over time, and the power calculation for the next round. It starts with the <a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.</p>
+</section>
+<section id="code" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/crop-insurance-impact">github.com/rhozon/crop-insurance-impact</a>
+</p>
+<p>With Python 3.11 or later, R 4.4 (did, fixest, bacondecomp, HonestDiD) and Node 18 or later:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev,climate]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-I</span> tools/fetch_data.py ~/data/crop-insurance        <span class="co"># public data, no account; PSR aggregated while streaming</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> cix.cli all <span class="at">--data</span> ~/data/crop-insurance</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span>                                                  <span class="co"># Python, and the page's JavaScript against it</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> R/tests <span class="kw">&amp;&amp;</span> <span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'testthat::test_dir(".")'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The suite has <strong>40 tests</strong> (38 in Python, 2 in R): the insurance reader never returns a personal field, the panel and adoption cohorts in SQL, the group-time effects against hand computation and against the R package, the bias of TWFE on simulated data, the SPI against its definition, the power formula against simulation, and the page’s calculator against Python. CI runs them on every push.</p>
+</section>
+<section id="references" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Data: MAPA, SISSER, Dados do PSR (CC BY); IBGE, Produção Agrícola Municipal (SIDRA 1612) and municipal mesh (Fonte: IBGE); University of East Anglia Climatic Research Unit, CRU TS 4.09 (Open Government Licence v3.0).</p>
+<ul>
+<li>Cai, J. (2016). The Impact of Insurance Provision on Household Production and Financial Decisions. <em>American Economic Journal: Economic Policy</em>, 8(2), 44-88. <a href="https://doi.org/10.1257/pol.20130371">doi:10.1257/pol.20130371</a></li>
+<li>Callaway, B. and Sant’Anna, P. H. C. (2021). Difference-in-Differences with multiple time periods. <em>Journal of Econometrics</em>, 225(2), 200-230. <a href="https://doi.org/10.1016/j.jeconom.2020.12.001">doi:10.1016/j.jeconom.2020.12.001</a></li>
+<li>de Chaisemartin, C. and D’Haultfœuille, X. (2020). Two-Way Fixed Effects Estimators with Heterogeneous Treatment Effects. <em>American Economic Review</em>, 110(9), 2964-2996. <a href="https://doi.org/10.1257/aer.20181169">doi:10.1257/aer.20181169</a></li>
+<li>Goodman-Bacon, A. (2021). Difference-in-differences with variation in treatment timing. <em>Journal of Econometrics</em>, 225(2), 254-277. <a href="https://doi.org/10.1016/j.jeconom.2021.03.014">doi:10.1016/j.jeconom.2021.03.014</a></li>
+<li>Guttman, N. B. (1999). Accepting The Standardized Precipitation Index: A Calculation Algorithm. <em>JAWRA Journal of the American Water Resources Association</em>, 35(2), 311-322. <a href="https://doi.org/10.1111/j.1752-1688.1999.tb03592.x">doi:10.1111/j.1752-1688.1999.tb03592.x</a></li>
+<li>Harris, I., Osborn, T. J., Jones, P. and Lister, D. (2020). Version 4 of the CRU TS monthly high-resolution gridded multivariate climate dataset. <em>Scientific Data</em>, 7(1). <a href="https://doi.org/10.1038/s41597-020-0453-3">doi:10.1038/s41597-020-0453-3</a></li>
+<li>Karlan, D., Osei, R., Osei-Akoto, I. and Udry, C. (2014). Agricultural Decisions after Relaxing Credit and Risk Constraints. <em>The Quarterly Journal of Economics</em>, 129(2), 597-652. <a href="https://doi.org/10.1093/qje/qju002">doi:10.1093/qje/qju002</a></li>
+<li>McKenzie, D. (2012). Beyond baseline and follow-up: The case for more T in experiments. <em>Journal of Development Economics</em>, 99(2), 210-221. <a href="https://doi.org/10.1016/j.jdeveco.2012.01.002">doi:10.1016/j.jdeveco.2012.01.002</a></li>
+<li>Mobarak, A. M. and Rosenzweig, M. R. (2013). Informal Risk Sharing, Index Insurance, and Risk Taking in Developing Countries. <em>American Economic Review</em>, 103(3), 375-380. <a href="https://doi.org/10.1257/aer.103.3.375">doi:10.1257/aer.103.3.375</a></li>
+<li>Ozaki, V. A. (2008). Em busca de um novo paradigma para o seguro rural no Brasil. <em>Revista de Economia e Sociologia Rural</em>, 46(1), 97-119. <a href="https://doi.org/10.1590/s0103-20032008000100005">doi:10.1590/s0103-20032008000100005</a></li>
+<li>Rambachan, A. and Roth, J. (2023). A More Credible Approach to Parallel Trends. <em>Review of Economic Studies</em>, 90(5), 2555-2591. <a href="https://doi.org/10.1093/restud/rdad018">doi:10.1093/restud/rdad018</a></li>
+<li>Roth, J. (2022). Pretest with Caution: Event-Study Estimates after Testing for Parallel Trends. <em>American Economic Review: Insights</em>, 4(3), 305-322. <a href="https://doi.org/10.1257/aeri.20210236">doi:10.1257/aeri.20210236</a></li>
+<li>Sant’Anna, P. H. C. and Zhao, J. (2020). Doubly robust difference-in-differences estimators. <em>Journal of Econometrics</em>, 219(1), 101-122. <a href="https://doi.org/10.1016/j.jeconom.2020.06.003">doi:10.1016/j.jeconom.2020.06.003</a></li>
+<li>Smith, V. H. and Goodwin, B. K. (1996). Crop Insurance, Moral Hazard, and Agricultural Chemical Use. <em>American Journal of Agricultural Economics</em>, 78(2), 428-438. <a href="https://doi.org/10.2307/1243714">doi:10.2307/1243714</a></li>
+<li>Sun, L. and Abraham, S. (2021). Estimating dynamic treatment effects in event studies with heterogeneous treatment effects. <em>Journal of Econometrics</em>, 225(2), 175-199. <a href="https://doi.org/10.1016/j.jeconom.2020.09.006">doi:10.1016/j.jeconom.2020.09.006</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrician &amp; Data Scientist · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

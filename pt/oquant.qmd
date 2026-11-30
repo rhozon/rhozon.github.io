@@ -135,6 +135,18 @@ Escopo, prazo e valor fechados antes de começar. O valor depende dos seus dados
     <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">Prazo: 2 semanas</p>
   </div>
   <div class="rh-card">
+    <h3>Avaliação de Impacto de Programas e Políticas</h3>
+    <p>Para ministérios, secretarias estaduais, bancos de desenvolvimento, cooperativas e fundações que precisam saber o que um programa mudou.</p>
+    <ul>
+      <li>Um painel montado com dados administrativos e públicos, sem dado pessoal</li>
+      <li>O estimador que combina com a forma como o programa foi implantado (adoção escalonada, controle sintético, descontinuidades)</li>
+      <li>Tendências paralelas testadas, e quanto elas podem falhar antes de o efeito sumir</li>
+      <li>Efeitos por grupo e no tempo, e o cálculo de poder para a próxima rodada</li>
+    </ul>
+    <p>Veja funcionando no <a href="portfolio/crop-insurance-impact.html">caso do seguro rural subvencionado</a>.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">Prazo: 4 semanas</p>
+  </div>
+  <div class="rh-card">
     <h3>Assistente de IA Confiável (piloto)</h3>
     <p>Um assistente que responde perguntas sobre seus documentos ou dados e nunca inventa um número.</p>
     <ul>
