@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Um escore de comportamento em 4,7 milhões de clientes-mês de um banco argentino, com alvo e variáveis em SQL, scorecard por peso da evidência contra gradient boosting monotônico, cinco tratamentos da inflação, envelhecimento e atualização do modelo, e um escore importado de Taiwan, com um app que roda no navegador.">
+
+<title>Escore de Comportamento sob Inflação Alta: um Painel Bancário Argentino — Estudo de Caso – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="Escore de Comportamento sob Inflação Alta: um Painel Bancário Argentino — Estudo de Caso">
+<meta property="og:description" content="Um escore de comportamento em 4,7 milhões de clientes-mês de um banco argentino, com alvo e variáveis em SQL, scorecard por peso da evidência contra gradient boosting monotônico, cinco tratamentos da inflação, envelhecimento e atualização do modelo, e um escore importado de Taiwan, com um app que roda no navegador.">
+<meta property="og:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Escore de Comportamento sob Inflação Alta: um Painel Bancário Argentino — Estudo de Caso">
+<meta name="twitter:description" content="Um escore de comportamento em 4,7 milhões de clientes-mês de um banco argentino, com alvo e variáveis em SQL, scorecard por peso da evidência contra gradient boosting monotônico, cinco tratamentos da inflação, envelhecimento e atualização do modelo, e um escore importado de Taiwan, com um app que roda no navegador.">
+<meta name="twitter:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Procurar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/index.html"> 
+<span class="menu-text">Início</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/experience.html"> 
+<span class="menu-text">Experiência</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/research.html"> 
+<span class="menu-text">Pesquisa</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/portfolio/index.html"> 
+<span class="menu-text">Portfólio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/teaching.html"> 
+<span class="menu-text">Ensino</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/oquant.html"> 
+<span class="menu-text">Consultoria</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV Completo</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/contact.html"> 
+<span class="menu-text">Contato</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">EN</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Estudo de Caso 23 · No ar, 30 de novembro de 2026
+</div>
+<section id="escore-de-comportamento-sob-inflação-alta" class="level1">
+<h1>Escore de Comportamento sob Inflação Alta</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Behaviour score · Scorecard WoE · LightGBM monotônico · Inflação · Envelhecimento · Recalibração · Validação entre países · PSI · SQL · DuckDB · Python · JavaScript · 37 testes
+</p>
+</section>
+</div>
+<section id="a-pergunta-de-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-pergunta-de-negócio">A pergunta de negócio</h2>
+<p>Um escore aprende seus limites em dinheiro: saldo acima de tantos pesos, salário abaixo de tantos. Num país em que os preços se multiplicam por 2,7 em trinta e dois meses, quanto tempo ele dura? Três perguntas aparecem em qualquer banco, bureau ou consultoria que trabalha em mais de um mercado:</p>
+<ol type="1">
+<li>A inflação quebra um escore de comportamento? E que forma de tratar o dinheiro resiste melhor?</li>
+<li>Quando o escore envelhece, é melhor recalibrar, reconstruir ou não mexer?</li>
+<li>Dá para trazer um escore de outro país? E quantos dados locais bastam para fazer melhor?</li>
+</ol>
+<p>Escore de concessão, perda esperada e capital estão no <a href="retail-credit-risk.html">caso de risco de crédito de varejo</a>; este trata de quem já tem o cartão (o escore de comportamento, na revisão de Thomas, 2000).</p>
+</section>
+<section id="os-dados" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="os-dados">Os dados</h2>
+<ul>
+<li><strong>Um banco argentino, mês a mês.</strong> O painel usado num curso de mineração de dados da Universidade de Buenos Aires: pessoas físicas com pacote premium de contas, de janeiro de 2019 a agosto de 2021, <strong>4.707.495 clientes-mês, 185.094 clientes, 154 colunas</strong>: saldos, limites, pagamento mínimo, pagamentos, dias de atraso, salário e contas. O banco não é identificado e o arquivo não tem licença, então nada dele é redistribuído aqui: a página e o repositório têm só agregados, com pelo menos 50 linhas em cada célula.</li>
+<li><strong>Taiwan, 2005.</strong> 30 mil contas de cartão com seis meses de limite, faturas, pagamentos e atraso (Yeh e Lien, 2009; UCI, CC BY 4.0), para o escore importado.</li>
+<li><strong>Preços e crédito na Argentina.</strong> O índice nacional de preços ao consumidor do INDEC, e a taxa do empréstimo pessoal, os saldos e a irregularidade por linha do Banco Central de la República Argentina (BCRA).</li>
+<li><strong>As regras.</strong> A classificação de devedores do BCRA (situação 1 até 31 dias de atraso, 2 até 90, 3 até 180) e as comunicações de 2020 e 2021 que a mudaram.</li>
+</ul>
+<p>A fonte óbvia seria a central de devedores do BCRA, a mesma de Hertzberg, Liberti e Paravisini (2011) e de Powell et al.&nbsp;(2004). Os arquivos em massa identificam pessoas por nome e número fiscal, então ela ficou de fora.</p>
+<p>Duas coisas do painel precisaram ser resolvidas antes de qualquer modelo. Os dias de atraso são os dias desde o primeiro vencimento não pago, nas duas bandeiras: quem não está em atraso pagou ao menos o mínimo em 99,1% dos meses; quem está, em 23,8%. A marca de mora sozinha engana: salta para 3% ou 5% nos meses em que o vencimento cai no último dia, com zero dia de atraso. E nove meses vieram com colunas zeradas para todos os clientes; as que os modelos usam são tratadas como ausentes.</p>
+</section>
+<section id="experimente" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
+<p>Pontue um cliente inventado na tabela de pontos de verdade; escolha um modelo e veja cada tratamento da inflação envelhecer mês a mês, ou suba os preços com todo o resto parado; importe o escore de Taiwan, atualize e veja quantos maus locais bastam para superá-lo; e veja onde está hoje o crédito argentino.</p>
+<link rel="stylesheet" href="../../assets/case23/sim.css?v=1">
+<div id="abs-app" data-src="../../assets/case23/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case23/core.js?v=1"></script>
+<script src="../../assets/case23/sim.js?v=1"></script>
+</section>
+<section id="método-e-por-que-este" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="método-e-por-que-este">Método, e por que este</h2>
+<p><strong>O alvo veio dos dados, não do costume.</strong> Mau é o cliente que passa de 31 dias de atraso em qualquer cartão em até seis meses (situação 2 ou pior), ou que sai do painel com mais de 31 dias de atraso. O costume seria 90 dias, mas só 250 clientes dos meses de observação chegam lá em seis meses: quem está atrasado sai antes. Dos cartões com 61 a 90 dias de atraso, 35% já não existem no mês seguinte. O tamanho da janela de desempenho é uma escolha com consequências (Kennedy et al., 2013), e esta mede atraso inicial, não perda. Está tudo em SQL: o alvo, as taxas de rolagem entre faixas de atraso (a matéria-prima dos modelos de intensidade de Leow e Crook, 2014) e variáveis que só olham para trás.</p>
+<p><strong>Um calendário só, sem olhar o futuro.</strong> Treino de março a junho de 2019 (474.607 clientes-mês, 4.631 maus), calibração de julho a setembro de 2019, e acompanhamento sem mexer em nada até fevereiro de 2021 (2,39 milhões de clientes-mês). Um desfecho leva seis meses para ser conhecido, então o escore só poderia entrar em uso em março de 2020, e as políticas de atualização usam apenas os desfechos já conhecidos em cada mês.</p>
+<p><strong>Campeão e desafiante.</strong> Scorecard por peso da evidência (Siddiqi, 2017; Thomas, Crook e Edelman, 2017) com pelo menos 50 maus e 50 bons em cada faixa, contra LightGBM obrigado a ser monotônico onde o sinal não deixa dúvida (Khandani, Kim e Lo, 2010, e Butaru et al., 2016, em cartões; Lessmann et al., 2015, nas comparações). A idade está no painel e nunca entra no modelo. Os intervalos reamostram clientes, não linhas, porque o mesmo cliente aparece em muitos meses.</p>
+<p><strong>Cinco tratamentos do dinheiro, e o resto igual.</strong> Pesos nominais; pesos deflacionados pelo IPC; razões sem unidade (uso do limite, pagamento sobre o saldo anterior, saldo sobre salário); o valor sobre a mediana do mês; e a posição do cliente no mês. Dois experimentos: deixar cada versão envelhecer no tempo real, e pontuar setembro de 2019 de novo como se só os preços tivessem subido, com e sem os limites do cartão acompanhando.</p>
+<p><strong>Envelhecer e atualizar.</strong> A deriva pode estar nas entradas, no desfecho ou na ligação entre os dois (Gama et al., 2014), e há classificadores adaptativos para crédito propostos para isso (Adams et al., 2010; Pavlidis et al., 2012). Aqui a pergunta é a de quem cuida do modelo: não fazer nada, recalibrar o intercepto, recalibrar intercepto e inclinação, ou reconstruir a cada trimestre com os últimos desfechos conhecidos. A calibração é julgada como em Van Calster et al.&nbsp;(2019), e a estabilidade pelo índice de estabilidade populacional (Yurdakul e Naranjo, 2020).</p>
+<p><strong>Um escore de outro país.</strong> Sete variáveis sem moeda existem em Taiwan e na Argentina. O escore de Taiwan é treinado de três formas (sinais livres, sinais impostos e boosting monotônico) e julgado como vem; com a prevalência corrigida sem desfechos (Saerens, Latinne e Decaestecker, 2002); e atualizado pelo teste fechado de Vergouwe et al.&nbsp;(2017). Uma curva de aprendizado pergunta então quantos maus locais o superam, ao lado da amostra mínima de Riley et al.&nbsp;(2019). A transferência de escores de comportamento já foi estudada de um bureau para um banco central (Didkovskyi et al., 2024) e entre financiadoras (Suryanto et al., 2020).</p>
+</section>
+<section id="resultado" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="resultado">Resultado</h2>
+<p><strong>O atraso sozinho não é um escore de comportamento.</strong> De julho de 2020 a fevereiro de 2021 (1,19 milhão de clientes-mês, 2.966 clientes maus), os dias de atraso chegam a uma AUC de 0,659, e 0,568 entre quem está em dia. O scorecard em razões chega a <strong>0,928</strong> (intervalo de 95% de 0,923 a 0,932) e o LightGBM a <strong>0,937</strong> (0,934 a 0,941); entre clientes em dia, 0,912 e 0,924. O pagamento sobre o saldo anterior é a variável com mais informação, à frente do atraso.</p>
+<p><strong>A inflação quase não mexe na ordenação.</strong> Os preços subiram 84% entre o último mês de treino e o último mês pontuado. O scorecard em pesos nominais tinha AUC de 0,929 em outubro de 2019 e de 0,934 em fevereiro de 2021. Os cinco tratamentos ficam entre 0,923 e 0,928 no scorecard e entre 0,931 e 0,938 no LightGBM: escolher o algoritmo pesa mais do que deflacionar.</p>
+<p><strong>Ela mexe nas probabilidades, e deflacionar não é a cura.</strong> Pontue setembro de 2019 de novo com os preços dobrados e nada mais mudado. Se todos os valores dobram, o scorecard nominal perde 0,003 de AUC, mas prevê 1,16 vez os maus que ocorrem. Se os limites do cartão ficam congelados, prevê 1,42 vez, e a versão do IPC, 1,28: o índice deflaciona um limite que nunca cresceu. As razões preveem 1,14 vez. Só a mediana e a posição no mês não se mexem. Limite congelado não é hipótese: o limite mediano desta carteira não mudou de junho de 2020 a agosto de 2021, enquanto os preços subiram 58%.</p>
+<p><strong>Um escore pode parecer certo pelo motivo errado.</strong> Nos oito últimos meses, o scorecard nominal foi o mais bem calibrado dos cinco (observado sobre previsto de 1,08, contra 1,15 a 1,27). A alta dos preços empurrava as PDs para cima justamente quando o risco subia. Dois erros se cancelaram, e nenhum relatório de calibração avisaria.</p>
+<p><strong>O ciclo e as regras mexem na calibração mais do que os preços.</strong> A taxa de maus caiu de 1,31% (janeiro de 2019) para 0,56% (abril de 2020) e voltou a 1,28% (janeiro de 2021). No meio, o BCRA mandou refinanciar automaticamente as faturas de cartão não pagas de 13 a 30 de abril e de setembro de 2020 (Comunicações A 6964 e A 7095) e ampliou o atraso admitido em cada situação em 60 dias até março de 2021 e em 30 até maio de 2021 (A 6938, A 7107, A 7181 e A 7245). O observado sobre o previsto foi de 0,55 em março de 2020 a 1,57 em dezembro de 2020, num escore que continuou ordenando. Gross e Souleles (2002) viram o mesmo nos cartões dos EUA: a inadimplência andou mais do que explica o que se sabe dos clientes.</p>
+<p><strong>Recalibrar piorou.</strong> Com desfechos de seis meses atrás, toda correção chegou depois da virada. O erro médio de calibração do scorecard em razões, de março de 2020 a fevereiro de 2021, foi de 0,281 sem mexer, 0,393 recalibrando o intercepto, 0,389 com intercepto e inclinação, e 0,408 reconstruindo a cada trimestre. A ordem é a mesma nos quatro pares de modelo e tratamento testados: não mexer foi o melhor. Reconstruir melhorou a ordenação (AUC de 0,923 para 0,927). Numa virada como essa, a resposta é um ajuste gerencial com data para ser revisto, e não uma recalibração automática.</p>
+<p><strong>O índice de estabilidade tocou por um arquivo quebrado.</strong> O PSI do scorecard em razões ficou abaixo de 0,04 em todos os meses menos um: 0,48 em junho de 2020, quando o extrato do banco veio com saldos em conta e compras no débito zerados. Vinte meses de inflação nunca o moveram. Nas entradas, metade das variáveis em pesos passava de 0,10 em fevereiro de 2021, contra um décimo das posições, quase sem diferença de AUC que justificasse o alarme.</p>
+<p><strong>Um escore importado só funciona com os sinais impostos.</strong> Em Taiwan, o modelo de sinais livres parece o melhor (AUC de 0,669 na amostra, contra 0,624 com sinais impostos). Na Argentina ele é quase um sorteio: <strong>0,561</strong>, e 0,449 entre clientes em dia, pior que o acaso. Em Taiwan, as contas pouco usadas eram mais arriscadas, e uma carteira que usa em média 8% do limite, em vez de 40%, mora exatamente nesse canto. Com sinais impostos o importado chega a <strong>0,803</strong>, e com boosting monotônico a 0,812. As probabilidades não servem como vêm (12,2% previstos, 1,03% observados), a correção sem desfechos falha (encontra prevalência zero, porque mudaram as variáveis e não só a taxa), e a atualização precisa multiplicar a inclinação por 4,5.</p>
+<p><strong>Poucos maus locais bastam para superá-lo.</strong> As mesmas sete variáveis ajustadas na Argentina chegam a 0,849. Com 10 maus em 829 clientes, o modelo local já ordena melhor que o importado em 93% das amostras, e com 25 maus, em 99%, quando o teste fechado escolhe reajustar tudo em 93% das vezes. A amostra mínima de Riley et al.&nbsp;(2019) para este modelo é de 1.912 clientes e 24 maus, o ponto em que a curva começa a achatar. O scorecard argentino completo, com doze variáveis, chega a 0,928.</p>
+<p><strong>Os clientes que somem.</strong> Dos 5.565 clientes que passaram de 31 dias pela primeira vez até fevereiro de 2021, 998 saíram do painel em até seis meses ainda com mais de 31 dias de atraso, e 1.331 saíram sem atraso no último mês, a maioria com o cartão em fechamento ou já fechado. Balzarotti e Castelpoggi (2009) mostraram, com o registro argentino, que descartar esses devedores enviesa o escore. Aqui, descartar todos os que saem leva a AUC do scorecard de 0,928 para 0,930; contar todos como maus leva a 0,717, porque a maioria de quem sai simplesmente sai. Quem sabe por que cada conta fechou deve usar essa informação.</p>
+</section>
+<section id="limites" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limites">Limites</h2>
+<p>Um banco, um segmento premium, de 2019 a 2021: os níveis não são os do mercado argentino, em que a irregularidade dos empréstimos pessoais era de 16,5% e a dos cartões de 10,0% em setembro de 2026. O painel não tem recusados, renda declarada, bureau nem perdas, então isto não é escore de concessão, PD regulatória nem provisão. O alvo é atraso inicial. Os mesmos clientes aparecem no treino e nos meses seguintes, como em qualquer escore de comportamento em produção; os intervalos consideram isso, mas o teste é no tempo, e não em pessoas nunca vistas. O período é o da pandemia, e o resultado de que recalibrar piora é de uma virada de ciclo: numa deriva constante poderia ser o contrário. Taiwan prevê o mês seguinte e a Argentina, seis; a comparação de ordenação vale, a de probabilidades só depois de atualizar. A curva de aprendizado sorteia uma linha por cliente em quatro meses. Na busca feita não se achou estudo de escore de consumo sob inflação alta, o que não prova que não exista. Alunos do mesmo curso compararam correções de inflação para prever quem sai do banco; este caso faz a pergunta para crédito.</p>
+</section>
+<section id="código" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="código">Código</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/argentina-behaviour-scoring">github.com/rhozon/argentina-behaviour-scoring</a>
+</p>
+<p>Com Python 3.11 ou mais novo e Node 18 ou mais novo:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span>                                                          <span class="co"># dados gerados, nenhuma linha do banco</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> argscore.cli all <span class="at">--data</span> ~/data/argentina-score           <span class="co"># com os arquivos listados no README</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A suíte tem <strong>37 testes</strong>: o alvo em clientes escritos à mão, variáveis que não olham o futuro, o que cada tratamento faz com uma alta uniforme de preços, razões ausentes, o scorecard, a recalibração, o bootstrap por cliente, o exemplo publicado de Riley et al.&nbsp;(2019) e o JavaScript da página contra o Python. Eles e a leitura dos resultados pegaram três erros antes da publicação: um scorecard cego ao atraso, uma coluna quebrada na fonte e razões sem denominador lidas como o valor máximo.</p>
+</section>
+<section id="referências" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="referências">Referências</h2>
+<p>Dados: painel do curso Data Mining en Economía y Finanzas, Universidad de Buenos Aires (não redistribuído); Yeh, Default of Credit Card Clients (UCI Machine Learning Repository, CC BY 4.0); INDEC, índice nacional de preços ao consumidor (datos.gob.ar, CC BY 4.0); Banco Central de la República Argentina, Estadísticas monetarias e anexo do Informe sobre Bancos. Regulação: BCRA, Clasificación de deudores e Centrales de información (textos ordenados), Comunicações A 6938, A 6964, A 7095, A 7107, A 7181 e A 7245.</p>
+<ul>
+<li>Adams, N. M., Tasoulis, D. K., Anagnostopoulos, C. and Hand, D. J. (2010). Temporally-Adaptive Linear Classification for Handling Population Drift in Credit Scoring. <em>Proceedings of COMPSTAT’2010</em>, 167-176. <a href="https://doi.org/10.1007/978-3-7908-2604-3_15">doi:10.1007/978-3-7908-2604-3_15</a></li>
+<li>Balzarotti, V. and Castelpoggi, F. (2009). Modelos de puntuación crediticia: la falta de información y el uso de datos de una central de riesgos. <em>Ensayos Económicos</em>, 56 (October-December). <a href="https://www.bcra.gob.ar/archivos/Pdfs/investigaciones/56_balzarotti.pdf">Banco Central de la República Argentina</a></li>
+<li>Butaru, F., Chen, Q., Clark, B., Das, S., Lo, A. W. and Siddique, A. (2016). Risk and risk management in the credit card industry. <em>Journal of Banking &amp; Finance</em>, 72, 218-239. <a href="https://doi.org/10.1016/j.jbankfin.2016.07.015">doi:10.1016/j.jbankfin.2016.07.015</a></li>
+<li>Didkovskyi, O., Jean, N., Le Pera, G. and Nordio, C. (2024). Cross-Domain Behavioral Credit Modeling: transferability from private to central data. <em>arXiv</em>. <a href="https://doi.org/10.48550/arXiv.2401.09778">doi:10.48550/arXiv.2401.09778</a></li>
+<li>Gama, J., Žliobaitė, I., Bifet, A., Pechenizkiy, M. and Bouchachia, A. (2014). A survey on concept drift adaptation. <em>ACM Computing Surveys</em>, 46(4), 1-37. <a href="https://doi.org/10.1145/2523813">doi:10.1145/2523813</a></li>
+<li>Gross, D. B. and Souleles, N. S. (2002). An Empirical Analysis of Personal Bankruptcy and Delinquency. <em>Review of Financial Studies</em>, 15(1), 319-347. <a href="https://doi.org/10.1093/rfs/15.1.319">doi:10.1093/rfs/15.1.319</a></li>
+<li>Hertzberg, A., Liberti, J. M. and Paravisini, D. (2011). Public Information and Coordination: Evidence from a Credit Registry Expansion. <em>The Journal of Finance</em>, 66(2), 379-412. <a href="https://doi.org/10.1111/j.1540-6261.2010.01637.x">doi:10.1111/j.1540-6261.2010.01637.x</a></li>
+<li>Kennedy, K., Mac Namee, B., Delany, S. J., O’Sullivan, M. and Watson, N. (2013). A window of opportunity: Assessing behavioural scoring. <em>Expert Systems with Applications</em>, 40(4), 1372-1380. <a href="https://doi.org/10.1016/j.eswa.2012.08.052">doi:10.1016/j.eswa.2012.08.052</a></li>
+<li>Khandani, A. E., Kim, A. J. and Lo, A. W. (2010). Consumer credit-risk models via machine-learning algorithms. <em>Journal of Banking &amp; Finance</em>, 34(11), 2767-2787. <a href="https://doi.org/10.1016/j.jbankfin.2010.06.001">doi:10.1016/j.jbankfin.2010.06.001</a></li>
+<li>Leow, M. and Crook, J. (2014). Intensity models and transition probabilities for credit card loan delinquencies. <em>European Journal of Operational Research</em>, 236(2), 685-694. <a href="https://doi.org/10.1016/j.ejor.2013.12.026">doi:10.1016/j.ejor.2013.12.026</a></li>
+<li>Lessmann, S., Baesens, B., Seow, H. V. and Thomas, L. C. (2015). Benchmarking state-of-the-art classification algorithms for credit scoring: An update of research. <em>European Journal of Operational Research</em>, 247(1), 124-136. <a href="https://doi.org/10.1016/j.ejor.2015.05.030">doi:10.1016/j.ejor.2015.05.030</a></li>
+<li>Pavlidis, N. G., Tasoulis, D. K., Adams, N. M. and Hand, D. J. (2012). Adaptive consumer credit classification. <em>Journal of the Operational Research Society</em>, 63(12), 1645-1654. <a href="https://doi.org/10.1057/jors.2012.15">doi:10.1057/jors.2012.15</a></li>
+<li>Powell, A., Mylenko, N., Miller, M. and Majnoni, G. (2004). Improving Credit Information, Bank Regulation, and Supervision: On the Role and Design of Public Credit Registries. <em>World Bank Policy Research Working Paper</em> 3443. <a href="https://doi.org/10.1596/1813-9450-3443">doi:10.1596/1813-9450-3443</a></li>
+<li>Riley, R. D., Snell, K. I., Ensor, J., Burke, D. L., Harrell Jr, F. E., Moons, K. G. et al.&nbsp;(2019). Minimum sample size for developing a multivariable prediction model: PART II - binary and time-to-event outcomes. <em>Statistics in Medicine</em>, 38(7), 1276-1296. <a href="https://doi.org/10.1002/sim.7992">doi:10.1002/sim.7992</a></li>
+<li>Saerens, M., Latinne, P. and Decaestecker, C. (2002). Adjusting the Outputs of a Classifier to New a Priori Probabilities: A Simple Procedure. <em>Neural Computation</em>, 14(1), 21-41. <a href="https://doi.org/10.1162/089976602753284446">doi:10.1162/089976602753284446</a></li>
+<li>Siddiqi, N. (2017). Intelligent Credit Scoring. <em>Wiley</em>. <a href="https://doi.org/10.1002/9781119282396">doi:10.1002/9781119282396</a></li>
+<li>Suryanto, H., Guan, C., Voumard, A. and Beydoun, G. (2020). Transfer Learning in Credit Risk. <em>Lecture Notes in Computer Science</em>, 483-498. <a href="https://doi.org/10.1007/978-3-030-46133-1_29">doi:10.1007/978-3-030-46133-1_29</a></li>
+<li>Thomas, L. C. (2000). A survey of credit and behavioural scoring: forecasting financial risk of lending to consumers. <em>International Journal of Forecasting</em>, 16(2), 149-172. <a href="https://doi.org/10.1016/S0169-2070(00)00034-0">doi:10.1016/S0169-2070(00)00034-0</a></li>
+<li>Thomas, L., Crook, J. and Edelman, D. (2017). Credit Scoring and Its Applications, Second Edition. <em>SIAM</em>. <a href="https://doi.org/10.1137/1.9781611974560">doi:10.1137/1.9781611974560</a></li>
+<li>Van Calster, B., McLernon, D. J., van Smeden, M., Wynants, L. and Steyerberg, E. W. (2019). Calibration: the Achilles heel of predictive analytics. <em>BMC Medicine</em>, 17(1), 230. <a href="https://doi.org/10.1186/s12916-019-1466-7">doi:10.1186/s12916-019-1466-7</a></li>
+<li>Vergouwe, Y., Nieboer, D., Oostenbrink, R., Debray, T. P. A., Murray, G. D., Kattan, M. W. et al.&nbsp;(2017). A closed testing procedure to select an appropriate method for updating prediction models. <em>Statistics in Medicine</em>, 36(28), 4529-4539. <a href="https://doi.org/10.1002/sim.7179">doi:10.1002/sim.7179</a></li>
+<li>Yeh, I. C. (2009). Default of Credit Card Clients. <em>UCI Machine Learning Repository</em>. <a href="https://doi.org/10.24432/C55S3H">doi:10.24432/C55S3H</a></li>
+<li>Yeh, I. C. and Lien, C. H. (2009). The comparisons of data mining techniques for the predictive accuracy of probability of default of credit card clients. <em>Expert Systems with Applications</em>, 36(2), 2473-2480. <a href="https://doi.org/10.1016/j.eswa.2007.12.020">doi:10.1016/j.eswa.2007.12.020</a></li>
+<li>Yurdakul, B. and Naranjo, J. (2020). Statistical properties of the population stability index. <em>The Journal of Risk Model Validation</em>. <a href="https://doi.org/10.21314/JRMV.2020.227">doi:10.21314/JRMV.2020.227</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrista &amp; Cientista de Dados · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

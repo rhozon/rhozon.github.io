@@ -1,0 +1,247 @@
+---
+title: ""
+pagetitle: "Escore de Comportamento sob Inflação Alta: um Painel Bancário Argentino — Estudo de Caso"
+description: "Um escore de comportamento em 4,7 milhões de clientes-mês de um banco argentino, com alvo e variáveis em SQL, scorecard por peso da evidência contra gradient boosting monotônico, cinco tratamentos da inflação, envelhecimento e atualização do modelo, e um escore importado de Taiwan, com um app que roda no navegador."
+toc: false
+lang: pt-BR
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Estudo de Caso 23 · No ar, 30 de novembro de 2026</div>
+# Escore de Comportamento sob Inflação Alta
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Behaviour score · Scorecard WoE · LightGBM monotônico · Inflação · Envelhecimento · Recalibração · Validação entre países · PSI · SQL · DuckDB · Python · JavaScript · 37 testes
+</p>
+:::
+
+::: {.rh-section}
+## A pergunta de negócio
+
+Um escore aprende seus limites em dinheiro: saldo acima de tantos pesos, salário abaixo de tantos. Num país em
+que os preços se multiplicam por 2,7 em trinta e dois meses, quanto tempo ele dura? Três perguntas aparecem em
+qualquer banco, bureau ou consultoria que trabalha em mais de um mercado:
+
+1. A inflação quebra um escore de comportamento? E que forma de tratar o dinheiro resiste melhor?
+2. Quando o escore envelhece, é melhor recalibrar, reconstruir ou não mexer?
+3. Dá para trazer um escore de outro país? E quantos dados locais bastam para fazer melhor?
+
+Escore de concessão, perda esperada e capital estão no
+[caso de risco de crédito de varejo](retail-credit-risk.html); este trata de quem já tem o cartão (o escore de comportamento, na revisão de Thomas, 2000).
+:::
+
+::: {.rh-section}
+## Os dados
+
+* **Um banco argentino, mês a mês.** O painel usado num curso de mineração de dados da Universidade de Buenos
+  Aires: pessoas físicas com pacote premium de contas, de janeiro de 2019 a agosto de 2021, **4.707.495
+  clientes-mês, 185.094 clientes, 154 colunas**: saldos, limites, pagamento mínimo, pagamentos, dias de atraso,
+  salário e contas. O banco não é identificado e o arquivo não tem licença, então nada dele é redistribuído aqui:
+  a página e o repositório têm só agregados, com pelo menos 50 linhas em cada célula.
+* **Taiwan, 2005.** 30 mil contas de cartão com seis meses de limite, faturas, pagamentos e atraso (Yeh e Lien,
+  2009; UCI, CC BY 4.0), para o escore importado.
+* **Preços e crédito na Argentina.** O índice nacional de preços ao consumidor do INDEC, e a taxa do empréstimo
+  pessoal, os saldos e a irregularidade por linha do Banco Central de la República Argentina (BCRA).
+* **As regras.** A classificação de devedores do BCRA (situação 1 até 31 dias de atraso, 2 até 90, 3 até 180) e as
+  comunicações de 2020 e 2021 que a mudaram.
+
+A fonte óbvia seria a central de devedores do BCRA, a mesma de Hertzberg, Liberti e Paravisini (2011) e de Powell et
+al. (2004). Os arquivos em massa identificam pessoas por nome e número fiscal, então ela ficou de fora.
+
+Duas coisas do painel precisaram ser resolvidas antes de qualquer modelo. Os dias de atraso são os dias desde o
+primeiro vencimento não pago, nas duas bandeiras: quem não está em atraso pagou ao menos o mínimo em 99,1% dos meses;
+quem está, em 23,8%. A marca de mora sozinha engana: salta para 3% ou 5% nos meses em que o vencimento cai no último
+dia, com zero dia de atraso. E nove meses vieram com colunas zeradas para todos os clientes; as que os modelos usam
+são tratadas como ausentes.
+:::
+
+::: {.rh-section}
+## Experimente
+
+Pontue um cliente inventado na tabela de pontos de verdade; escolha um modelo e veja cada tratamento da inflação
+envelhecer mês a mês, ou suba os preços com todo o resto parado; importe o escore de Taiwan, atualize e veja quantos
+maus locais bastam para superá-lo; e veja onde está hoje o crédito argentino.
+
+```{=html}
+<link rel="stylesheet" href="../../assets/case23/sim.css?v=1">
+<div id="abs-app" data-src="../../assets/case23/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case23/core.js?v=1"></script>
+<script src="../../assets/case23/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## Método, e por que este
+
+**O alvo veio dos dados, não do costume.** Mau é o cliente que passa de 31 dias de atraso em qualquer cartão em até
+seis meses (situação 2 ou pior), ou que sai do painel com mais de 31 dias de atraso. O costume seria 90 dias, mas só
+250 clientes dos meses de observação chegam lá em seis meses: quem está atrasado sai antes. Dos cartões com 61 a 90
+dias de atraso, 35% já não existem no mês seguinte. O tamanho da janela de desempenho é uma escolha com consequências
+(Kennedy et al., 2013), e esta mede atraso inicial, não perda. Está tudo em SQL: o alvo, as taxas de rolagem entre
+faixas de atraso (a matéria-prima dos modelos de intensidade de Leow e Crook, 2014) e variáveis que só olham para trás.
+
+**Um calendário só, sem olhar o futuro.** Treino de março a junho de 2019 (474.607 clientes-mês, 4.631 maus),
+calibração de julho a setembro de 2019, e acompanhamento sem mexer em nada até fevereiro de 2021 (2,39 milhões de
+clientes-mês). Um desfecho leva seis meses para ser conhecido, então o escore só poderia entrar em uso em março de
+2020, e as políticas de atualização usam apenas os desfechos já conhecidos em cada mês.
+
+**Campeão e desafiante.** Scorecard por peso da evidência (Siddiqi, 2017; Thomas, Crook e Edelman, 2017) com pelo
+menos 50 maus e 50 bons em cada faixa, contra LightGBM obrigado a ser monotônico onde o sinal não deixa dúvida
+(Khandani, Kim e Lo, 2010, e Butaru et al., 2016, em cartões; Lessmann et al., 2015, nas comparações). A idade está no
+painel e nunca entra no modelo. Os intervalos reamostram clientes, não linhas, porque o mesmo cliente aparece em
+muitos meses.
+
+**Cinco tratamentos do dinheiro, e o resto igual.** Pesos nominais; pesos deflacionados pelo IPC; razões sem unidade
+(uso do limite, pagamento sobre o saldo anterior, saldo sobre salário); o valor sobre a mediana do mês; e a posição do
+cliente no mês. Dois experimentos: deixar cada versão envelhecer no tempo real, e pontuar setembro de 2019 de novo como
+se só os preços tivessem subido, com e sem os limites do cartão acompanhando.
+
+**Envelhecer e atualizar.** A deriva pode estar nas entradas, no desfecho ou na ligação entre os dois (Gama et al.,
+2014), e há classificadores adaptativos para crédito propostos para isso (Adams et al., 2010; Pavlidis et al., 2012).
+Aqui a pergunta é a de quem cuida do modelo: não fazer nada, recalibrar o intercepto, recalibrar intercepto e
+inclinação, ou reconstruir a cada trimestre com os últimos desfechos conhecidos. A calibração é julgada como em Van
+Calster et al. (2019), e a estabilidade pelo índice de estabilidade populacional (Yurdakul e Naranjo, 2020).
+
+**Um escore de outro país.** Sete variáveis sem moeda existem em Taiwan e na Argentina. O escore de Taiwan é treinado de
+três formas (sinais livres, sinais impostos e boosting monotônico) e julgado como vem; com a prevalência corrigida sem
+desfechos (Saerens, Latinne e Decaestecker, 2002); e atualizado pelo teste fechado de Vergouwe et al. (2017). Uma curva
+de aprendizado pergunta então quantos maus locais o superam, ao lado da amostra mínima de Riley et al. (2019). A
+transferência de escores de comportamento já foi estudada de um bureau para um banco central (Didkovskyi et al., 2024)
+e entre financiadoras (Suryanto et al., 2020).
+:::
+
+::: {.rh-section}
+## Resultado
+
+**O atraso sozinho não é um escore de comportamento.** De julho de 2020 a fevereiro de 2021 (1,19 milhão de
+clientes-mês, 2.966 clientes maus), os dias de atraso chegam a uma AUC de 0,659, e 0,568 entre quem está em dia. O
+scorecard em razões chega a **0,928** (intervalo de 95% de 0,923 a 0,932) e o LightGBM a **0,937** (0,934 a 0,941);
+entre clientes em dia, 0,912 e 0,924. O pagamento sobre o saldo anterior é a variável com mais informação, à frente do
+atraso.
+
+**A inflação quase não mexe na ordenação.** Os preços subiram 84% entre o último mês de treino e o último mês pontuado.
+O scorecard em pesos nominais tinha AUC de 0,929 em outubro de 2019 e de 0,934 em fevereiro de 2021. Os cinco
+tratamentos ficam entre 0,923 e 0,928 no scorecard e entre 0,931 e 0,938 no LightGBM: escolher o algoritmo pesa mais do
+que deflacionar.
+
+**Ela mexe nas probabilidades, e deflacionar não é a cura.** Pontue setembro de 2019 de novo com os preços dobrados e
+nada mais mudado. Se todos os valores dobram, o scorecard nominal perde 0,003 de AUC, mas prevê 1,16 vez os maus que
+ocorrem. Se os limites do cartão ficam congelados, prevê 1,42 vez, e a versão do IPC, 1,28: o índice deflaciona um
+limite que nunca cresceu. As razões preveem 1,14 vez. Só a mediana e a posição no mês não se mexem. Limite congelado não
+é hipótese: o limite mediano desta carteira não mudou de junho de 2020 a agosto de 2021, enquanto os preços subiram 58%.
+
+**Um escore pode parecer certo pelo motivo errado.** Nos oito últimos meses, o scorecard nominal foi o mais bem
+calibrado dos cinco (observado sobre previsto de 1,08, contra 1,15 a 1,27). A alta dos preços empurrava as PDs para cima
+justamente quando o risco subia. Dois erros se cancelaram, e nenhum relatório de calibração avisaria.
+
+**O ciclo e as regras mexem na calibração mais do que os preços.** A taxa de maus caiu de 1,31% (janeiro de 2019) para
+0,56% (abril de 2020) e voltou a 1,28% (janeiro de 2021). No meio, o BCRA mandou refinanciar automaticamente as faturas
+de cartão não pagas de 13 a 30 de abril e de setembro de 2020 (Comunicações A 6964 e A 7095) e ampliou o atraso admitido
+em cada situação em 60 dias até março de 2021 e em 30 até maio de 2021 (A 6938, A 7107, A 7181 e A 7245). O observado
+sobre o previsto foi de 0,55 em março de 2020 a 1,57 em dezembro de 2020, num escore que continuou ordenando. Gross e
+Souleles (2002) viram o mesmo nos cartões dos EUA: a inadimplência andou mais do que explica o que se sabe dos clientes.
+
+**Recalibrar piorou.** Com desfechos de seis meses atrás, toda correção chegou depois da virada. O erro médio de
+calibração do scorecard em razões, de março de 2020 a fevereiro de 2021, foi de 0,281 sem mexer, 0,393 recalibrando o
+intercepto, 0,389 com intercepto e inclinação, e 0,408 reconstruindo a cada trimestre. A ordem é a mesma nos quatro
+pares de modelo e tratamento testados: não mexer foi o melhor. Reconstruir melhorou a ordenação (AUC de 0,923 para
+0,927). Numa virada como essa, a resposta é um ajuste gerencial com data para ser revisto, e não uma recalibração
+automática.
+
+**O índice de estabilidade tocou por um arquivo quebrado.** O PSI do scorecard em razões ficou abaixo de 0,04 em todos
+os meses menos um: 0,48 em junho de 2020, quando o extrato do banco veio com saldos em conta e compras no débito
+zerados. Vinte meses de inflação nunca o moveram. Nas entradas, metade das variáveis em pesos passava de 0,10 em
+fevereiro de 2021, contra um décimo das posições, quase sem diferença de AUC que justificasse o alarme.
+
+**Um escore importado só funciona com os sinais impostos.** Em Taiwan, o modelo de sinais livres parece o melhor (AUC de
+0,669 na amostra, contra 0,624 com sinais impostos). Na Argentina ele é quase um sorteio: **0,561**, e 0,449 entre
+clientes em dia, pior que o acaso. Em Taiwan, as contas pouco usadas eram mais arriscadas, e uma carteira que usa em
+média 8% do limite, em vez de 40%, mora exatamente nesse canto. Com sinais impostos o importado chega a **0,803**, e com
+boosting monotônico a 0,812. As probabilidades não servem como vêm (12,2% previstos, 1,03% observados), a correção sem
+desfechos falha (encontra prevalência zero, porque mudaram as variáveis e não só a taxa), e a atualização precisa
+multiplicar a inclinação por 4,5.
+
+**Poucos maus locais bastam para superá-lo.** As mesmas sete variáveis ajustadas na Argentina chegam a 0,849. Com 10
+maus em 829 clientes, o modelo local já ordena melhor que o importado em 93% das amostras, e com 25 maus, em 99%, quando
+o teste fechado escolhe reajustar tudo em 93% das vezes. A amostra mínima de Riley et al. (2019) para este modelo é de
+1.912 clientes e 24 maus, o ponto em que a curva começa a achatar. O scorecard argentino completo, com doze variáveis,
+chega a 0,928.
+
+**Os clientes que somem.** Dos 5.565 clientes que passaram de 31 dias pela primeira vez até fevereiro de 2021, 998
+saíram do painel em até seis meses ainda com mais de 31 dias de atraso, e 1.331 saíram sem atraso no último mês, a
+maioria com o cartão em fechamento ou já fechado. Balzarotti e Castelpoggi (2009) mostraram, com o registro argentino,
+que descartar esses devedores enviesa o escore. Aqui, descartar todos os que saem leva a AUC do scorecard de 0,928 para
+0,930; contar todos como maus leva a 0,717, porque a maioria de quem sai simplesmente sai. Quem sabe por que cada conta
+fechou deve usar essa informação.
+:::
+
+::: {.rh-section}
+## Limites
+
+Um banco, um segmento premium, de 2019 a 2021: os níveis não são os do mercado argentino, em que a irregularidade dos
+empréstimos pessoais era de 16,5% e a dos cartões de 10,0% em setembro de 2026. O painel não tem recusados, renda
+declarada, bureau nem perdas, então isto não é escore de concessão, PD regulatória nem provisão. O alvo é atraso
+inicial. Os mesmos clientes aparecem no treino e nos meses seguintes, como em qualquer escore de comportamento em
+produção; os intervalos consideram isso, mas o teste é no tempo, e não em pessoas nunca vistas. O período é o da
+pandemia, e o resultado de que recalibrar piora é de uma virada de ciclo: numa deriva constante poderia ser o contrário.
+Taiwan prevê o mês seguinte e a Argentina, seis; a comparação de ordenação vale, a de probabilidades só depois de
+atualizar. A curva de aprendizado sorteia uma linha por cliente em quatro meses. Na busca feita não se achou estudo de
+escore de consumo sob inflação alta, o que não prova que não exista. Alunos do mesmo curso compararam correções de
+inflação para prever quem sai do banco; este caso faz a pergunta para crédito.
+:::
+
+::: {.rh-section}
+## Código
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/argentina-behaviour-scoring">github.com/rhozon/argentina-behaviour-scoring</a>
+</p>
+```
+
+Com Python 3.11 ou mais novo e Node 18 ou mais novo:
+
+```bash
+pip install -e ".[dev]"
+pytest -v                                                          # dados gerados, nenhuma linha do banco
+python -m argscore.cli all --data ~/data/argentina-score           # com os arquivos listados no README
+```
+
+A suíte tem **37 testes**: o alvo em clientes escritos à mão, variáveis que não olham o futuro, o que cada tratamento
+faz com uma alta uniforme de preços, razões ausentes, o scorecard, a recalibração, o bootstrap por cliente, o exemplo
+publicado de Riley et al. (2019) e o JavaScript da página contra o Python. Eles e a leitura dos resultados pegaram três
+erros antes da publicação: um scorecard cego ao atraso, uma coluna quebrada na fonte e razões sem denominador lidas como
+o valor máximo.
+:::
+
+::: {.rh-section}
+## Referências
+
+Dados: painel do curso Data Mining en Economía y Finanzas, Universidad de Buenos Aires (não redistribuído); Yeh, Default of Credit Card Clients (UCI Machine Learning Repository, CC BY 4.0); INDEC, índice nacional de preços ao consumidor (datos.gob.ar, CC BY 4.0); Banco Central de la República Argentina, Estadísticas monetarias e anexo do Informe sobre Bancos. Regulação: BCRA, Clasificación de deudores e Centrales de información (textos ordenados), Comunicações A 6938, A 6964, A 7095, A 7107, A 7181 e A 7245.
+
+- Adams, N. M., Tasoulis, D. K., Anagnostopoulos, C. and Hand, D. J. (2010). Temporally-Adaptive Linear Classification for Handling Population Drift in Credit Scoring. *Proceedings of COMPSTAT'2010*, 167-176. [doi:10.1007/978-3-7908-2604-3_15](https://doi.org/10.1007/978-3-7908-2604-3_15)
+- Balzarotti, V. and Castelpoggi, F. (2009). Modelos de puntuación crediticia: la falta de información y el uso de datos de una central de riesgos. *Ensayos Económicos*, 56 (October-December). [Banco Central de la República Argentina](https://www.bcra.gob.ar/archivos/Pdfs/investigaciones/56_balzarotti.pdf)
+- Butaru, F., Chen, Q., Clark, B., Das, S., Lo, A. W. and Siddique, A. (2016). Risk and risk management in the credit card industry. *Journal of Banking & Finance*, 72, 218-239. [doi:10.1016/j.jbankfin.2016.07.015](https://doi.org/10.1016/j.jbankfin.2016.07.015)
+- Didkovskyi, O., Jean, N., Le Pera, G. and Nordio, C. (2024). Cross-Domain Behavioral Credit Modeling: transferability from private to central data. *arXiv*. [doi:10.48550/arXiv.2401.09778](https://doi.org/10.48550/arXiv.2401.09778)
+- Gama, J., Žliobaitė, I., Bifet, A., Pechenizkiy, M. and Bouchachia, A. (2014). A survey on concept drift adaptation. *ACM Computing Surveys*, 46(4), 1-37. [doi:10.1145/2523813](https://doi.org/10.1145/2523813)
+- Gross, D. B. and Souleles, N. S. (2002). An Empirical Analysis of Personal Bankruptcy and Delinquency. *Review of Financial Studies*, 15(1), 319-347. [doi:10.1093/rfs/15.1.319](https://doi.org/10.1093/rfs/15.1.319)
+- Hertzberg, A., Liberti, J. M. and Paravisini, D. (2011). Public Information and Coordination: Evidence from a Credit Registry Expansion. *The Journal of Finance*, 66(2), 379-412. [doi:10.1111/j.1540-6261.2010.01637.x](https://doi.org/10.1111/j.1540-6261.2010.01637.x)
+- Kennedy, K., Mac Namee, B., Delany, S. J., O’Sullivan, M. and Watson, N. (2013). A window of opportunity: Assessing behavioural scoring. *Expert Systems with Applications*, 40(4), 1372-1380. [doi:10.1016/j.eswa.2012.08.052](https://doi.org/10.1016/j.eswa.2012.08.052)
+- Khandani, A. E., Kim, A. J. and Lo, A. W. (2010). Consumer credit-risk models via machine-learning algorithms. *Journal of Banking & Finance*, 34(11), 2767-2787. [doi:10.1016/j.jbankfin.2010.06.001](https://doi.org/10.1016/j.jbankfin.2010.06.001)
+- Leow, M. and Crook, J. (2014). Intensity models and transition probabilities for credit card loan delinquencies. *European Journal of Operational Research*, 236(2), 685-694. [doi:10.1016/j.ejor.2013.12.026](https://doi.org/10.1016/j.ejor.2013.12.026)
+- Lessmann, S., Baesens, B., Seow, H. V. and Thomas, L. C. (2015). Benchmarking state-of-the-art classification algorithms for credit scoring: An update of research. *European Journal of Operational Research*, 247(1), 124-136. [doi:10.1016/j.ejor.2015.05.030](https://doi.org/10.1016/j.ejor.2015.05.030)
+- Pavlidis, N. G., Tasoulis, D. K., Adams, N. M. and Hand, D. J. (2012). Adaptive consumer credit classification. *Journal of the Operational Research Society*, 63(12), 1645-1654. [doi:10.1057/jors.2012.15](https://doi.org/10.1057/jors.2012.15)
+- Powell, A., Mylenko, N., Miller, M. and Majnoni, G. (2004). Improving Credit Information, Bank Regulation, and Supervision: On the Role and Design of Public Credit Registries. *World Bank Policy Research Working Paper* 3443. [doi:10.1596/1813-9450-3443](https://doi.org/10.1596/1813-9450-3443)
+- Riley, R. D., Snell, K. I., Ensor, J., Burke, D. L., Harrell Jr, F. E., Moons, K. G. et al. (2019). Minimum sample size for developing a multivariable prediction model: PART II - binary and time-to-event outcomes. *Statistics in Medicine*, 38(7), 1276-1296. [doi:10.1002/sim.7992](https://doi.org/10.1002/sim.7992)
+- Saerens, M., Latinne, P. and Decaestecker, C. (2002). Adjusting the Outputs of a Classifier to New a Priori Probabilities: A Simple Procedure. *Neural Computation*, 14(1), 21-41. [doi:10.1162/089976602753284446](https://doi.org/10.1162/089976602753284446)
+- Siddiqi, N. (2017). Intelligent Credit Scoring. *Wiley*. [doi:10.1002/9781119282396](https://doi.org/10.1002/9781119282396)
+- Suryanto, H., Guan, C., Voumard, A. and Beydoun, G. (2020). Transfer Learning in Credit Risk. *Lecture Notes in Computer Science*, 483-498. [doi:10.1007/978-3-030-46133-1_29](https://doi.org/10.1007/978-3-030-46133-1_29)
+- Thomas, L. C. (2000). A survey of credit and behavioural scoring: forecasting financial risk of lending to consumers. *International Journal of Forecasting*, 16(2), 149-172. [doi:10.1016/S0169-2070(00)00034-0](https://doi.org/10.1016/S0169-2070(00)00034-0)
+- Thomas, L., Crook, J. and Edelman, D. (2017). Credit Scoring and Its Applications, Second Edition. *SIAM*. [doi:10.1137/1.9781611974560](https://doi.org/10.1137/1.9781611974560)
+- Van Calster, B., McLernon, D. J., van Smeden, M., Wynants, L. and Steyerberg, E. W. (2019). Calibration: the Achilles heel of predictive analytics. *BMC Medicine*, 17(1), 230. [doi:10.1186/s12916-019-1466-7](https://doi.org/10.1186/s12916-019-1466-7)
+- Vergouwe, Y., Nieboer, D., Oostenbrink, R., Debray, T. P. A., Murray, G. D., Kattan, M. W. et al. (2017). A closed testing procedure to select an appropriate method for updating prediction models. *Statistics in Medicine*, 36(28), 4529-4539. [doi:10.1002/sim.7179](https://doi.org/10.1002/sim.7179)
+- Yeh, I. C. (2009). Default of Credit Card Clients. *UCI Machine Learning Repository*. [doi:10.24432/C55S3H](https://doi.org/10.24432/C55S3H)
+- Yeh, I. C. and Lien, C. H. (2009). The comparisons of data mining techniques for the predictive accuracy of probability of default of credit card clients. *Expert Systems with Applications*, 36(2), 2473-2480. [doi:10.1016/j.eswa.2007.12.020](https://doi.org/10.1016/j.eswa.2007.12.020)
+- Yurdakul, B. and Naranjo, J. (2020). Statistical properties of the population stability index. *The Journal of Risk Model Validation*. [doi:10.21314/JRMV.2020.227](https://doi.org/10.21314/JRMV.2020.227)
+:::

@@ -1,0 +1,30 @@
+#abs-app { max-width: 100%; overflow-x: hidden; margin: 1rem 0 2rem; }
+#abs-app .abs-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+#abs-app .abs-tabs button { font: 500 .85rem 'Source Sans 3', sans-serif; padding: .45rem .8rem; border: 1px solid #0f766e;
+  background: transparent; color: #0f766e; border-radius: 999px; cursor: pointer; }
+#abs-app .abs-tabs button.on { background: #0f766e; color: #fff; }
+#abs-app .abs-ctls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .6rem 1rem; margin-bottom: .8rem; }
+#abs-app .abs-ctl { display: flex; flex-direction: column; font-size: .82rem; gap: .2rem; min-width: 0; }
+#abs-app .abs-ctl span { font-weight: 600; }
+#abs-app .abs-ctl select, #abs-app .abs-ctl input { width: 100%; }
+#abs-app .abs-ctl output { font-family: 'IBM Plex Mono', monospace; font-size: .8rem; }
+#abs-app .abs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; margin: .6rem 0 1rem; }
+#abs-app .abs-card { border: 1px solid rgba(127,127,127,.3); border-radius: 8px; padding: .55rem .7rem; min-width: 0; }
+#abs-app .abs-card-l { font-size: .75rem; opacity: .8; }
+#abs-app .abs-card-v { font: 600 1.1rem 'IBM Plex Mono', monospace; overflow-wrap: anywhere; }
+#abs-app .abs-card-s { font-size: .75rem; opacity: .8; }
+#abs-app .abs-chart { position: relative; height: 340px; margin: .5rem 0 1rem; }
+#abs-app .abs-note { font-size: .82rem; opacity: .85; }
+#abs-app h4 { font-size: .9rem; margin: .9rem 0 .3rem; }
+#abs-app .abs-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+#abs-app .abs-table { width: 100%; border-collapse: collapse; font-size: .8rem; display: block; overflow-x: auto; max-height: 520px; overflow-y: auto; margin-bottom: .6rem; }
+#abs-app .abs-table th, #abs-app .abs-table td { padding: .3rem .45rem; border-bottom: 1px solid rgba(127,127,127,.25); text-align: right; white-space: nowrap; }
+#abs-app .abs-table th { font-weight: 600; white-space: normal; vertical-align: bottom; position: sticky; top: 0; background: var(--bs-body-bg, #fff); }
+#abs-app .abs-table th:first-child, #abs-app .abs-table td:first-child { text-align: left; }
+#abs-app .abs-table td.wrap { white-space: normal; text-align: left; min-width: 10rem; }
+#abs-app .abs-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; vertical-align: middle; }
+#abs-app .g { background: #15803d; } #abs-app .a { background: #d97706; } #abs-app .r { background: #b91c1c; }
+@media (max-width: 760px) { #abs-app .abs-split { grid-template-columns: minmax(0, 1fr); } #abs-app .abs-chart { height: 300px; } }
+#abs-app .abs-why { font-size: .86rem; padding-left: 1.2rem; }
+#abs-app .abs-ctl .abs-miss { font-size: .74rem; opacity: .85; }
+#abs-app .abs-ctl .abs-miss input { width: auto; }

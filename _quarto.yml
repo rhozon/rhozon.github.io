@@ -28,6 +28,7 @@ project:
     - portfolio/fraud-detection-analytics.qmd
     - portfolio/retail-credit-risk.qmd
     - portfolio/grain-basis-forecasting.qmd
+    - portfolio/behaviour-scoring-argentina.qmd
     - portfolio/crop-insurance-impact.qmd
     - teaching.qmd
     - oquant.qmd
