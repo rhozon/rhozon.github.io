@@ -10,7 +10,7 @@ toc: false
 # Recommendations and Promotions for a B2B Wholesaler
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Recommendations · PyTorch · SASRec · Implicit ALS · Segmentation · Imputation · Assortment optimization · Causal ML · PySpark · MLflow · Delta Lake · Databricks · Python · 38 tests
+Recommendations · PyTorch · SASRec · Implicit ALS · Segmentation · Imputation · Assortment optimization · Causal ML · PySpark · MLflow · Delta Lake · Databricks · Python · 47 tests
 </p>
 :::
 
@@ -109,7 +109,7 @@ scipy picks households under a coupon budget.
 **Version 2: lakehouse and tracking.** The pipeline writes bronze, silver and gold Delta tables
 (raw lines, clean sales, customer features with segments, and the evaluation table), logs every
 run to MLflow with the chosen settings and each model's metrics, and ships a Databricks Asset
-Bundle that runs the same steps as a three-task job on Unity Catalog.
+Bundle that defines the same steps as a three-task job on Unity Catalog.
 
 **Spark, with a parity test.** The cleaning rules and an implicit ALS are also written in
 PySpark. CI runs them on a sample of the raw file and fails if Spark and pandas disagree on
@@ -257,8 +257,12 @@ evidence about the methods, not about any other company. The promotion experimen
 simulated on real customers, so it tests the targeting methods, not real price sensitivity.
 Products launched in the test window cannot be recommended by any of these models; a
 content-based model on product attributes would be the next step. The Spark job runs locally
-in CI on a sample; it has not run on a cluster. The Databricks bundle has not been deployed to
-a workspace: CI checks that it parses and that its tasks point to working scripts. The real
+in CI on a sample; it has not run on a dedicated cluster. The Databricks bundle deploys to a Free Edition
+workspace, but its job fails there: serverless compute gets a 403 from workspace storage when it
+opens the task scripts. The three tasks were run one by one in that workspace from notebooks,
+with the code read from a volume, and the ranking metrics match the published ones except for
+small differences in the neural models (up to 0.0042 NDCG@10). CI checks that the bundle parses
+and that its tasks point to working scripts. The real
 campaigns come from a US grocery chain, not a wholesaler, and were not randomized; the placebo
 supports the adjustment for campaigns 13 and 18 better than for campaign 8.
 :::
@@ -289,10 +293,10 @@ pip install -e ".[dev]"
 pytest -v
 python -m b2bretail.cli --out results --lake lake --track sqlite:///mlflow.db
 python -m b2bretail.promos --out results    # real campaigns, The Complete Journey
-databricks bundle deploy -t dev             # with a Databricks workspace
+databricks bundle deploy -t dev             # with a Databricks workspace; setup in the README
 ```
 
-The suite has **38 tests**. CI runs them on every push, and a second job with Java 17
+The suite has **47 tests**. CI runs them on every push, and a second job with Java 17
 runs the Spark parity tests and the Spark job.
 :::
 
