@@ -32,9 +32,15 @@
     live: 'Câmera ao vivo', liveIntro: 'O rosto é localizado com o Face Landmarker da MediaPipe, os dois olhos são recortados e o modelo int8 decide aberto ou fechado. Tudo roda neste aparelho; nenhuma imagem sai daqui. O modelo foi treinado em imagens infravermelhas, e a webcam é de luz visível: espere mais erros, que é o que a calibração por motorista corrige.',
     webcam: 'Ligar a câmera', stop: 'Desligar a câmera', loadingModels: 'Carregando os modelos...', noFace: 'Rosto não encontrado',
     pClosed: 'Probabilidade de olho fechado', livePc: 'PERCLOS nos últimos 60 s', camErr: 'Não foi possível abrir a câmera: ',
+    calib: 'Calibrar para mim', calOpen: function (s) { return 'Olhos abertos, olhando para a câmera: ' + s + ' s. No bipe, feche os olhos até ouvir dois bipes.'; },
+    calClosed: function (s) { return 'Olhos fechados: ' + s + ' s'; },
+    calOk: function (t, b) { return 'Calibrado: limiar de ' + t + ', que separa ' + b + ' dos quadros da calibração.'; },
+    calFail: 'Não deu para separar olho aberto de fechado; tente com mais luz no rosto. Fica o limiar de 50%.',
+    thrW: function (t, c) { return 'limiar ' + t + (c ? ', calibrado' : ', sem calibrar'); },
+    pcNeedsCal: 'PERCLOS: aparece depois da calibração (sem ela, o limiar não vale para esta câmera)',
     eyNote: 'Treino na MRL Eye Dataset (84.898 imagens infravermelhas de 37 pessoas), com validação cruzada em que cada pessoa fica inteira de um lado. Com taxa de acerto TPR em olho fechado e de erro FPR em olho aberto, o PERCLOS medido é p·TPR + (1 − p)·FPR, não o p verdadeiro: um motorista que erra mais em olho aberto (óculos, reflexo) parece mais sonolento do que está.',
     xTitle: 'Outra câmera: Raspberry Pi 5, luz visível', xAuc: 'AUC em quadros de teste', xClosed: 'olhos fechados', xOpen: 'abertos', xDef: 'Limiar padrão (0,5)', xCal: 'Limiar recalibrado nesta câmera', xRates: 'detectados / alarmes falsos', closedW: 'fechado', openW: 'aberto',
-    xNote: 'O modelo treinado só em imagens infravermelhas, sem nenhum ajuste, ainda ordena bem os olhos de uma câmera comum: AUC de 0,987. O que muda é a escala da probabilidade: com o limiar de 0,5 ele perde um terço dos olhos fechados e o PERCLOS sai baixo. Escolhendo o limiar nos quadros de treino da mesma câmera e das mesmas três pessoas, a detecção volta a 90%. É a calibração por câmera e por motorista que um produto em campo faz nos primeiros minutos de uso. A câmera ao vivo abaixo usa esse limiar e o mesmo recorte justo do olho.',
+    xNote: 'O modelo treinado só em imagens infravermelhas, sem nenhum ajuste, ainda ordena bem os olhos de uma câmera comum: AUC de 0,987. O que muda é a escala da probabilidade: com o limiar de 0,5 ele perde um terço dos olhos fechados e o PERCLOS sai baixo. Escolhendo o limiar nos quadros de treino da mesma câmera e das mesmas três pessoas, a detecção volta a 90%. É a calibração por câmera e por motorista que um produto em campo faz nos primeiros minutos de uso. Um limiar escolhido numa câmera não vale para outra: numa webcam de notebook, esse mesmo limiar marcou olhos abertos como fechados. Por isso a câmera ao vivo abaixo começa em 0,5 e o botão “Calibrar para mim” escolhe o limiar para você em seis segundos, pela mesma regra.',
     yes: 'sim', no: 'não', glasses: 'Óculos', reflections: 'Reflexo', sensor: 'Sensor', none: 'nenhum', low: 'baixo', high: 'alto',
     effect: 'Economia a detectar', perBranch: 'Caminhões por filial', weeks: 'Semanas de teste', branches: 'Filiais por braço',
     cvw: 'Variação semanal de um caminhão (CV)', cvb: 'Variação entre caminhões do mesmo modelo (CV)', icc: 'Parcela entre filiais (ICC)',
@@ -67,9 +73,15 @@
     live: 'Live camera', liveIntro: 'The face is located with the MediaPipe Face Landmarker, both eyes are cropped and the int8 model decides open or closed. Everything runs on this device; no image leaves it. The model was trained on infrared images and a webcam sees visible light: expect more errors, which is what per-driver calibration corrects.',
     webcam: 'Turn the camera on', stop: 'Turn the camera off', loadingModels: 'Loading the models...', noFace: 'No face found',
     pClosed: 'Probability the eye is closed', livePc: 'PERCLOS over the last 60 s', camErr: 'Could not open the camera: ',
+    calib: 'Calibrate for me', calOpen: function (s) { return 'Eyes open, looking at the camera: ' + s + ' s. At the beep, close your eyes until you hear two beeps.'; },
+    calClosed: function (s) { return 'Eyes closed: ' + s + ' s'; },
+    calOk: function (t, b) { return 'Calibrated: threshold ' + t + ', which separates ' + b + ' of the calibration frames.'; },
+    calFail: 'Could not tell open from closed eyes; try with more light on the face. The threshold stays at 50%.',
+    thrW: function (t, c) { return 'threshold ' + t + (c ? ', calibrated' : ', not calibrated'); },
+    pcNeedsCal: 'PERCLOS: shown after calibration (without it, the threshold does not hold for this camera)',
     eyNote: 'Trained on the MRL Eye Dataset (84,898 infrared images of 37 people), cross-validated with every person entirely on one side. With a hit rate TPR on closed eyes and an error rate FPR on open eyes, the measured PERCLOS is p·TPR + (1 − p)·FPR, not the true p: a driver the model misreads more often with eyes open (glasses, reflections) looks drowsier than they are.',
     xTitle: 'Another camera: Raspberry Pi 5, visible light', xAuc: 'AUC on test frames', xClosed: 'closed eyes', xOpen: 'open', xDef: 'Default threshold (0.5)', xCal: 'Threshold recalibrated on this camera', xRates: 'detected / false alarms', closedW: 'closed', openW: 'open',
-    xNote: 'Trained only on infrared images and not adjusted, the model still ranks the eyes of an ordinary camera well: AUC 0.987. What changes is the scale of the probability: at a threshold of 0.5 it misses a third of the closed eyes and PERCLOS comes out low. With the threshold chosen on the training frames of the same camera and the same three people, detection returns to 90%. This is the per-camera, per-driver calibration a product in the field does in its first minutes of use. The live camera below uses that threshold and the same tight eye crop.',
+    xNote: 'Trained only on infrared images and not adjusted, the model still ranks the eyes of an ordinary camera well: AUC 0.987. What changes is the scale of the probability: at a threshold of 0.5 it misses a third of the closed eyes and PERCLOS comes out low. With the threshold chosen on the training frames of the same camera and the same three people, detection returns to 90%. This is the per-camera, per-driver calibration a product in the field does in its first minutes of use. A threshold chosen on one camera does not carry to another: on a laptop webcam this same threshold marked open eyes as closed. So the live camera below starts at 0.5, and “Calibrate for me” chooses the threshold for you in six seconds, by the same rule.',
     yes: 'yes', no: 'no', glasses: 'Glasses', reflections: 'Reflections', sensor: 'Sensor', none: 'none', low: 'low', high: 'high',
     effect: 'Saving to detect', perBranch: 'Trucks per branch', weeks: 'Weeks of trial', branches: 'Branches per arm',
     cvw: 'Week-to-week variation of one truck (CV)', cvb: 'Variation between trucks of the same model (CV)', icc: 'Share between branches (ICC)',
@@ -297,6 +309,7 @@
     // live camera: MediaPipe Face Landmarker for the eyes, the int8 model for open or closed
     p.appendChild(el('h4', {}, T.live)); p.appendChild(el('p', {class: 'flt-note'}, T.liveIntro));
     var camBtn = el('button', {type: 'button', class: 'flt-btn'}, T.webcam); p.appendChild(camBtn);
+    var calBtn = el('button', {type: 'button', class: 'flt-btn', style: 'display:none;margin-left:.5rem'}, T.calib); p.appendChild(calBtn);
     var view = el('div', {class: 'flt-view', style: 'display:none'}); p.appendChild(view);
     var video = el('video', {playsinline: '', muted: '', width: 240, height: 180}); view.appendChild(video);
     var right = el('div', {class: 'flt-probs'}); view.appendChild(right);
@@ -304,12 +317,41 @@
     var crops = [0, 1].map(function () { var c = el('canvas', {width: 48, height: 48, class: 'flt-eye'}); eyesBox.appendChild(c); return c; });
     var stat = el('div', {class: 'flt-card-s'}); right.appendChild(stat);
     var pcv = el('div', {class: 'flt-card-v'}); right.appendChild(pcv);
+    var calMsg = el('div', {class: 'flt-card-s'}); right.appendChild(calMsg);
     var MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/';
     var FACE = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
     var session = null, lm = null, stream = null, timer = null, hist = [];
     var EYES = [[33, 133], [362, 263]];
-    // visible-light webcam: threshold recalibrated on the Raspberry Pi camera (see above), 0.5 otherwise
-    var THR = E.cross_camera ? E.cross_camera.threshold_calibrated : 0.5;
+    // a threshold chosen on one camera does not carry to another (the Raspberry Pi one marked open eyes as closed on a
+    // laptop webcam), so the live camera starts at 0.5 and calibrates per person: 3 s open, 3 s closed, same rule as
+    // fleet/eyes.py person_calibration (CORE.personCalibration)
+    var THR = 0.5, calibrated = false, cal = null;
+    function beep(ac, n) {
+      if (!ac) return;
+      try {
+        for (var i = 0; i < n; i++) {
+          var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = 0.15;
+          o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + i * 0.3); o.stop(ac.currentTime + i * 0.3 + 0.15);
+        }
+      } catch (e) { /* no sound: the countdown on screen still guides the open phase */ }
+    }
+    function calStep(pc) {
+      var now = performance.now(), left = Math.max(1, Math.ceil((cal.end - now) / 1000));
+      if (now >= cal.from) cal[cal.phase].push(pc);           // the first moments of each phase are skipped (eyes still moving)
+      stat.textContent = cal.phase === 'open' ? T.calOpen(left) : T.calClosed(left);
+      if (now < cal.end) return;
+      if (cal.phase === 'open') { cal.phase = 'closed'; cal.from = now + 700; cal.end = now + 3700; beep(cal.ac, 1); return; }
+      var r = CORE.personCalibration(cal.open, cal.closed, 0.75);
+      beep(cal.ac, 2); cal = null; calBtn.disabled = false;
+      if (r.ok) { THR = r.threshold; calibrated = true; hist = []; calMsg.textContent = T.calOk(fmt(100 * THR, 1) + '%', fmt(100 * r.balanced_accuracy, 0) + '%'); }
+      else calMsg.textContent = T.calFail;
+    }
+    calBtn.addEventListener('click', function () {
+      if (!stream || cal) return;
+      var AC = window.AudioContext || window.webkitAudioContext, now = performance.now();
+      cal = {phase: 'open', open: [], closed: [], from: now + 500, end: now + 3500, ac: AC ? new AC() : null};
+      calBtn.disabled = true; calMsg.textContent = '';
+    });
     function loadScript(src) { return new Promise(function (ok, bad) { var s = el('script', {src: src}); s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
     function models() {
       if (session && lm) return Promise.resolve();
@@ -345,9 +387,11 @@
       return session.run({input: eyeTensor(r.faceLandmarks[0], video.videoWidth, video.videoHeight)}).then(function (o) {
         var z = o.logits.data, pc = 0;
         for (var e = 0; e < 2; e++) { var m = Math.max(z[2 * e], z[2 * e + 1]), a = Math.exp(z[2 * e] - m), b = Math.exp(z[2 * e + 1] - m); pc += a / (a + b) / 2; }
-        hist.push(pc >= THR ? 1 : 0); if (hist.length > 600) hist.shift();
-        stat.textContent = T.pClosed + ': ' + fmt(100 * pc, 1) + '% (' + (pc >= THR ? T.closedW : T.openW) + ') · ' + fmt(performance.now() - t0, 1) + ' ms';
-        pcv.textContent = T.livePc + ': ' + fmt(100 * hist.reduce(function (s, v) { return s + v; }, 0) / hist.length, 0) + '%';
+        if (cal) { calStep(pc); return; }
+        if (calibrated) { hist.push(pc >= THR ? 1 : 0); if (hist.length > 600) hist.shift(); }
+        stat.textContent = T.pClosed + ': ' + fmt(100 * pc, 1) + '% (' + (pc >= THR ? T.closedW : T.openW) + ', ' + T.thrW(fmt(100 * THR, 1) + '%', calibrated) + ') · ' + fmt(performance.now() - t0, 1) + ' ms';
+        pcv.textContent = !calibrated ? T.pcNeedsCal : !hist.length ? '' :
+          T.livePc + ': ' + fmt(100 * hist.reduce(function (s, v) { return s + v; }, 0) / hist.length, 0) + '%';
       });
     }
     function startCam() {
@@ -355,11 +399,15 @@
       models().then(function () { return navigator.mediaDevices.getUserMedia({video: {facingMode: 'user', width: 640, height: 480}, audio: false}); })
         .then(function (s) {
           stream = s; video.srcObject = s; video.play(); view.style.display = ''; camBtn.disabled = false; camBtn.textContent = T.stop; hist = [];
+          calBtn.style.display = ''; calBtn.disabled = false;
           var busy = false;
           timer = setInterval(function () { if (busy) return; busy = true; tick().then(function () { busy = false; }, function () { busy = false; }); }, 100);
         }).catch(function (e) { camBtn.disabled = false; camBtn.textContent = T.webcam; stat.textContent = T.camErr + (e.name || e); view.style.display = ''; });
     }
-    function stopCam() { if (timer) clearInterval(timer); timer = null; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; camBtn.textContent = T.webcam; }
+    function stopCam() {
+      if (timer) clearInterval(timer); timer = null; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; camBtn.textContent = T.webcam;
+      cal = null; calBtn.style.display = 'none';
+    }
     camBtn.addEventListener('click', function () { if (stream) stopCam(); else startCam(); });
   }
 
