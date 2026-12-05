@@ -18,20 +18,34 @@ text = path.read_text(encoding="utf-8")
 start = text.index("<!-- Recent credentials verified")
 end_marker = "<!-- END RECENT CREDENTIALS -->"
 end = text.index(end_marker, start) + len(end_marker)
+# Issuer logo and home page, in the same round-logo format as the older cards.
+ISSUERS = {
+    "DataCamp": ("https://www.datacamp.com",
+                 "https://raw.githubusercontent.com/rhozon/site/refs/heads/master/datacamp_logo.jpg"),
+    "Ruzora": ("https://developers.ruzora.com", "assets/logos/ruzora.png"),
+}
+
 cards = ["<!-- Recent credentials verified 2026-11-27; records: data/certifications.json -->"]
 for record in records:
     # The existing CV already has the earlier ETL certificate card.
     if record["issued"] < "2026-01":
         continue
+    if record["issuer"] not in ISSUERS:
+        raise ValueError(f"No logo for issuer {record['issuer']!r}; add it to ISSUERS")
+    home, logo = ISSUERS[record["issuer"]]
+    issuer = html.escape(record["issuer"])
     name = html.escape(record["name"])
     metadata = html.escape(record["issuer"] + " · " + record["issued"])
     url = html.escape(record["url"], quote=True)
     cards.append(
         '<div class="certification-item">\n'
+        f'  <a href="{home}" target="_blank" rel="noopener noreferrer">\n'
+        f'    <img class="cert-logo" src="{logo}" alt="{issuer}">\n'
+        '  </a>\n'
         '  <div class="cert-info">\n'
         f'    <strong>{name}</strong><br>\n'
-        f'    <span>{metadata}</span><br>\n'
-        f'    <a href="{url}" target="_blank" rel="noopener noreferrer">View credential</a>\n'
+        f'    <span class="cert-meta">{metadata}</span><br>\n'
+        f'    <a href="{url}" target="_blank" rel="noopener noreferrer">📜 View credential</a>\n'
         '  </div>\n</div>\n'
     )
 cards.append(end_marker)
