@@ -508,29 +508,35 @@ $\Rightarrow$ See the complete [academic CV in Curriculum Lattes (pt br) Platfor
 
 **Ozon, R. H., Rodrigues, É. O., Reynoso-Meza, G. (2025).** *Efficiency and Efficacy Comparison Between NSGA-II and Differential Evolution in Multi-objective Portfolio Optimization.* In: Intelligent Production and Industry 5.0 with Human Touch, Resilience, and Circular Economy (Lecture Notes in Production Engineering), pp. 553–561. Springer, 2025. Presented at ICPR Americas 2024 (Ohio University). [doi:10.1007/978-3-031-77723-3_50](https://doi.org/10.1007/978-3-031-77723-3_50)
 
-[Submitted to journals, 2026]{.pub-group}
+[Revise and resubmit]{.pub-group}
 
-[Manuscripts under review, awaiting a decision. Each one links to its public replication package on Zenodo.]{.pub-note}
+**Ozon, R. H., Reynoso-Meza, G.** *Density Selection as a Source of Model Risk: Tail-Risk Forecasts for Agricultural Futures.* Major revision at *Risk Management* (Palgrave Macmillan), 2026. Replication package: [doi:10.5281/zenodo.21632180](https://doi.org/10.5281/zenodo.21632180)
 
-**Ozon, R. H., Reynoso-Meza, G.** *GAMLSS Density Forecasts and Tail-Risk Backtests for Agricultural Futures.* Submitted, 2026. Replication package: [doi:10.5281/zenodo.21632180](https://doi.org/10.5281/zenodo.21632180)
+[Under review, 2026]{.pub-group}
 
-**Ozon, R. H., Reynoso-Meza, G.** *Regime Information in Minimum-Variance Portfolio Selection: Characterisation, Statistical Tests and Empirical Assessment.* Submitted, 2026. Replication package: [doi:10.5281/zenodo.24052203](https://doi.org/10.5281/zenodo.24052203)
+[Submitted to journals and awaiting a decision. Each links to its public replication package on Zenodo, where one exists.]{.pub-note}
 
-**Ozon, R. H., Reynoso-Meza, G.** *Multi-Objective Commodity Portfolio Optimisation: Problem Characterisation, Trade-off Analysis, and Evolutionary Benchmarking.* Submitted, 2026. Replication package: [doi:10.5281/zenodo.23814501](https://doi.org/10.5281/zenodo.23814501)
+**Ozon, R. H., Reynoso-Meza, G.** *Regime Information in Minimum-Variance Portfolio Selection: Characterisation, Statistical Tests and Empirical Assessment.* Under review, 2026. Replication package: [doi:10.5281/zenodo.24052203](https://doi.org/10.5281/zenodo.24052203)
 
-**Ozon, R. H., Reynoso-Meza, G.** *Bayesian Causal Attribution of Geopolitical Shocks to Agricultural Commodity Futures with Counterfactual Domestic Producer-Price Projections.* Submitted, 2026. Replication package: [doi:10.5281/zenodo.22881963](https://doi.org/10.5281/zenodo.22881963)
+**Ozon, R. H., Reynoso-Meza, G.** *Multi-Objective Commodity Portfolio Optimisation: Problem Characterisation, Trade-off Analysis, and Evolutionary Benchmarking.* Under review, 2026. Replication package: [doi:10.5281/zenodo.23814501](https://doi.org/10.5281/zenodo.23814501)
 
-**Ozon, R. H., Reynoso-Meza, G.** *Time-Consistent Portfolio Allocation via Regime-Conditional Dynamic Programming: Evidence from Agricultural Commodity Futures.* Submitted, 2026. Replication package: [doi:10.5281/zenodo.22881636](https://doi.org/10.5281/zenodo.22881636)
+**Ozon, R. H., Reynoso-Meza, G.** *Bayesian Causal Attribution of Geopolitical Shocks to Agricultural Commodity Futures with Counterfactual Domestic Producer-Price Projections.* Under review, 2026. Replication package: [doi:10.5281/zenodo.22881963](https://doi.org/10.5281/zenodo.22881963)
 
-**Ozon, R. H., Reynoso-Meza, G.** *A Rate-Matched Random Benchmark for Event Prediction: Sixteen Structural-Break and Turning-Point Models in Agricultural Commodity Prices.* Submitted, 2026. Replication package: [doi:10.5281/zenodo.21677157](https://doi.org/10.5281/zenodo.21677157)
+**Ozon, R. H., Reynoso-Meza, G.** *Conformal Calibration of Uncertainty Sets for Robust Portfolio Choice: A Closed-Form Second-Order Cone Program under Markov-Switching GARCH.* Under review, 2026. Replication package: [doi:10.5281/zenodo.21895973](https://doi.org/10.5281/zenodo.21895973)
 
-**Ozon, R. H., Reynoso-Meza, G.** *Conformal Calibration of Uncertainty Sets for Robust Portfolio Choice: A Closed-Form Second-Order Cone Program under Markov-Switching GARCH.* Submitted, 2026. Replication package: [doi:10.5281/zenodo.21895973](https://doi.org/10.5281/zenodo.21895973)
+**Ozon, R. H., Reynoso-Meza, G.** *Time-Consistent Portfolio Allocation via Regime-Conditional Dynamic Programming: Evidence from Agricultural Commodity Futures.* Under review, 2026. Replication package: [doi:10.5281/zenodo.22881636](https://doi.org/10.5281/zenodo.22881636)
 
-**Ozon, R. H., de Lima, J. D.** *American Real Options on Agricultural Commodities via Bayesian MCMC.* Submitted, 2026. Replication package: [doi:10.5281/zenodo.21815670](https://doi.org/10.5281/zenodo.21815670)
+**Ozon, R. H., de Lima, J. D.** *American Real Options on Agricultural Commodities via Bayesian MCMC.* Under review, 2026. Replication package: [doi:10.5281/zenodo.21815670](https://doi.org/10.5281/zenodo.21815670)
 
-**Ozon, R. H., Reynoso-Meza, G.** *Intelligent Systems for Agricultural Commodity Portfolios: A Systematic Review of Four Methodological Pillars and the Integration Gap.* Submitted, 2026. Replication package: [doi:10.5281/zenodo.21703419](https://doi.org/10.5281/zenodo.21703419)
+**Ozon, R. H., Reynoso-Meza, G.** *Intelligent Systems for Agricultural Commodity Portfolios: A Systematic Review of Four Methodological Pillars and the Integration Gap.* Under review, 2026. Replication package: [doi:10.5281/zenodo.21703419](https://doi.org/10.5281/zenodo.21703419)
 
-**Ozon, R. H., Reynoso-Meza, G.** *Nonlinear Complexity Decomposition of Commodity Futures: Evidence from Multiscale Analysis (2019–2026).* Submitted, 2026. Replication package: [doi:10.5281/zenodo.21604805](https://doi.org/10.5281/zenodo.21604805)
+**Ozon, R. H., de Lima, J. D., Reynoso-Meza, G.** *Price Transmission from International Markets to Brazilian Agricultural Commodities (2014–2025).* Under review, 2026.
+
+[Working papers]{.pub-group}
+
+**Ozon, R. H., Reynoso-Meza, G.** *A Rate-Matched Random Benchmark for Event Prediction: Sixteen Structural-Break and Turning-Point Models in Agricultural Commodity Prices.* Working paper, 2026. Reproduction archive: [doi:10.5281/zenodo.21677157](https://doi.org/10.5281/zenodo.21677157)
+
+**Ozon, R. H., Reynoso-Meza, G.** *Nonlinear Complexity Decomposition of Commodity Futures: Evidence from Multiscale Analysis (2019–2026).* Working paper, 2026. Code and results: [doi:10.5281/zenodo.21604805](https://doi.org/10.5281/zenodo.21604805)
 
 [Earlier work, 2023–2025]{.pub-group}
 
