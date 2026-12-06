@@ -70,6 +70,96 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 :::
 
 ::: {.rh-section}
+<div class="rh-kicker">Estudos de caso</div>
+## Pricing primeiro
+
+Preço e demanda, cada um com dados públicos, repositório, testes e um app para testar na própria página.
+
+```{=html}
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.1rem; margin-top:1.4rem;">
+
+  <div class="rh-card">
+    <h3><a href="portfolio/mobility-dynamic-pricing.html">Preço Dinâmico em Mobilidade</a></h3>
+    <p>Como passageiros e motoristas se adaptam quando o preço muda: modelo de tarifa, previsão
+    com uma semana de antecedência, um experimento natural de preço e um simulador
+    evolucionário sobre 301 milhões de viagens em Nova York, com simulador para experimentar.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Pricing &middot; Dinâmica evolucionária &middot; Simulador interativo
+    </p>
+    <p><a href="portfolio/mobility-dynamic-pricing.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="portfolio/brazil-airline-competition.html">Preço e Concorrência nas Companhias Aéreas</a></h3>
+    <p>O que uma concorrente na rota faz com a tarifa, e o que uma fusão entre duas das três
+    grandes faria: experimentos naturais, demanda com instrumentos e um simulador de fusão de
+    Bertrand-Nash sobre 218 milhões de assentos vendidos, com simulador para experimentar.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Organização industrial &middot; Teoria dos jogos &middot; Simulação de fusão
+    </p>
+    <p><a href="portfolio/brazil-airline-competition.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="portfolio/rio-short-term-rental-pricing.html">Preço de Aluguel por Temporada no Rio</a></h3>
+    <p>Quanto vale uma noite em cada parte do Rio, quanto caem as estadias quando o anfitrião sobe
+    o preço e quão cheios já estão o Réveillon e o Carnaval: 44 mil anúncios, um painel com efeitos
+    fixos e um instrumento, com simulador de preço.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Preço hedônico &middot; Painel com IV &middot; Gestão de receita
+    </p>
+    <p><a href="portfolio/rio-short-term-rental-pricing.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="portfolio/dynamic-electricity-pricing.html">Preço Dinâmico de Energia: um Experimento Real</a></h3>
+    <p>Quanto domicílios de Londres cortam o consumo quando avisados na véspera de um preço cinco vezes
+    maior, quem responde, quanto erra uma linha de base prevista e qual calendário de eventos corta o
+    pico de um bairro: 167 milhões de leituras, placebos, estudo de evento e simulador de tarifa.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Diferença em diferenças &middot; Floresta causal &middot; Programação inteira
+    </p>
+    <p><a href="portfolio/dynamic-electricity-pricing.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="portfolio/grain-basis-forecasting.html">Preço e Basis de Grãos por Praça</a></h3>
+    <p>Milho e soja nas 19 praças do Paraná desde 2001: previsões julgadas contra o último preço num
+    backtest com origem móvel, o basis contra o polo e contra a paridade de exportação, a faixa de preço
+    dentro da qual as praças se afastam e se armazenar a colheita compensa.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Backtest com origem móvel &middot; Cointegração com limiar &middot; Auditoria de previsão
+    </p>
+    <p><a href="portfolio/grain-basis-forecasting.html">Ler o caso </a></p>
+  </div>
+</div>
+<div class="rh-kicker" style="margin-top:1.8rem;">Mais estudos de caso</div>
+<div style="display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.4rem;">
+  <a class="rh-pill" href="portfolio/multiagent-commodities.html">Analista de Commodities Multiagente</a>
+  <a class="rh-pill" href="portfolio/commodity-forecasting.html">Previsão de Preço de Commodities</a>
+  <a class="rh-pill" href="portfolio/portfolio-optimization.html">Otimização Multiobjetivo de Portfólio</a>
+  <a class="rh-pill" href="portfolio/causal-nps.html">Modelagem Causal do NPS</a>
+  <a class="rh-pill" href="portfolio/langgraph-parity.html">Framework ou feito à mão?</a>
+  <a class="rh-pill" href="portfolio/hybrid-rag.html">RAG Híbrido com Trava Numérica</a>
+  <a class="rh-pill" href="portfolio/hospital-admissions.html">Previsão de Internações Hospitalares</a>
+  <a class="rh-pill" href="portfolio/credit-early-warning.html">Alerta Antecipado de Risco de Crédito Corporativo</a>
+  <a class="rh-pill" href="portfolio/b2b-retail-recommender.html">Recomendação e Promoções para um Atacadista B2B</a>
+  <a class="rh-pill" href="portfolio/basket-microeconometrics.html">Análise de Cesta com Microeconometria</a>
+  <a class="rh-pill" href="portfolio/clearing-margin-risk.html">Margem e Recursos de Default de uma Câmara de Compensação</a>
+  <a class="rh-pill" href="portfolio/fleet-telematics.html">Telemetria de Frota: Condução, Consumo, Manutenção e Câmera</a>
+  <a class="rh-pill" href="portfolio/credit-card-marketplace.html">Marketplace de Cartões: Chance de Aprovação, Recomendação e Experimentos</a>
+  <a class="rh-pill" href="portfolio/bayesian-experimentation.html">Experimentação Bayesiana e ML Causal para um Produto de Assinatura</a>
+  <a class="rh-pill" href="portfolio/fuel-retail-analytics.html">Varejo de Combustíveis: Repasse, Concorrência e Demanda</a>
+  <a class="rh-pill" href="portfolio/fraud-detection-analytics.html">Detecção de Fraude: Custo, Capacidade, Grafos e Triagem</a>
+  <a class="rh-pill" href="portfolio/retail-credit-risk.html">Risco de Crédito de Varejo: Escore, Perda Esperada e Capital</a>
+  <a class="rh-pill" href="portfolio/behaviour-scoring-argentina.html">Escore de Comportamento sob Inflação Alta</a>
+  <a class="rh-pill" href="portfolio/crop-insurance-impact.html">Seguro Rural Subvencionado no Brasil</a>
+</div>
+<p style="margin-top:1.2rem;"><a class="rh-btn rh-btn-ghost" href="portfolio/">Todos os estudos de caso </a></p>
+```
+:::
+
+::: {.rh-section}
 <div class="rh-kicker">Trajetória</div>
 ## Onde gerei impacto
 
