@@ -21,6 +21,61 @@ projeto por trás dele está sob NDA. Cada página diz qual é o caso, logo no t
 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.1rem; margin-top:1.4rem;">
 
   <div class="rh-card">
+    <h3><a href="mobility-dynamic-pricing.html">Preço Dinâmico em Mobilidade</a></h3>
+    <p>Como passageiros e motoristas se adaptam quando o preço muda: modelo de tarifa, previsão
+    com uma semana de antecedência, um experimento natural de preço e um simulador
+    evolucionário sobre 301 milhões de viagens em Nova York, com simulador para experimentar.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Pricing &middot; Dinâmica evolucionária &middot; Simulador interativo
+    </p>
+    <p><a href="mobility-dynamic-pricing.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="brazil-airline-competition.html">Preço e Concorrência nas Companhias Aéreas</a></h3>
+    <p>O que uma concorrente na rota faz com a tarifa, e o que uma fusão entre duas das três
+    grandes faria: experimentos naturais, demanda com instrumentos e um simulador de fusão de
+    Bertrand-Nash sobre 218 milhões de assentos vendidos, com simulador para experimentar.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Organização industrial &middot; Teoria dos jogos &middot; Simulação de fusão
+    </p>
+    <p><a href="brazil-airline-competition.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="rio-short-term-rental-pricing.html">Preço de Aluguel por Temporada no Rio</a></h3>
+    <p>Quanto vale uma noite em cada parte do Rio, quanto caem as estadias quando o anfitrião sobe
+    o preço e quão cheios já estão o Réveillon e o Carnaval: 44 mil anúncios, um painel com efeitos
+    fixos e um instrumento, com simulador de preço.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Preço hedônico &middot; Painel com IV &middot; Gestão de receita
+    </p>
+    <p><a href="rio-short-term-rental-pricing.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="dynamic-electricity-pricing.html">Preço Dinâmico de Energia: um Experimento Real</a></h3>
+    <p>Quanto domicílios de Londres cortam o consumo quando avisados na véspera de um preço cinco vezes
+    maior, quem responde, quanto erra uma linha de base prevista e qual calendário de eventos corta o
+    pico de um bairro: 167 milhões de leituras, placebos, estudo de evento e simulador de tarifa.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Diferença em diferenças &middot; Floresta causal &middot; Programação inteira
+    </p>
+    <p><a href="dynamic-electricity-pricing.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="grain-basis-forecasting.html">Preço e Basis de Grãos por Praça</a></h3>
+    <p>Milho e soja nas 19 praças do Paraná desde 2001: previsões julgadas contra o último preço num
+    backtest com origem móvel, o basis contra o polo e contra a paridade de exportação, a faixa de preço
+    dentro da qual as praças se afastam e se armazenar a colheita compensa.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Backtest com origem móvel &middot; Cointegração com limiar &middot; Auditoria de previsão
+    </p>
+    <p><a href="grain-basis-forecasting.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
     <h3><a href="multiagent-commodities.html">Analista de Commodities Multiagente</a></h3>
     <p>Quatro agentes de LLM decidem; um núcleo econométrico determinístico em R calcula.
     Uma trava impede o sistema de escrever qualquer número que os modelos não produziram.</p>
@@ -59,7 +114,6 @@ projeto por trás dele está sob NDA. Cada página diz qual é o caso, logo no t
     </p>
     <p><a href="causal-nps.html">Ler o caso </a></p>
   </div>
-
 
   <div class="rh-card">
     <h3><a href="langgraph-parity.html">Framework ou feito à mão?</a></h3>
@@ -103,17 +157,6 @@ projeto por trás dele está sob NDA. Cada página diz qual é o caso, logo no t
   </div>
 
   <div class="rh-card">
-    <h3><a href="mobility-dynamic-pricing.html">Preço Dinâmico em Mobilidade</a></h3>
-    <p>Como passageiros e motoristas se adaptam quando o preço muda: modelo de tarifa, previsão
-    com uma semana de antecedência, um experimento natural de preço e um simulador
-    evolucionário sobre 301 milhões de viagens em Nova York, com simulador para experimentar.</p>
-    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
-      Pricing &middot; Dinâmica evolucionária &middot; Simulador interativo
-    </p>
-    <p><a href="mobility-dynamic-pricing.html">Ler o caso </a></p>
-  </div>
-
-  <div class="rh-card">
     <h3><a href="b2b-retail-recommender.html">Recomendação e Promoções para um Atacadista B2B</a></h3>
     <p>O que sugerir a cada varejista, quais produtos abrem a vitrine de cada segmento, quem
     recebe promoção e quem fez os pedidos sem conta: cinco modelos testados fora do tempo em dois
@@ -125,17 +168,6 @@ projeto por trás dele está sob NDA. Cada página diz qual é o caso, logo no t
   </div>
 
   <div class="rh-card">
-    <h3><a href="brazil-airline-competition.html">Preço e Concorrência nas Companhias Aéreas</a></h3>
-    <p>O que uma concorrente na rota faz com a tarifa, e o que uma fusão entre duas das três
-    grandes faria: experimentos naturais, demanda com instrumentos e um simulador de fusão de
-    Bertrand-Nash sobre 218 milhões de assentos vendidos, com simulador para experimentar.</p>
-    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
-      Organização industrial &middot; Teoria dos jogos &middot; Simulação de fusão
-    </p>
-    <p><a href="brazil-airline-competition.html">Ler o caso </a></p>
-  </div>
-
-  <div class="rh-card">
     <h3><a href="basket-microeconometrics.html">Análise de Cesta com Microeconometria</a></h3>
     <p>Comprado junto não é complementar: lift, tamanho da compra e gosto dos domicílios
     separados em 156 mil idas ao mercado, promoções testadas com efeitos fixos e um recomendador
@@ -144,28 +176,6 @@ projeto por trás dele está sob NDA. Cada página diz qual é o caso, logo no t
       Regras de associação &middot; Efeitos fixos &middot; Testes múltiplos
     </p>
     <p><a href="basket-microeconometrics.html">Ler o caso </a></p>
-  </div>
-
-  <div class="rh-card">
-    <h3><a href="rio-short-term-rental-pricing.html">Preço de Aluguel por Temporada no Rio</a></h3>
-    <p>Quanto vale uma noite em cada parte do Rio, quanto caem as estadias quando o anfitrião sobe
-    o preço e quão cheios já estão o Réveillon e o Carnaval: 44 mil anúncios, um painel com efeitos
-    fixos e um instrumento, com simulador de preço.</p>
-    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
-      Preço hedônico &middot; Painel com IV &middot; Gestão de receita
-    </p>
-    <p><a href="rio-short-term-rental-pricing.html">Ler o caso </a></p>
-  </div>
-
-  <div class="rh-card">
-    <h3><a href="dynamic-electricity-pricing.html">Preço Dinâmico de Energia: um Experimento Real</a></h3>
-    <p>Quanto domicílios de Londres cortam o consumo quando avisados na véspera de um preço cinco vezes
-    maior, quem responde, quanto erra uma linha de base prevista e qual calendário de eventos corta o
-    pico de um bairro: 167 milhões de leituras, placebos, estudo de evento e simulador de tarifa.</p>
-    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
-      Diferença em diferenças &middot; Floresta causal &middot; Programação inteira
-    </p>
-    <p><a href="dynamic-electricity-pricing.html">Ler o caso </a></p>
   </div>
 
   <div class="rh-card">
@@ -245,17 +255,6 @@ projeto por trás dele está sob NDA. Cada página diz qual é o caso, logo no t
       Scorecard e desafiante &middot; IFRS 9 / CMN 4.966 &middot; IRB de Basileia
     </p>
     <p><a href="retail-credit-risk.html">Ler o caso </a></p>
-  </div>
-
-  <div class="rh-card">
-    <h3><a href="grain-basis-forecasting.html">Preço e Basis de Grãos por Praça</a></h3>
-    <p>Milho e soja nas 19 praças do Paraná desde 2001: previsões julgadas contra o último preço num
-    backtest com origem móvel, o basis contra o polo e contra a paridade de exportação, a faixa de preço
-    dentro da qual as praças se afastam e se armazenar a colheita compensa.</p>
-    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
-      Backtest com origem móvel &middot; Cointegração com limiar &middot; Auditoria de previsão
-    </p>
-    <p><a href="grain-basis-forecasting.html">Ler o caso </a></p>
   </div>
 
   <div class="rh-card">
