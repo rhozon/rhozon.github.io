@@ -502,20 +502,23 @@ function toggleDetails(block) {
 ::: {style="font-size: 12px;"}
 $\Rightarrow$ See the complete [academic CV in Curriculum Lattes (pt br) Platform](http://lattes.cnpq.br/3532649625879285)
 
+**Ozon, R. H., Diogo, R. A., Szejka, A. L., Reynoso-Meza, G. (2026).** *Early Warning System for Food Price Spikes: A Regime-Aware Framework with Social Impact Quantification for Brazil.* In: 2026 IEEE Global Humanitarian Technology Conference (GHTC), Boulder, CO, USA, pp. 1–8. IEEE. [doi:10.1109/GHTC71023.2026.11798178](https://doi.org/10.1109/GHTC71023.2026.11798178)
+
+**Ozon, R. H., Rodrigues, É. O., Reynoso-Meza, G. (2025).** *Efficiency and Efficacy Comparison Between NSGA-II and Differential Evolution in Multi-objective Portfolio Optimization.* In: Intelligent Production and Industry 5.0 with Human Touch, Resilience, and Circular Economy (Lecture Notes in Production Engineering), pp. 553–561. Springer, 2025. Presented at ICPR Americas 2024 (Ohio University). [doi:10.1007/978-3-031-77723-3_50](https://doi.org/10.1007/978-3-031-77723-3_50)
+
 **Ozon, R., H. (2024).** *Evaluation Declaration for SEMIC/SEMITI.* In XXXI Scientific Initiation Seminar at PUCPR.\
 [Link](https://github.com/rhozon/Doutorado/blob/main/DeclaraC3A7C3A3o-Rodrigo20Hermont20Ozon-XXXI20SeminC3A1rio20de20IniciaC3A7C3A3o20CientC3ADfica20da20PUCPR.pdf)
 
 **Ozon, R., H. (2024–2025).** *Scientific Initiation Advisorship (PIBIC/PIBIC Jr., PUCPR) — concluded.* Research project: "Innovations in Financial Modeling: AI and Econometrics Approaches for Agricultural Commodities Portfolio Optimization".\
 [Project site](https://pibicagrofinance.github.io/site/) | [Advisor declaration](https://github.com/rhozon/Doutorado/blob/main/02_DeclaraC3A7C3A3o_Orientador_2024-2025_PAJR240085_rodrigo.hermont40pucpr.edu.br.pdf-assinado.pdf)
 
-**Ozon, R. H., Reynoso-Meza, G. (2024).** *Comparative Analysis of Fuzzy Regression Models and Multicriteria Decision-Making for Commodity Market Forecasting Scenarios.* In: Anais do LVI Simpósio Brasileiro de Pesquisa Operacional (SBPO), Fortaleza. Galoá, 2024. [Available here](https://proceedings.science/sbpo/sbpo-2024/papers/comparative-analysis-of-fuzzy-regression-models-and-multicriteria-decision-makin?lang=pt-br)
+**Ozon, R. H., Reynoso-Meza, G. (2024).** *Comparative Analysis of Fuzzy Regression Models and Multicriteria Decision-Making for Commodity Market Forecasting Scenarios.* In: Anais do LVI Simpósio Brasileiro de Pesquisa Operacional (SBPO), Fortaleza. Galoá, 2024. [doi:10.59254/sbpo-2024-193764](https://doi.org/10.59254/sbpo-2024-193764)
 
-**Ozon, R. H., Reynoso-Meza, G. (2024).** *Predictive Maintenance Strategies in Agriculture Using Survival Analysis.* In: XXV Congresso Brasileiro de Automática (CBA), Rio de Janeiro, 2024.
+**Ozon, R. H., Reynoso-Meza, G. (2024).** *Predictive Maintenance Strategies in Agriculture Using Survival Analysis.* In: XXV Congresso Brasileiro de Automática (CBA), Rio de Janeiro, 2024. [doi:10.20906/cba2024/4648](https://doi.org/10.20906/cba2024/4648)
 
 **XI ENPPEPRO (2024).** *PhD Finalist* — Encontro Nacional de Programas de Pós-Graduação em Engenharia de Produção.
 
 
-**Ozon, R., H., Reynoso-Meza, G. (2024).** *Efficiency and Efficacy Comparison between NSGA-II and Differential Evolution in Multi-Objective Portfolio Optimization.* In ICPR Americas 2024 (Ohio University). \[Material: Optimization\_\_Paper_ID.pdf\]
 
 **Ozon, R., H., (2024).** *Integrating GAMLSS and Bayesian MSGARCH Models for Enhanced Forecasting of Commodity Price Returns: A Novel Approach in Financial Econometrics.* In 1st SouthStat Meeting (UFPR). \[Material: \_poster Rodrigo Hermont Ozon.pdf\]
 
@@ -533,7 +536,7 @@ $\Rightarrow$ See the complete [academic CV in Curriculum Lattes (pt br) Platfor
 
 **Ozon, R., Guedes da Silva, R. T. (2024).** *A Commodities Portfolio Optimization Model Recommendation: Blending Time Series Forecasting Models in Pareto Front Scenarios.*
 
-**Ozon, R., de Lima, J. D., Dranka, G. (2024).** *Enhancing Grain Portfolio Risk Management with GAMLSS and MSGARCH.* Avaiable in <https://doity.com.br/anais/24ebfin/area/36699>
+**Ozon, R., de Lima, J. D., Dranka, G. (2024).** *Enhancing Grain Portfolio Risk Management with GAMLSS and MSGARCH.* In: Anais do XXIV Encontro Brasileiro de Finanças (EBFin 2024). [Available here](https://doity.com.br/anais/24ebfin/trabalho/352998)
 
 **Ozon, R., Reynoso-Meza, G. (2024).** *Improving Risk Management in Grain Portfolios: The Role of GAMLSS and Bayesian MSGARCH Models.*
 
