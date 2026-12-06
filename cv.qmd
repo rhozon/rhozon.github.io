@@ -538,6 +538,12 @@ $\Rightarrow$ See the complete [academic CV in Curriculum Lattes (pt br) Platfor
 
 **Ozon, R. H., Reynoso-Meza, G.** *Nonlinear Complexity Decomposition of Commodity Futures: Evidence from Multiscale Analysis (2019–2026).* Working paper, 2026. Code and results: [doi:10.5281/zenodo.21604805](https://doi.org/10.5281/zenodo.21604805)
 
+[In preparation]{.pub-group}
+
+**Ozon, R. H., Reynoso-Meza, G.** *Pareto-Optimal Commodity Portfolios via Regime-Conditioned Reinforcement Learning: An On-Policy Approach.* In preparation, 2026.
+
+**Ozon, R. H., Reynoso-Meza, G.** *Regime-Switching Scenarios and Three-Objective Pareto Selection for Agricultural Commodity Portfolios: A Leak-Free Evaluation of What Integration Adds.* In preparation, 2026.
+
 [Earlier work, 2023–2025]{.pub-group}
 
 **Ozon, R., H. (2024).** *Evaluation Declaration for SEMIC/SEMITI.* In XXXI Scientific Initiation Seminar at PUCPR.\
