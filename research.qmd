@@ -36,6 +36,30 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 :::
 
 ::: {.rh-section}
+<div class="rh-kicker">International collaboration</div>
+## CU Boulder, October 2026
+
+```{=html}
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.4rem; align-items:start; margin-top:1.2rem;">
+  <a href="cu-boulder-2026.html"><img src="assets/boulder2026/ghtc-session.jpg" alt="Presenting at IEEE GHTC 2026, CU Boulder" width="1200" height="900" style="width:100%; height:auto; border:1px solid #d9d4c8;"></a>
+  <div class="rh-card" style="margin:0;">
+    <h3><a href="cu-boulder-2026.html">IEEE GHTC 2026 and the PUCPR–CU Boulder exchange</a></h3>
+    <p>Sixteen days at the University of Colorado Boulder as a doctoral assistant of PUCPR's
+    Institutional Modernization Project, under the CAPES/Fulbright PMG-EUA programme: a paper at
+    IEEE GHTC 2026 on early warnings for food price spikes in Brazil, and two weeks inside
+    CU Boulder's hands-on engineering teaching.</p>
+    <p>
+      <span class="rh-pill">Food security</span>
+      <span class="rh-pill">Conformal prediction</span>
+      <span class="rh-pill">Engineering education</span>
+    </p>
+    <p style="margin-top:1rem;"><a class="rh-btn rh-btn-primary" href="cu-boulder-2026.html">Read about the visit</a></p>
+  </div>
+</div>
+```
+:::
+
+::: {.rh-section}
 <div class="rh-kicker">Education</div>
 ## Academic background
 
@@ -74,6 +98,10 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 ### Conference papers
 
 ```{=html}
+<div class="rh-pub"><strong>Ozon, R. H., Diogo, R. A., Szejka, A. L., Reynoso-Meza, G. (2026).</strong> <em>Early Warning System for Food Price Spikes: A Regime-Aware Framework with Social Impact Quantification for Brazil.</em> <span class="rh-pub-venue">2026 IEEE Global Humanitarian Technology Conference (GHTC), Boulder, CO</span> <a href="https://doi.org/10.1109/GHTC71023.2026.11798178">doi</a>
+  <p style="margin:.35rem 0 0; font-size:.92rem; opacity:.78;">From a futures price in Chicago to the number of Brazilian families pushed into food insecurity: price transmission, conformal spike alerts, basket costs and Engel curves in one chain, with a traffic-light protocol for social protection. <a href="cu-boulder-2026.html">About the paper and the visit </a></p>
+</div>
+
 <div class="rh-pub"><strong>Ozon, R. H., Reynoso-Meza, G. (2024).</strong> <em>Comparative Analysis of Fuzzy Regression Models and Multicriteria Decision-Making for Commodity Market Forecasting Scenarios.</em> <span class="rh-pub-venue">Anais do LVI Simpósio Brasileiro de Pesquisa Operacional (SBPO), Fortaleza</span> <a href="https://proceedings.science/sbpo/sbpo-2024/papers/comparative-analysis-of-fuzzy-regression-models-and-multicriteria-decision-makin?lang=pt-br">proceedings</a>
   <p style="margin:.35rem 0 0; font-size:.92rem; opacity:.78;">A commodity price forecast is usually delivered as one number, which hides how uncertain it is. Fuzzy regression carries that imprecision explicitly instead of discarding it, and multi-criteria decision methods then compare whole scenarios rather than forcing a single answer.</p>
 </div>

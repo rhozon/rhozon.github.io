@@ -6,6 +6,7 @@ project:
     - pt/index.qmd
     - pt/experience.qmd
     - pt/research.qmd
+    - pt/cu-boulder-2026.qmd
     - pt/portfolio/index.qmd
     - pt/portfolio/multiagent-commodities.qmd
     - pt/portfolio/commodity-forecasting.qmd

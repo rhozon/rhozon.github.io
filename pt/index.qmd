@@ -183,6 +183,19 @@ Preço e demanda, cada um com dados públicos, repositório, testes e um app par
 ## Trabalhos recentes & reconhecimento
 
 ```{=html}
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.4rem; align-items:start; margin:1.2rem 0 1.6rem;">
+  <a href="cu-boulder-2026.html"><img src="../assets/boulder2026/ghtc-session.jpg" alt="Apresentação no IEEE GHTC 2026, University of Colorado Boulder" width="1200" height="900" style="width:100%; height:auto; border:1px solid #d9d4c8;"></a>
+  <div class="rh-card" style="margin:0;">
+    <div class="rh-kicker">Outubro de 2026 · University of Colorado Boulder</div>
+    <h3><a href="cu-boulder-2026.html">IEEE GHTC 2026 e o intercâmbio PUCPR–CU Boulder</a></h3>
+    <p>Apresentei no IEEE GHTC 2026 um artigo sobre alerta antecipado de choques de preços de
+    alimentos no Brasil, do preço futuro em Chicago ao número de famílias empurradas para a
+    insegurança alimentar, e passei dezesseis dias na CU Boulder como assistente de doutorado pelo
+    programa CAPES/Fulbright PMG-EUA.</p>
+    <p><a class="rh-btn rh-btn-primary" href="cu-boulder-2026.html">Ler sobre a visita</a></p>
+  </div>
+</div>
+<div class="rh-pub"><strong>2026 —</strong> <em>Early Warning System for Food Price Spikes: A Regime-Aware Framework with Social Impact Quantification for Brazil.</em> <span class="rh-pub-venue">IEEE GHTC 2026, Boulder, CO</span> <a href="https://doi.org/10.1109/GHTC71023.2026.11798178">doi</a></div>
 <div class="rh-pub"><strong>2026 —</strong> Cientista de Dados na Unimed do Estado do Paraná (jan–ago 2026): analytics em saúde e IA Generativa (chatbots, orquestração multiagente). <span class="rh-pub-venue">Curitiba, PR</span></div>
 <div class="rh-pub"><strong>2024 —</strong> <em>Comparative Analysis of Fuzzy Regression Models and Multicriteria Decision-Making for Commodity Market Forecasting Scenarios.</em> <span class="rh-pub-venue">LVI SBPO, Fortaleza</span></div>
 <div class="rh-pub"><strong>2024 —</strong> <em>Predictive Maintenance Strategies in Agriculture Using Survival Analysis.</em> <span class="rh-pub-venue">XXV Congresso Brasileiro de Automática</span></div>

@@ -1,0 +1,154 @@
+---
+title: ""
+pagetitle: "CU Boulder 2026: IEEE GHTC e o intercâmbio da PUCPR | Rodrigo Hermont Ozon"
+description: "Outubro de 2026 na University of Colorado Boulder: artigo no IEEE GHTC 2026 sobre alerta antecipado de choques de preços de alimentos no Brasil e duas semanas dentro do ensino prático de engenharia da CU Boulder, pelo programa CAPES/Fulbright PMG-EUA."
+toc: true
+toc-location: right
+toc-title: "Nesta página"
+toc-depth: 2
+image: "https://rhozon.github.io/assets/boulder2026/ghtc-session.jpg"
+---
+
+```{=html}
+<style>
+.rh-photos { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.1rem; margin:1.4rem 0; }
+.rh-photos figure, .rh-lead-photo { margin:0; }
+.rh-photos img { width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; display:block; border:1px solid #d9d4c8; }
+.rh-lead-photo img { width:100%; height:auto; max-height:540px; object-fit:cover; display:block; border:1px solid #d9d4c8; }
+.rh-photos figcaption, .rh-lead-photo figcaption { font-family:'IBM Plex Mono',monospace; font-size:.74rem; color:#8a857a; margin-top:.45rem; line-height:1.45; }
+.rh-note { font-size:.88rem; color:#8a857a; border-top:1px solid #d9d4c8; padding-top:.9rem; margin-top:1.6rem; }
+</style>
+```
+
+::: {.rh-section}
+<div class="rh-kicker">Visita internacional de pesquisa · outubro de 2026</div>
+## Dezesseis dias na University of Colorado Boulder
+
+Em outubro de 2026 passei dezesseis dias na University of Colorado Boulder como um dos assistentes de doutorado do Projeto Institucional de Modernização (PIM) da PUCPR, parte do Programa Brasil-Estados Unidos de Modernização da Educação Superior na Graduação (PMG-EUA), conduzido pela CAPES com a Comissão Fulbright.
+
+A visita teve dois lados. Apresentei um artigo revisado por pares no IEEE GHTC 2026, sediado no próprio campus da CU Boulder, e passei o resto do tempo dentro da Faculdade de Engenharia da CU Boulder, vendo como ela ensina engenharia pondo os alunos para construir.
+
+```{=html}
+<figure class="rh-lead-photo">
+  <img src="../assets/boulder2026/ghtc-session.jpg" alt="Rodrigo Hermont Ozon apresentando resultados do sistema de alerta no IEEE GHTC 2026" width="1200" height="900">
+  <figcaption>Apresentação no IEEE GHTC 2026, Session 2C, 8 de outubro de 2026.</figcaption>
+</figure>
+
+<div class="rh-stats">
+  <div class="rh-stat"><span class="num">16</span><span class="lbl">Dias na CU Boulder</span></div>
+  <div class="rh-stat"><span class="num">1</span><span class="lbl">Artigo no IEEE GHTC</span></div>
+  <div class="rh-stat"><span class="num">94–96%</span><span class="lbl">Cobertura dos intervalos de alerta</span></div>
+  <div class="rh-stat"><span class="num">444 mil</span><span class="lbl">Famílias atingidas por choque de 30% no café (est.)</span></div>
+</div>
+```
+:::
+
+::: {.rh-section}
+<div class="rh-kicker">IEEE GHTC 2026 · Session 2C</div>
+## O artigo: alerta antecipado de choques de preços de alimentos
+
+```{=html}
+<div class="rh-pub"><strong>Ozon, R. H., Diogo, R. A., Szejka, A. L., Reynoso-Meza, G. (2026).</strong> <em>Early Warning System for Food Price Spikes: A Regime-Aware Framework with Social Impact Quantification for Brazil.</em> <span class="rh-pub-venue">2026 IEEE Global Humanitarian Technology Conference (GHTC), Boulder, CO, pp. 1–8</span> <a href="https://doi.org/10.1109/GHTC71023.2026.11798178">doi:10.1109/GHTC71023.2026.11798178</a></div>
+```
+
+O Brasil é o maior exportador agrícola do mundo e, mesmo assim, 21,6 milhões de domicílios brasileiros relataram insegurança alimentar em 2023. O problema não é produção, é poder de compra: quando um preço internacional dispara, o custo da cesta básica sobe e as famílias mais pobres absorvem a maior parte. Cada elo dessa cadeia já foi estudado isoladamente. O artigo junta os elos, do preço futuro em Chicago a um número estimado de famílias empurradas para a insegurança alimentar, com antecedência suficiente para a proteção social reagir.
+
+**Como funciona, em quatro etapas.**
+
+1. Modelos de correção de erros medem quanto de um movimento de preço na Bolsa de Chicago (CBOT) chega aos preços brasileiros, e em quanto tempo.
+2. Uma mistura de especialistas XGBoost sensível a regimes, com inferência conformal adaptativa, emite alertas de choque com intervalos de previsão calibrados.
+3. Regressões de elasticidade transformam os preços domésticos no custo da cesta básica.
+4. Curvas de Engel estimam quantas famílias a mais entram em insegurança alimentar.
+
+**O que encontrou.** Aplicado a soja, milho, boi gordo e café, com preços diários do CEPEA/ESALQ de 2019 a 2026:
+
+- os intervalos de alerta atingem cobertura empírica de 94% a 96% para uma meta de 95%, dois pontos percentuais acima de uma regra móvel de dois desvios-padrão, com menos alarmes falsos;
+- o café tem a maior transmissão (69%): um choque de 30% no preço do café na CBOT atinge cerca de 444 mil famílias a mais em quatro meses;
+- um protocolo de semáforo transforma os alertas em tempo de reação para medidas como complementos do Bolsa Família.
+
+Apresentei o trabalho em 8 de outubro de 2026, como primeiro artigo da Session 2C, Community-Centered Engineering, na trilha Humanitarian Engineering Practice and Education, junto com o coautor Prof. Anderson Luis Szejka. O 16º IEEE GHTC aconteceu de 7 a 10 de outubro, com o tema *Technologies in Context*. Cerca de trinta pessoas assistiram, e as perguntas foram do financiamento do agronegócio no Brasil ao próprio modelo econométrico e à possibilidade de combiná-lo com modelos de aprendizado de máquina.
+
+```{=html}
+<p style="margin-top:1rem;">
+  <a class="rh-btn rh-btn-primary" href="https://doi.org/10.1109/GHTC71023.2026.11798178">Ler o artigo no IEEE Xplore</a>
+  <a class="rh-btn rh-btn-ghost" href="https://ieeeghtc.org/">IEEE GHTC</a>
+</p>
+```
+:::
+
+::: {.rh-section}
+<div class="rh-kicker">CAPES · Fulbright · PMG-EUA</div>
+## Por que eu estava lá
+
+O PMG-EUA é um programa da CAPES, conduzido com a Comissão Fulbright, que une escolas de engenharia brasileiras a universidades americanas para modernizar o ensino de graduação. Na PUCPR, a parceria liga o curso de Engenharia de Controle e Automação da Escola Politécnica à University of Colorado Boulder, por meio do Projeto Institucional de Modernização (PIM).
+
+Fui selecionado como assistente de doutorado do PIM para 2026. A função tem quatro partes:
+
+- planejar e realizar uma visita de curta duração à CU Boulder, de no mínimo catorze dias;
+- apoiar os projetos de ensino do PIM e o Workshop anual do PIM na PUCPR;
+- registrar o que a parceria produz, em eventos de educação em engenharia (ASEE, COBENGE) e no blog do PIM;
+- prestar contas ao Grupo Gestor do PIM.
+
+```{=html}
+<p style="margin-top:1rem;">
+  <a class="rh-btn rh-btn-ghost" href="https://fulbright.org.br/special-project/modernization-of-undergraduate-education-program/">O programa PMG (Fulbright Brasil)</a>
+  <a class="rh-btn rh-btn-ghost" href="https://www.pucpr.br/noticias/curso-de-engenharia-de-controle-e-automacao-da-pucpr-faz-parte-do-programa-brasil-estados-unidos-de-modernizacao-da-educacao-superior-na-graduacao/">A PUCPR no programa</a>
+</p>
+```
+:::
+
+::: {.rh-section}
+<div class="rh-kicker">Educação em engenharia</div>
+## Aprender engenharia construindo
+
+A visita girou em torno do Idea Forge, o espaço aberto de projeto e prototipagem da CU Boulder: cerca de 2.000 m² no Miramontes Baca Education Building, com estúdios de projeto, laboratório de eletrônica, prototipagem rápida, marcenaria e oficinas mecânica e de solda. O que mais me chamou atenção foi a rotina. Os alunos passam praticamente o dia inteiro no prédio, aprendendo engenharia com experimentos e protótipos, e não só em aula expositiva. As oficinas ficam abertas para a área comum de propósito, para que quem passa veja o que os colegas estão construindo.
+
+As regras são simples. O espaço é aberto a alunos de todos os cursos, inclusive para projetos pessoais; trabalho de disciplina paga só o material; antes da marcenaria há uma oficina de segurança curta e gratuita; e a operação do dia a dia fica com estudantes contratados como monitores. Os projetos de fim de curso têm estúdio próprio, com projetos patrocinados por empresas.
+
+A CU Boulder mede o efeito desse modelo há décadas. Num estudo com 2.581 alunos, os que cursaram a disciplina prática de projeto do primeiro ano ficaram mais na engenharia: 64% seguiam no curso no sétimo semestre, contra 54% dos demais, com ganho maior entre mulheres e estudantes latinos (Knight, Carlson e Sullivan, ASEE Annual Conference, 2003).
+
+Nas duas semanas participei de student workshops, conheci o ATLAS e o Integrated Teaching and Learning Laboratory (ITLL), e acompanhei o Global Engineering Practicum e um seminário de educação em engenharia dado pelo Prof. Anderson Szejka e pelo Prof. Daniel Knight, nosso anfitrião na CU Boulder. Em 15 de outubro apresentei à turma do Prof. Knight os experimentos feitos com os Pods montados no Idea Forge e, em 16 de outubro, assistimos à apresentação final dos projetos dos alunos.
+
+Em 13 de outubro o grupo visitou a Ouray School, escola pública de educação básica (K-12) nas San Juan Mountains, onde estudantes de graduação da CU Boulder, e não os professores, conduziram um experimento de combustão com cerca de vinte alunos. É uma boa referência para as visitas do PIM às escolas do Paraná.
+
+**O que a PUCPR poderia adotar**, pelo que vi:
+
+- um espaço comum de prototipagem para todos os cursos de engenharia, aberto o dia todo, com regras simples: oficina de segurança e custo só do material;
+- estudantes contratados como monitores na operação, o que também é formação;
+- projeto prático em equipe já no primeiro ano, e não só no TCC;
+- projetos de fim de curso com empresas e comunidades parceiras, aproveitando os 10% do currículo que as engenharias agora dedicam à extensão.
+:::
+
+::: {.rh-section}
+<div class="rh-kicker">Fotos</div>
+## No campus e em Ouray
+
+```{=html}
+<div class="rh-photos">
+  <figure>
+    <img src="../assets/boulder2026/cu-boulder-campus.jpg" alt="Placa da University of Colorado Boulder e prédio do campus" width="1200" height="675">
+    <figcaption>Campus da University of Colorado Boulder.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/boulder2026/pucpr-group-boulder.jpg" alt="Grupo da PUCPR no campus da CU Boulder, com os Flatirons ao fundo" width="960" height="720">
+    <figcaption>Com o grupo da PUCPR no campus da CU Boulder, os Flatirons ao fundo.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/boulder2026/idea-forge.jpg" alt="Baias de impressoras 3D no Idea Forge" width="502" height="474">
+    <figcaption>Baias de impressoras 3D no Idea Forge.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/boulder2026/ouray-school.jpg" alt="Ouray School, Colorado" width="960" height="720">
+    <figcaption>Ouray School, Colorado, 13 de outubro.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/boulder2026/san-juan-mountains.jpg" alt="Neve nas San Juan Mountains" width="1200" height="675">
+    <figcaption>As San Juan Mountains, no caminho para Ouray.</figcaption>
+  </figure>
+</div>
+
+<p class="rh-note">Visita financiada pela CAPES, pelo Programa Capes PMG-EUA (Processo nº 88881.302193/2018-01), com a Comissão Fulbright no Brasil. Esta é uma página pessoal: as opiniões aqui são minhas e não da CAPES, da Comissão Fulbright, da PUCPR ou da University of Colorado Boulder.</p>
+
+<p style="margin-top:1.2rem;"><a class="rh-btn rh-btn-ghost" href="research.html">Toda a pesquisa</a></p>
+```
+:::

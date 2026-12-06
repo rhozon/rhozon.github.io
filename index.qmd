@@ -183,6 +183,18 @@ Pricing and demand, each with public data, a repository, tests and an app you ca
 ## Recent work & recognition
 
 ```{=html}
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.4rem; align-items:start; margin:1.2rem 0 1.6rem;">
+  <a href="cu-boulder-2026.html"><img src="assets/boulder2026/ghtc-session.jpg" alt="Presenting at IEEE GHTC 2026, University of Colorado Boulder" width="1200" height="900" style="width:100%; height:auto; border:1px solid #d9d4c8;"></a>
+  <div class="rh-card" style="margin:0;">
+    <div class="rh-kicker">October 2026 · University of Colorado Boulder</div>
+    <h3><a href="cu-boulder-2026.html">IEEE GHTC 2026 and the PUCPR–CU Boulder exchange</a></h3>
+    <p>I presented a paper at IEEE GHTC 2026 on early warnings for food price spikes in Brazil,
+    from a futures price in Chicago to the number of families pushed into food insecurity, and spent
+    sixteen days at CU Boulder as a doctoral assistant under the CAPES/Fulbright PMG-EUA programme.</p>
+    <p><a class="rh-btn rh-btn-primary" href="cu-boulder-2026.html">Read about the visit</a></p>
+  </div>
+</div>
+<div class="rh-pub"><strong>2026 —</strong> <em>Early Warning System for Food Price Spikes: A Regime-Aware Framework with Social Impact Quantification for Brazil.</em> <span class="rh-pub-venue">IEEE GHTC 2026, Boulder, CO</span> <a href="https://doi.org/10.1109/GHTC71023.2026.11798178">doi</a></div>
 <div class="rh-pub"><strong>2026 —</strong> Data Scientist at Unimed do Estado do Paraná (Jan–Aug 2026): healthcare analytics and Generative AI (chatbots, multi-agent orchestration). <span class="rh-pub-venue">Curitiba, PR</span></div>
 <div class="rh-pub"><strong>2024 —</strong> <em>Comparative Analysis of Fuzzy Regression Models and Multicriteria Decision-Making for Commodity Market Forecasting Scenarios.</em> <span class="rh-pub-venue">LVI SBPO, Fortaleza</span></div>
 <div class="rh-pub"><strong>2024 —</strong> <em>Predictive Maintenance Strategies in Agriculture Using Survival Analysis.</em> <span class="rh-pub-venue">XXV Congresso Brasileiro de Automática</span></div>
