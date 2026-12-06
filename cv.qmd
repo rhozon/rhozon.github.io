@@ -663,7 +663,18 @@ $\Rightarrow$ See the complete [academic CV in Curriculum Lattes (pt br) Platfor
 }
 </style>
 
-<!-- Recent credentials verified 2026-11-27; records: data/certifications.json -->
+<!-- Recent credentials verified 2026-12-06; records: data/certifications.json -->
+<div class="certification-item">
+  <a href="https://www.datacamp.com" target="_blank" rel="noopener noreferrer">
+    <img class="cert-logo" src="https://raw.githubusercontent.com/rhozon/site/refs/heads/master/datacamp_logo.jpg" alt="DataCamp">
+  </a>
+  <div class="cert-info">
+    <strong>Optimize Pricing Predictions with Feature Engineering</strong><br>
+    <span class="cert-meta">DataCamp · 2026-12</span><br>
+    <a href="https://www.datacamp.com/completed/statement-of-accomplishment/project/ba063b3c-5821-40b0-a4e4-eb0090878836" target="_blank" rel="noopener noreferrer">📜 View credential</a>
+  </div>
+</div>
+
 <div class="certification-item">
   <a href="https://developers.ruzora.com" target="_blank" rel="noopener noreferrer">
     <img class="cert-logo" src="assets/logos/ruzora.png" alt="Ruzora">
