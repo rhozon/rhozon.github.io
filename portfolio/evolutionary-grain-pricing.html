@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Soybean and corn buyers in the 19 regional markets of Paraná, Brazil, set the price they pay each week against the real CBOT path, 2001-2025. Routine buyers (Nelson and Winter) and Q-learning buyers compete under the same selection; the model is calibrated by simulated minimum distance on the observed farm-gate basis and checked out of sample, with an app that runs the buyers’ decisions in the browser.">
+
+<title>Who Sets the Price Paid to Grain Farmers? Routines, Selection and Reinforcement Learning — Case Study – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../styles.css">
+<meta property="og:title" content="Who Sets the Price Paid to Grain Farmers? Routines, Selection and Reinforcement Learning — Case Study">
+<meta property="og:description" content="Soybean and corn buyers in the 19 regional markets of Paraná, Brazil, set the price they pay each week against the real CBOT path, 2001-2025. Routine buyers (Nelson and Winter) and Q-learning buyers compete under the same selection; the model is calibrated by simulated minimum distance on the observed farm-gate basis and checked out of sample, with an app that runs the buyers’ decisions in the browser.">
+<meta property="og:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Who Sets the Price Paid to Grain Farmers? Routines, Selection and Reinforcement Learning — Case Study">
+<meta name="twitter:description" content="Soybean and corn buyers in the 19 regional markets of Paraná, Brazil, set the price they pay each week against the real CBOT path, 2001-2025. Routine buyers (Nelson and Winter) and Q-learning buyers compete under the same selection; the model is calibrated by simulated minimum distance on the observed farm-gate basis and checked out of sample, with an app that runs the buyers’ decisions in the browser.">
+<meta name="twitter:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../experience.html"> 
+<span class="menu-text">Experience</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../portfolio/index.html"> 
+<span class="menu-text">Portfolio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../oquant.html"> 
+<span class="menu-text">Consulting</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../cv.html"> 
+<span class="menu-text">Full CV</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../pt/index.html"> 
+<span class="menu-text">PT</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Case Study 25 · Live, 7 December 2026
+</div>
+<section id="who-sets-the-price-paid-to-grain-farmers-routines-selection-and-reinforcement-learning" class="level1">
+<h1>Who Sets the Price Paid to Grain Farmers? Routines, Selection and Reinforcement Learning</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Evolutionary economics · Agent-based model · Q-learning · Logit oligopsony · Nash and joint-monopsony benchmarks · Replicator selection · Simulated minimum distance · Out-of-sample validation · Numba · JavaScript · 47 tests
+</p>
+</section>
+</div>
+<section id="the-business-question" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-business-question">The business question</h2>
+<p>Nobody sets the price of soybeans in Chicago: it comes out of the trading floor. The price a farmer in Paraná receives is set every week by someone, the local buyer (a grain merchant, a cooperative, a crusher, a trading company), who takes what the grain is worth at the port and decides how much less to offer. That gap, the basis, is the buyer’s pricing decision, and it moves money between the farmer and the buyer every week of every season.</p>
+<p>Three questions follow. Do buyers who compete for the same grain bid it up to the competitive price, or does the basis stay wider, at the farmer’s expense, without anyone agreeing to anything? If some buyers let a learning algorithm set their bid, as pricing software now does in retail, do they learn to pay less, as algorithms that sell have been shown to learn to charge more? And over 25 years of real prices, which kind of buyer does the market keep: the one that follows a rule of thumb and changes it only when profits fall, or the one that learns?</p>
+<p>This case answers them with a model of the buyers, run on the real CBOT path of 2001-2025 and calibrated to the prices farmers received in the 19 regional markets of Paraná. It is a portfolio case written with the care of a paper, not a peer-reviewed paper. It shows a method; it says nothing about the conduct of any real company. The same markets are measured in the <a href="grain-basis-forecasting.html">basis forecasting case</a>.</p>
+</section>
+<section id="what-the-literature-has-and-what-is-missing" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="what-the-literature-has-and-what-is-missing">What the literature has, and what is missing</h2>
+<p><strong>Buying farm products in space, by computation.</strong> Graubner, Balmann and Sexton (2011) let a genetic algorithm find the pricing policy of processors that buy from farmers spread over space; the policy that comes out discriminates by distance instead of the uniform price theory usually assumes. Graubner and Sexton (2023) choose location and pricing together and find these markets more competitive than the literature thought; Khalili (2024) finds that firms with deep reinforcement learning end near the Nash equilibrium. Sexton (2013) explains why spatial oligopsony is the natural structure of farm procurement, and AgriPoliS (Happe, Kellermann and Balmann, 2006) shows how far agent-based models of agriculture have gone on the farm side. All three computational studies look for an equilibrium in a stylised market that does not move in time: none uses a real price path, and none is calibrated to the price farmers receive.</p>
+<p><strong>Algorithmic collusion.</strong> Calvano et al.&nbsp;(2020) show that Q-learning sellers learn prices above the competitive level, sustained by a punishment that lasts a few periods and then returns to cooperation; Klein (2021) finds the same with sequential moves; Assad et al.&nbsp;(2024) find margins rising in German retail gasoline after stations adopted pricing algorithms. Wang et al.&nbsp;(2023, working paper) compare a simple rule with a learner and find the rule often earns more against a learner than another learner would. All of this is on the selling side. Our search found no study of reinforcement-learning buyers, and none where the other side of the market can store the product and wait.</p>
+<p><strong>Evolutionary theory.</strong> Nelson and Winter (1982, 2002) replace maximisation with routines, search and selection (Alchian, 1950; Simon, 1955; Cyert and March, 1963). Kwaśnicki and Kwaśnicka (1992) simulate pricing rules under search and selection in an industry, and Dosi, Fagiolo and Roventini (2010) carry the logic to the whole economy. In game theory, selection becomes the replicator dynamics (Taylor and Jonker, 1978; Weibull, 1995), and learning in games is in Fudenberg and Levine (1998), Erev and Roth (1998) and Watkins and Dayan (1992); Arthur (1991) proposed calibrating such learning agents to behave like people. We found no work that puts routine firms and reinforcement-learning firms under the same selection, with entry and exit.</p>
+<p><strong>Heterogeneous agents in commodities.</strong> Brock and Hommes (1998) and Hommes (2013) lay the base; Westerhoff and Reitz (2005) apply it to US corn, Grosche and Heckelei (2014) estimate it on corn futures by simulated moments, and van Huellen (2019) studies price discovery between futures and cash markets. All explain the futures price, not the price at the farm gate.</p>
+<p><strong>Asymmetric transmission and buying power.</strong> Peltzman (2000) shows that prices rising faster than they fall is the rule, not the exception; the survey of Meyer and von Cramon-Taubadel (2004) finds that literature driven by method, with little theory of why. Singbo and Sossou (2024) find futures-to-cash asymmetry in Quebec grains and relate it to oligopoly. In Brazil, Carvalho and Aguiar (2005) find monopsony power of soybean crushers that grows with idle capacity and with the distance to the port.</p>
+<p><strong>The gap.</strong> We did not find a model that brings together (a) grain procurement as a spatial oligopsony, (b) driven by the real path of the Chicago futures price, (c) with routine buyers and learning buyers under the same selection, with entry and exit, and (d) calibrated and tested out of sample on the price farmers receive. The search covered Consensus, the web, Crossref, RePEc/IDEAS and AgEcon Search, in English, on seven queries; it is not a systematic review, so the claim is that we did not find one, not that none exists. The case contributes on four fronts: it takes the collusion test of Calvano et al.&nbsp;to the buying side, where the seller can store; it asks which kind of buyer selection keeps, the evolutionary version of the comparison of Wang et al.; it offers a behavioural mechanism for asymmetric transmission and checks it on the data; and it ties the computational work of Graubner and co-authors to a real price series.</p>
+</section>
+<section id="the-model" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-model">The model</h2>
+<p>Everything is measured as a share of the CBOT price of the week, F_t, converted to reais per 60 kg bag, so the same model runs in 2001 and in 2025. Each of the 19 markets has n buyer slots.</p>
+<p><strong>What the grain is worth to the buyer.</strong> The netback of market r is the port value less the freight to Paranaguá, n_r = 1 − c0 − φ · km_r / 100, plus a local shock z_rt that follows an AR(1) with persistence ρ_z and standard deviation σ_z (a crushing plant short of grain, a rise in local freight). Buyer i’s margin is m_it = netback − bid, as a share of F_t; its basis relative to CBOT is bid / F_t − 1.</p>
+<p><strong>The farmers.</strong> Farmers split the grain on offer among the buyers by a logit, with storing as the outside option: the share of buyer i is s_i = K_i e^{A_t − m_i/μ} / (1 + Σ_j K_j e^{A_t − m_j/μ}), where K_i is the buyer’s size (its reach: warehouses, trucks, relationships) and μ how much farmers care about the price against everything else that ties them to a buyer. Off the harvest, the farmer is indifferent between storing and selling at the netback; at harvest, with bins full, storing is worth less, and A_t rises by d_h/μ. Storage is what makes the seasonal price (Deaton and Laroque, 1992), and here it is the farmer’s answer to a low bid. The buyer earns s_i · m_i per unit of grain on offer.</p>
+<p><strong>Routine buyers (Nelson and Winter).</strong> A routine is four numbers: a target margin m*, a harvest discount κ, a pass-through β and an adjustment speed λ. Each week the buyer first passes through a share β of the move in its netback, then closes a share λ of the gap to its target:</p>
+<p>b′ = b_{t−1} + β (N_t − N_{t−1}), b_t = b′ + λ (N_t − (m* + κ h_t) F_t − b′),</p>
+<p>where N_t is the netback in reais and h_t marks harvest weeks. It does not optimise. It compares its earnings with an aspiration that follows its own experience, and only when earnings fall below the aspiration does it search (Simon, 1955; Cyert and March, 1963): with probability ρ it either imitates the routine of the most profitable rival in its market or mutates its own routine a little.</p>
+<p><strong>Learning buyers (Q-learning).</strong> A learner picks its margin from 15 points, from 10% below the off-season Nash margin to 10% above the harvest joint-monopsony margin, the grid of Calvano et al.&nbsp;(2020). Its state is whether it is harvest, its own margin last week and the rivals’ mean margin last week (450 states). It keeps a value Q(s, a) for each state and margin, learns from its earnings with rate α = 0.15 and discount γ = 0.95 (Watkins and Dayan, 1992; Sutton and Barto, 2018), and explores with a probability that decays as e^{−4·10⁻⁶ t}. Learners are trained for 5 million weeks in the calibrated market, with the harvest calendar repeating and a still CBOT price, before they meet the real path, as a pricing algorithm would be trained before it is deployed.</p>
+<p><strong>Selection.</strong> Sizes grow with earnings relative to the market average over the last quarter, a discrete replicator dynamic: K_i grows by 2% of its relative excess earnings each week. A buyer whose size falls below 0.2 exits; four weeks later an entrant takes its place, copying the most profitable buyer in that market, its routine or its Q table.</p>
+<p><strong>Where game theory comes in.</strong> In three layers. (1) The one-week game among the buyers of a market is a Bertrand game on the buying side with a logit outside option. Its symmetric Nash margin, m^N = μ/(1 − s^N), and the margin of a joint monopsonist, m^M = μ/(1 − S^M), are the two benchmarks every result is measured against. (2) The game repeats every week. By the folk theorem, a margin above Nash can be sustained by the threat of punishment if buyers are patient; the collusion index of Calvano et al., Δ = (π − π<sup>N)/(π</sup>M − π^N), is 0 at Nash and 1 at joint monopsony, and a forced deviation shows whether rivals punish. (3) Selection is an evolutionary game: who survives, routine or learner. Nelson and Winter differ from classical evolutionary game theory in that a routine is a decision rule, not a strategy in a fixed game, search is deliberate, and no equilibrium is assumed. The full dynamic game, with space, storage and heterogeneous buyers, has no tractable Markov perfect equilibrium; that is the reason for agents. Theory gives the benchmarks and the reading, the agents give the path.</p>
+</section>
+<section id="the-data" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-data">The data</h2>
+<ul>
+<li><strong>Farm-gate prices:</strong> SIMA, the survey of the Paraná state agriculture department (SEAB/DERAL), the price the wholesale market intends to pay for soybeans and corn in each of the 19 regional markets, R$ per 60 kg bag, weekly means of daily quotes, July 2001 to December 2025: 45,395 market-weeks (22,617 for soybeans, 22,778 for corn).</li>
+<li><strong>The world price:</strong> CBOT soybean and corn nearby futures (Yahoo Finance), weekly closes, converted to R$ per bag with the PTAX exchange rate of the Banco Central do Brasil (SGS). Only the derived weekly series is published, never the raw quotes.</li>
+<li><strong>Distance to the port:</strong> coordinates of each market seat from OpenStreetMap (Nominatim), great-circle kilometres to Paranaguá.</li>
+<li><strong>Harvest calendar:</strong> soybeans, weeks 5 to 17 (February to April); corn, weeks 5 to 12 for the summer crop and 24 to 36 for the second crop (June to early September).</li>
+</ul>
+<p>The basis observed here, farm price over CBOT in reais, includes the export premium at Paranaguá, which has no public series that can be republished. The moments below are chosen so that the common premium cancels or is absorbed by the level c0.</p>
+</section>
+<section id="calibration-and-validation" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="calibration-and-validation">Calibration and validation</h2>
+<p><strong>Simulated minimum distance</strong> (Franke and Westerhoff, 2012; Grazzini and Richiardi, 2015). Six parameters, θ = (c0, φ, μ, d_h, ρ_z, σ_z), are chosen so that six moments of the simulated basis match those of the observed one: the mean relative basis; its slope per 100 km from the port; the dispersion across markets; the AR(1) of the local basis (each market less the mean of all markets that week); the standard deviation of its weekly change (weekly means of daily quotes add autocorrelation of their own, Working, 1960, and the simulated series are averaged the same way); and the harvest effect, the within market-year difference between harvest and other weeks. The weights are the inverse of each moment’s variance from a moving-block bootstrap (52-week blocks, 100 draws); each candidate θ is simulated with five seeds and common random numbers, and the objective is corrected for simulation noise, J/(1 + 1/S). The search is differential evolution; a machine-learning surrogate of the objective (Lamperti, Roventini and Sani, 2018) was not needed at six parameters. The number of buyers per market, N, is not observed, so the fit is repeated for N = 2, 3, 4 and 6. Three more moments are kept out of the fit as checks: pass-through of a CBOT change in one and four weeks, and the asymmetry between rises and falls.</p>
+<p><strong>Out of sample.</strong> The fit uses 2001-2018; 2019-2025 is kept for the test, following the validation steps of Fagiolo, Moneta and Windrum (2007). If the fit is poor on any moment, it is reported here.</p>
+<p><strong>Benchmarks before data.</strong> The Q-learning code reproduces Calvano et al.&nbsp;(2020) in their own setting (two sellers, logit demand, the same grid and learning rates): over ten seeds every run converges and Δ averages 0.78 (0.59 to 0.99), against about 0.85 in the paper. The JavaScript model in the app matches the Python model draw for draw, checked in the test suite.</p>
+<p><strong>The fit.</strong> For soybeans the best fit has six buyers per market (J = 12.0, against 15.3 with four, 23.4 with three and 169 with two); for corn, four (J = 0.20, against 0.27 with three, 0.47 with six and 1.86 with two). In corn the objective barely separates three, four and six buyers: N is weakly identified. With the fitted values, freight costs 0.52% (soybeans) and 0.67% (corn) of the CBOT price per 100 km, and the symmetric Nash margin is 1.2% of the CBOT price for soybeans and 2.0% for corn, against 2.0% and 3.0% for a joint monopsonist off-season.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Moment, 2001-2018</th>
+<th style="text-align: right;">Soybeans, data</th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">t</th>
+<th style="text-align: right;">Corn, data</th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">t</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean relative basis</td>
+<td style="text-align: right;">−9.48%</td>
+<td style="text-align: right;">−9.55%</td>
+<td style="text-align: right;">−0.1</td>
+<td style="text-align: right;">−8.91%</td>
+<td style="text-align: right;">−7.92%</td>
+<td style="text-align: right;">0.3</td>
+</tr>
+<tr class="even">
+<td>Slope per 100 km</td>
+<td style="text-align: right;">−0.59%</td>
+<td style="text-align: right;">−0.56%</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">−0.85%</td>
+<td style="text-align: right;">−0.86%</td>
+<td style="text-align: right;">−0.1</td>
+</tr>
+<tr class="odd">
+<td>Dispersion across markets</td>
+<td style="text-align: right;">1.04%</td>
+<td style="text-align: right;">1.09%</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">2.63%</td>
+<td style="text-align: right;">2.68%</td>
+<td style="text-align: right;">0.2</td>
+</tr>
+<tr class="even">
+<td>AR(1) of local basis</td>
+<td style="text-align: right;">0.854</td>
+<td style="text-align: right;">0.906</td>
+<td style="text-align: right;">2.4</td>
+<td style="text-align: right;">0.766</td>
+<td style="text-align: right;">0.756</td>
+<td style="text-align: right;">−0.1</td>
+</tr>
+<tr class="odd">
+<td>Sd of weekly local change</td>
+<td style="text-align: right;">1.21%</td>
+<td style="text-align: right;">1.33%</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">3.35%</td>
+<td style="text-align: right;">3.62%</td>
+<td style="text-align: right;">0.3</td>
+</tr>
+<tr class="even">
+<td>Harvest effect</td>
+<td style="text-align: right;">−2.98%</td>
+<td style="text-align: right;">−1.31%</td>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">−1.13%</td>
+<td style="text-align: right;">−0.85%</td>
+<td style="text-align: right;">0.2</td>
+</tr>
+<tr class="odd">
+<td>Pass-through, 1 week (check)</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">0.91</td>
+<td style="text-align: right;">10.5</td>
+<td style="text-align: right;">0.22</td>
+<td style="text-align: right;">0.91</td>
+<td style="text-align: right;">13.9</td>
+</tr>
+<tr class="even">
+<td>Pass-through, 4 weeks (check)</td>
+<td style="text-align: right;">0.64</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">6.0</td>
+<td style="text-align: right;">0.41</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">13.4</td>
+</tr>
+<tr class="odd">
+<td>Asymmetry, rises minus falls (check)</td>
+<td style="text-align: right;">0.16</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">−1.3</td>
+<td style="text-align: right;">−0.25</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">1.4</td>
+</tr>
+</tbody>
+</table>
+<p>t is the gap over the bootstrap standard error of the observed moment. Corn matches all six targets; soybeans match four and miss two: the model’s local basis is more persistent than the data and its harvest discount is less than half the observed one. The checks fail as expected: in the data a CBOT move reaches the farm price by half (soybeans) or a fifth (corn) in the first week, because the export premium at Paranaguá absorbs much of it; the model, with the premium fixed, passes almost all of it. On asymmetry there is little to explain: in the data the pass-through of rises less that of falls is 0.16 for soybeans and −0.25 for corn, neither distinguishable from zero (standard errors 0.12 and 0.20), and the model gives about zero.</p>
+<p><strong>Out of sample, 2019-2025.</strong> The basis was narrower in 2019-2025 than the model, fitted on 2001-2018, predicts (soybeans −6.0% observed against −9.8%, t = −2.4; corn −2.6% against −7.5%, t = −1.4). The freight slope holds for soybeans (t = −0.8) and not for corn, whose observed slope almost vanished (−0.02% per 100 km, t = −2.3). What fails is local volatility: in 2019-2025 the weekly change of the local basis fell to less than half its earlier size (soybeans 0.56% against 1.21%; corn 1.18% against 3.35%), and the model, fitted on 2001-2018, keeps the old volatility (t = 28 and 34). For corn the persistence of local shocks also rose (AR(1) 0.94 against 0.77), which the model misses (t = −20). Something changed in the local markets, or in how SIMA records them, after 2018; the model does not know it.</p>
+</section>
+<section id="results" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="results">Results</h2>
+<p>Each experiment starts from the calibrated market, runs the real CBOT path of 2001-2025 with selection on, and is repeated over three seeds; learners are first trained for 5 million weeks in the calibrated market, with the harvest calendar repeating and the CBOT price still. Basis is the farm price relative to CBOT; one percentage point of the CBOT price is about R$ 1.28 per bag of soybeans and R$ 0.58 per bag of corn at 2025 prices. Δ is computed on profits averaged over the 25 years, as in Calvano et al.</p>
+<p><strong>1. Learning buyers do not collude; they pay farmers more.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Buyers who learn</th>
+<th style="text-align: right;">Soybeans: Δ</th>
+<th style="text-align: right;">Profit / Nash</th>
+<th style="text-align: right;">Farm basis</th>
+<th style="text-align: right;">Corn: Δ</th>
+<th style="text-align: right;">Profit / Nash</th>
+<th style="text-align: right;">Farm basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>None (all routines)</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">1.14</td>
+<td style="text-align: right;">−9.67%</td>
+<td style="text-align: right;">−0.22</td>
+<td style="text-align: right;">0.81</td>
+<td style="text-align: right;">−7.76%</td>
+</tr>
+<tr class="even">
+<td>One</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">−9.63%</td>
+<td style="text-align: right;">0.19</td>
+<td style="text-align: right;">1.17</td>
+<td style="text-align: right;">−7.31%</td>
+</tr>
+<tr class="odd">
+<td>Half</td>
+<td style="text-align: right;">0.02</td>
+<td style="text-align: right;">1.09</td>
+<td style="text-align: right;">−9.08%</td>
+<td style="text-align: right;">0.23</td>
+<td style="text-align: right;">1.20</td>
+<td style="text-align: right;">−6.83%</td>
+</tr>
+<tr class="even">
+<td>All</td>
+<td style="text-align: right;">−0.04</td>
+<td style="text-align: right;">0.84</td>
+<td style="text-align: right;">−8.56%</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">1.04</td>
+<td style="text-align: right;">−6.09%</td>
+</tr>
+</tbody>
+</table>
+<p>(Half is three of six buyers for soybeans and two of four for corn.) When every buyer learns, they end at the competitive benchmark: Δ of −0.04 (soybeans) and 0.04 (corn), against 0.78 for the same algorithm in the selling game of Calvano et al., and every learner converges. The farm basis narrows by 1.1 points of the CBOT price for soybeans (about R$ 1.40 per bag) and 1.7 points for corn (about R$ 1.00 per bag) against a market of routines. Mixed markets earn more than Nash, most of it at harvest: a learner among routines exploits their slow, rule-bound bids. Three things separate this market from the selling game where learners collude: more rivals (four to six, against two), a state that changes with the harvest, and farmers who can store.</p>
+<p><strong>2. No punishment.</strong> In each market, one learner was made to bid its most profitable deviation for one week, off-season, and the same market was run without it. With all buyers learning, in soybeans the deviation is what every learner already bids in all 19 markets: they sit on their one-week best response, which is the Nash behaviour, so there is nothing to punish. In corn, in the 9 markets where the deviation changes the bid, rivals’ margins over the next eight weeks are 0.03 points of the CBOT price lower than without it, 1.5% of the Nash margin: no punishment. With one learner among routines, the soybean routines lower their margins by 0.15 points over the next eight weeks, and the corn routines raise them by 0.03. The soybean answer is not a threat carried out: the deviation takes volume from the routines, their earnings fall below aspiration, and some of them search and copy the higher bid, which is how satisficing rules compete.</p>
+<p><strong>3. Selection hands the market to learners, but history looks like routines.</strong> One learner among six soybean buyers ends 2025 with 62% of the size of its market; among four corn buyers, 72%; with two or more, learners hold 87% to 100%. Yet the weekly mean basis of the routine market follows the observed one with a correlation of 0.35 (soybeans) and 0.23 (corn), and the learners’ market with 0.04 and 0.03. Routines pass CBOT moves through with a lag, so the basis widens when CBOT jumps and narrows when it falls, as in the data; learners set a margin as a share of CBOT and keep the basis flat. Either learning buyers were not there in 2001-2025, or something else keeps them from taking over.</p>
+<p><strong>4. Routines find the harvest discount; learners do not.</strong> Routine buyers start with a harvest discount κ of 1.1% (soybeans) and 1.4% (corn) of the CBOT price; by 2006 selection and imitation have raised it to 2.1% and 2.8%, and it stays near 2.5% and 3.3% to 2025. That is far above what competition alone would give (the Nash margin rises at harvest by 0.08 and 0.29 points) and close to the observed harvest effect of soybeans (−3.0%). Learners keep almost no harvest discount (−0.03 and −0.6 points). The harvest discount in the data is what routines that imitate the most profitable rival arrive at, not what competition predicts.</p>
+<p><strong>5. Storage and freight.</strong> In the routine market, halving the loss of value of storing at harvest (d_h × 0.5, more and cheaper bins) cuts the harvest discount from 1.3 to 0.8 points of the CBOT price for soybeans and from 1.0 to 0.2 for corn. Cutting freight by 30% narrows the basis by 0.8 points for soybeans and 0.9 for corn, and twice as much for corn in the markets farther than the median from the port (1.7 points). With all buyers learning, freight matters the same and storage almost not at all, since they keep no harvest discount to cut.</p>
+</section>
+<section id="limits" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limits">Limits</h2>
+<p>N, the number of buyers in each market, is not observed: the model is fitted for several values and the results are shown for the best, with the others in the app. The export premium at Paranaguá is not observed, so the model’s pass-through of a CBOT change is close to one while the observed one is about half: the premium absorbs part of every CBOT move, and a model without it cannot reproduce that; it is reported, not tuned away. The model’s local shock is linear; the band within which markets drift apart without trade, measured in the <a href="grain-basis-forecasting.html">basis forecasting case</a> with the threshold model of Balke and Fomby (1997), is not in it, nor is the forecasting of the basis itself (Sanders and Manfredo, 2006). SIMA is the price the wholesale market intends to pay, surveyed by the state, not a record of trades. Space enters through freight to the port and the buyers’ logit, not through farmers placed on a map. Learners are trained in a still market and keep learning on the real path, but they do not explore again. Every result about collusion is about simulated buyers: it says what such buyers can learn, not what any real buyer does.</p>
+</section>
+<section id="applied-to-your-business" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="applied-to-your-business">Applied to your business</h2>
+<p>For a cooperative, a trading company or a crusher, the same model runs on your own markets: your competitors’ reach, your freight, your harvest calendar. It tells you how far your basis is from the competitive benchmark of your market and what a rule, or a pricing algorithm, would do to your share over a season before you deploy it. For a regulator or a farmers’ association, it is a way to ask whether a basis is wider than competition explains. It begins with the <a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.</p>
+</section>
+<section id="code" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/evolutionary-grain-pricing">github.com/rhozon/evolutionary-grain-pricing</a>
+</p>
+<p>With Python 3.11 or later and Node 18 or later:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev,fetch]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> egp.cli data ~/data/grain-basis/work/panel.parquet   <span class="co"># SIMA panel from the grain-basis case</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> egp.cli observed soy <span class="kw">&amp;&amp;</span> <span class="ex">python</span> <span class="at">-m</span> egp.cli observed corn</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> 2 3 4 6<span class="kw">;</span> <span class="cf">do</span> <span class="ex">python</span> <span class="at">-m</span> egp.cli fit soy <span class="va">$n</span><span class="kw">;</span> <span class="ex">python</span> <span class="at">-m</span> egp.cli fit corn <span class="va">$n</span><span class="kw">;</span> <span class="cf">done</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> egp.cli calvano</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> egp.cli experiments soy <span class="kw">&amp;&amp;</span> <span class="ex">python</span> <span class="at">-m</span> egp.cli experiments corn</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> egp.export</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span>                     <span class="co"># Python, and the page's JavaScript against it</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The suite has <strong>47 tests</strong>: the logit shares, Nash and joint-monopsony margins against closed forms; the moments and their bootstrap; the market run in chunks equal to one run; routines settling near Nash in a still market; extinction and re-entry; the Calvano benchmark; pretraining and the collusion index; the experiments; and the JavaScript model against Python, draw for draw. CI runs them on every push.</p>
+</section>
+<section id="try-it" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="try-it">Try it</h2>
+<p>Run the market week by week on the real CBOT path and watch each buyer’s bid, share and size; open a buyer’s head and see its routine or its Q table decide; follow selection over 25 years; force a buyer to pay more for one week and see whether its rivals punish it; and take a buyer’s place yourself, in your browser.</p>
+<link rel="stylesheet" href="../assets/case25/sim.css?v=3">
+<div id="egp-app" data-src="../assets/case25/data.json?v=3"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case25/core.js?v=3"></script>
+<script src="../assets/case25/sim.js?v=3"></script>
+</section>
+<section id="references" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Data: SEAB/DERAL, Sistema de Informação de Mercado Agrícola (SIMA), historical daily quotes (Fonte: SEAB/DERAL); Banco Central do Brasil, SGS, PTAX (ODbL); CBOT soybean and corn nearby futures from Yahoo Finance, of which only derived weekly series in R$ per bag are published; market seat coordinates from OpenStreetMap (Nominatim), © OpenStreetMap contributors, ODbL.</p>
+<ul>
+<li>Alchian, A. A. (1950). Uncertainty, Evolution, and Economic Theory. <em>Journal of Political Economy</em>, 58(3), 211-221. <a href="https://doi.org/10.1086/256940">doi:10.1086/256940</a></li>
+<li>Arthur, W. B. (1991). Designing Economic Agents that Act like Human Agents: A Behavioral Approach to Bounded Rationality. <em>American Economic Review</em>, 81(2), 353-359. <a href="https://ideas.repec.org/a/aea/aecrev/v81y1991i2p353-59.html">RePEc</a></li>
+<li>Assad, S., Clark, R., Ershov, D. and Xu, L. (2024). Algorithmic Pricing and Competition: Empirical Evidence from the German Retail Gasoline Market. <em>Journal of Political Economy</em>, 132(3), 723-771. <a href="https://doi.org/10.1086/726906">doi:10.1086/726906</a></li>
+<li>Balke, N. S. and Fomby, T. B. (1997). Threshold Cointegration. <em>International Economic Review</em>, 38(3), 627-645. <a href="https://doi.org/10.2307/2527284">doi:10.2307/2527284</a></li>
+<li>Brock, W. A. and Hommes, C. H. (1998). Heterogeneous beliefs and routes to chaos in a simple asset pricing model. <em>Journal of Economic Dynamics and Control</em>, 22(8-9), 1235-1274. <a href="https://doi.org/10.1016/S0165-1889(98)00011-6">doi:10.1016/S0165-1889(98)00011-6</a></li>
+<li>Calvano, E., Calzolari, G., Denicolò, V. and Pastorello, S. (2020). Artificial Intelligence, Algorithmic Pricing, and Collusion. <em>American Economic Review</em>, 110(10), 3267-3297. <a href="https://doi.org/10.1257/aer.20190623">doi:10.1257/aer.20190623</a></li>
+<li>Carvalho, L. H. de and Aguiar, D. R. D. de (2005). Concentração de mercado e poder de monopsônio na indústria brasileira de esmagamento de soja. <em>Revista de Economia e Agronegócio</em>, 3(3), 1-25. <a href="https://ideas.repec.org/a/ags/rdeeag/56728.html">RePEc</a></li>
+<li>Cyert, R. M. and March, J. G. (1963). <em>A Behavioral Theory of the Firm</em>. Englewood Cliffs, NJ: Prentice-Hall.</li>
+<li>Deaton, A. and Laroque, G. (1992). On the Behaviour of Commodity Prices. <em>The Review of Economic Studies</em>, 59(1), 1-23. <a href="https://doi.org/10.2307/2297923">doi:10.2307/2297923</a></li>
+<li>Dosi, G., Fagiolo, G. and Roventini, A. (2010). Schumpeter meeting Keynes: A policy-friendly model of endogenous growth and business cycles. <em>Journal of Economic Dynamics and Control</em>, 34(9), 1748-1767. <a href="https://doi.org/10.1016/j.jedc.2010.06.018">doi:10.1016/j.jedc.2010.06.018</a></li>
+<li>Erev, I. and Roth, A. E. (1998). Predicting How People Play Games: Reinforcement Learning in Experimental Games with Unique, Mixed Strategy Equilibria. <em>American Economic Review</em>, 88(4), 848-881. <a href="https://ideas.repec.org/a/aea/aecrev/v88y1998i4p848-81.html">RePEc</a></li>
+<li>Fagiolo, G., Moneta, A. and Windrum, P. (2007). A Critical Guide to Empirical Validation of Agent-Based Models in Economics: Methodologies, Procedures, and Open Problems. <em>Computational Economics</em>, 30(3), 195-226. <a href="https://doi.org/10.1007/s10614-007-9104-4">doi:10.1007/s10614-007-9104-4</a></li>
+<li>Franke, R. and Westerhoff, F. (2012). Structural stochastic volatility in asset pricing dynamics: Estimation and model contest. <em>Journal of Economic Dynamics and Control</em>, 36(8), 1193-1211. <a href="https://doi.org/10.1016/j.jedc.2011.10.004">doi:10.1016/j.jedc.2011.10.004</a></li>
+<li>Fudenberg, D. and Levine, D. K. (1998). <em>The Theory of Learning in Games</em>. Cambridge, MA: MIT Press.</li>
+<li>Graubner, M., Balmann, A. and Sexton, R. J. (2011). Spatial Price Discrimination in Agricultural Product Procurement Markets: A Computational Economics Approach. <em>American Journal of Agricultural Economics</em>, 93(4), 949-967. <a href="https://doi.org/10.1093/ajae/aar035">doi:10.1093/ajae/aar035</a></li>
+<li>Graubner, M. and Sexton, R. J. (2023). More competitive than you think? Pricing and location of processing firms in agricultural markets. <em>American Journal of Agricultural Economics</em>, 105(3), 784-808. <a href="https://doi.org/10.1111/ajae.12336">doi:10.1111/ajae.12336</a></li>
+<li>Grazzini, J. and Richiardi, M. (2015). Estimation of ergodic agent-based models by simulated minimum distance. <em>Journal of Economic Dynamics and Control</em>, 51, 148-165. <a href="https://doi.org/10.1016/j.jedc.2014.10.006">doi:10.1016/j.jedc.2014.10.006</a></li>
+<li>Grosche, S. and Heckelei, T. (2014). Price dynamics and financialization effects in corn futures markets with heterogeneous traders. Discussion Paper, Institute for Food and Resource Economics, University of Bonn. <a href="https://ageconsearch.umn.edu/record/172077">AgEcon Search</a></li>
+<li>Happe, K., Kellermann, K. and Balmann, A. (2006). Agent-based Analysis of Agricultural Policies: an Illustration of the Agricultural Policy Simulator AgriPoliS, its Adaptation and Behavior. <em>Ecology and Society</em>, 11(1), 49. <a href="https://doi.org/10.5751/ES-01741-110149">doi:10.5751/ES-01741-110149</a></li>
+<li>Hommes, C. (2013). <em>Behavioral Rationality and Heterogeneous Expectations in Complex Economic Systems</em>. Cambridge: Cambridge University Press. <a href="https://doi.org/10.1017/CBO9781139094276">doi:10.1017/CBO9781139094276</a></li>
+<li>Khalili, H. (2024). Deep Learning Pricing of Processing Firms in Agricultural Markets. <em>Agriculture</em>, 14(5), 712. <a href="https://doi.org/10.3390/agriculture14050712">doi:10.3390/agriculture14050712</a></li>
+<li>Klein, T. (2021). Autonomous algorithmic collusion: Q-learning under sequential pricing. <em>The RAND Journal of Economics</em>, 52(3), 538-558. <a href="https://doi.org/10.1111/1756-2171.12383">doi:10.1111/1756-2171.12383</a></li>
+<li>Kwaśnicki, W. and Kwaśnicka, H. (1992). Market, innovation, competition: An evolutionary model of industrial dynamics. <em>Journal of Economic Behavior &amp; Organization</em>, 19(3), 343-368. <a href="https://doi.org/10.1016/0167-2681(92)90042-A">doi:10.1016/0167-2681(92)90042-A</a></li>
+<li>Lamperti, F., Roventini, A. and Sani, A. (2018). Agent-based model calibration using machine learning surrogates. <em>Journal of Economic Dynamics and Control</em>, 90, 366-389. <a href="https://doi.org/10.1016/j.jedc.2018.03.011">doi:10.1016/j.jedc.2018.03.011</a></li>
+<li>Meyer, J. and von Cramon-Taubadel, S. (2004). Asymmetric Price Transmission: A Survey. <em>Journal of Agricultural Economics</em>, 55(3), 581-611. <a href="https://doi.org/10.1111/j.1477-9552.2004.tb00116.x">doi:10.1111/j.1477-9552.2004.tb00116.x</a></li>
+<li>Nelson, R. R. and Winter, S. G. (1982). <em>An Evolutionary Theory of Economic Change</em>. Cambridge, MA: Belknap Press of Harvard University Press.</li>
+<li>Nelson, R. R. and Winter, S. G. (2002). Evolutionary Theorizing in Economics. <em>Journal of Economic Perspectives</em>, 16(2), 23-46. <a href="https://doi.org/10.1257/0895330027247">doi:10.1257/0895330027247</a></li>
+<li>Peltzman, S. (2000). Prices Rise Faster than They Fall. <em>Journal of Political Economy</em>, 108(3), 466-502. <a href="https://doi.org/10.1086/262126">doi:10.1086/262126</a></li>
+<li>Sanders, D. R. and Manfredo, M. R. (2006). Forecasting Basis Levels in the Soybean Complex: A Comparison of Time Series Methods. <em>Journal of Agricultural and Applied Economics</em>, 38(3), 513-523. <a href="https://doi.org/10.1017/S1074070800022586">doi:10.1017/S1074070800022586</a></li>
+<li>Sexton, R. J. (2013). Market Power, Misconceptions, and Modern Agricultural Markets. <em>American Journal of Agricultural Economics</em>, 95(2), 209-219. <a href="https://doi.org/10.1093/ajae/aas102">doi:10.1093/ajae/aas102</a></li>
+<li>Simon, H. A. (1955). A Behavioral Model of Rational Choice. <em>The Quarterly Journal of Economics</em>, 69(1), 99-118. <a href="https://doi.org/10.2307/1884852">doi:10.2307/1884852</a></li>
+<li>Singbo, A. and Sossou, D. (2024). Asymmetric spot-futures prices adjustments in Quebec grain markets. <em>Canadian Journal of Agricultural Economics</em>, 72(3), 347-363. <a href="https://doi.org/10.1111/cjag.12370">doi:10.1111/cjag.12370</a></li>
+<li>Sutton, R. S. and Barto, A. G. (2018). <em>Reinforcement Learning: An Introduction</em> (2nd ed.). Cambridge, MA: MIT Press.</li>
+<li>Taylor, P. D. and Jonker, L. B. (1978). Evolutionary stable strategies and game dynamics. <em>Mathematical Biosciences</em>, 40(1-2), 145-156. <a href="https://doi.org/10.1016/0025-5564(78)90077-9">doi:10.1016/0025-5564(78)90077-9</a></li>
+<li>van Huellen, S. (2019). Price discovery in commodity futures and cash markets with heterogeneous agents. <em>Journal of International Money and Finance</em>, 95, 1-13. <a href="https://doi.org/10.1016/j.jimonfin.2019.03.003">doi:10.1016/j.jimonfin.2019.03.003</a></li>
+<li>Wang, Q., Huang, Y., Singh, P. V. and Srinivasan, K. (2023). Algorithms, Artificial Intelligence, and Simple Rule-Based Pricing. Working paper, SSRN. <a href="https://papers.ssrn.com/abstract=4144905">SSRN 4144905</a></li>
+<li>Watkins, C. J. C. H. and Dayan, P. (1992). Q-learning. <em>Machine Learning</em>, 8(3-4), 279-292. <a href="https://doi.org/10.1023/A:1022676722315">doi:10.1023/A:1022676722315</a></li>
+<li>Weibull, J. W. (1995). <em>Evolutionary Game Theory</em>. Cambridge, MA: MIT Press.</li>
+<li>Westerhoff, F. and Reitz, S. (2005). Commodity price dynamics and the nonlinear market impact of technical traders: empirical evidence for the US corn market. <em>Physica A</em>, 349(3-4), 641-648. <a href="https://doi.org/10.1016/j.physa.2004.11.015">doi:10.1016/j.physa.2004.11.015</a></li>
+<li>Working, H. (1960). Note on the Correlation of First Differences of Averages in a Random Chain. <em>Econometrica</em>, 28(4), 916-918. <a href="https://doi.org/10.2307/1907574">doi:10.2307/1907574</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrician &amp; Data Scientist · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

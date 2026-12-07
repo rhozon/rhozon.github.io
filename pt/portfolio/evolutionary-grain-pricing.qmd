@@ -1,0 +1,413 @@
+---
+title: ""
+pagetitle: "Quem Dá o Preço ao Produtor de Grãos? Rotinas, Seleção e Aprendizado por Reforço — Estudo de Caso"
+description: "Compradores de soja e milho nas 19 praças do Paraná decidem toda semana o preço que pagam, contra a trajetória real da CBOT, 2001-2025. Compradores de rotina (Nelson e Winter) e compradores com Q-learning competem sob a mesma seleção; o modelo é calibrado por distância mínima simulada no basis observado ao produtor e testado fora da amostra, com um app que roda as decisões dos compradores no navegador."
+toc: false
+lang: pt-BR
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Estudo de Caso 25 · No ar, 7 de dezembro de 2026</div>
+# Quem Dá o Preço ao Produtor de Grãos? Rotinas, Seleção e Aprendizado por Reforço
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Economia evolucionária · Modelo baseado em agentes · Q-learning · Oligopsônio logit · Réguas de Nash e de monopsônio conjunto · Seleção por replicador · Distância mínima simulada · Validação fora da amostra · Numba · JavaScript · 47 testes
+</p>
+:::
+
+::: {.rh-section}
+## A pergunta de negócio
+
+Ninguém dá o preço da soja em Chicago: ele sai do pregão. O preço que o produtor do Paraná recebe, esse
+sim, alguém decide toda semana: o comprador local (cerealista, cooperativa, esmagadora, trading), que pega
+quanto o grão vale no porto e decide quanto a menos oferecer. Essa diferença, o basis, é a decisão de
+preço do comprador, e ela passa dinheiro do produtor para o comprador, ou de volta, em toda semana de toda
+safra.
+
+Daí saem três perguntas. Compradores que disputam o mesmo grão sobem o lance até o preço competitivo, ou o
+basis fica mais largo, à custa do produtor, sem que ninguém combine nada? Se alguns compradores deixam um
+algoritmo de aprendizado definir o lance, como o software de precificação já faz no varejo, eles aprendem
+a pagar menos, assim como algoritmos que vendem já se mostraram capazes de aprender a cobrar mais? E em 25
+anos de preços reais, que tipo de comprador o mercado mantém: o que segue uma regra de bolso e só a muda
+quando o lucro cai, ou o que aprende?
+
+Este case responde com um modelo dos compradores, rodado na trajetória real da CBOT de 2001-2025 e
+calibrado nos preços que os produtores receberam nas 19 praças do Paraná. É um case de portfólio escrito
+com o cuidado de um artigo, não um artigo revisado por pares. Mostra um método; não diz nada sobre a
+conduta de nenhuma empresa real. As mesmas praças são medidas no
+[case de previsão do basis](grain-basis-forecasting.html).
+:::
+
+::: {.rh-section}
+## O que a literatura tem, e o que falta
+
+**Compra de produto agrícola no espaço, por computação.** Graubner, Balmann e Sexton (2011) deixam um
+algoritmo genético achar a política de preço de processadores que compram de produtores espalhados no
+espaço; a política que sai discrimina pela distância, em vez do preço uniforme que a teoria costuma supor.
+Graubner e Sexton (2023) escolhem juntos localização e preço e acham esses mercados mais competitivos do
+que a literatura pensava; Khalili (2024) acha que empresas com aprendizado por reforço profundo terminam
+perto do equilíbrio de Nash. Sexton (2013) explica por que o oligopsônio espacial é a estrutura natural da
+compra agrícola, e o AgriPoliS (Happe, Kellermann e Balmann, 2006) mostra até onde os modelos baseados em
+agentes da agricultura chegaram do lado da fazenda. Os três estudos computacionais procuram um equilíbrio
+num mercado estilizado e parado no tempo: nenhum usa uma trajetória real de preço, e nenhum é calibrado no
+preço que o produtor recebe.
+
+**Colusão por algoritmo.** Calvano et al. (2020) mostram que vendedores com Q-learning aprendem preços
+acima do competitivo, sustentados por uma punição que dura alguns períodos e depois volta à cooperação;
+Klein (2021) acha o mesmo com jogadas sequenciais; Assad et al. (2024) acham margens subindo no varejo de
+gasolina alemão depois que os postos adotaram algoritmos de preço. Wang et al. (2023, working paper)
+comparam uma regra simples com um aprendiz e acham que a regra muitas vezes ganha mais contra um aprendiz
+do que outro aprendiz ganharia. Tudo isso está do lado de quem vende. A busca não achou estudo de
+compradores com aprendizado por reforço, nem caso em que o outro lado do mercado pode guardar o produto e
+esperar.
+
+**Teoria evolucionária.** Nelson e Winter (1982, 2002) põem rotina, busca e seleção no lugar da
+maximização (Alchian, 1950; Simon, 1955; Cyert e March, 1963). Kwaśnicki e Kwaśnicka (1992) simulam regras
+de preço sob busca e seleção numa indústria, e Dosi, Fagiolo e Roventini (2010) levam a lógica à economia
+inteira. Na teoria dos jogos, a seleção vira a dinâmica do replicador (Taylor e Jonker, 1978; Weibull,
+1995), e o aprendizado em jogos está em Fudenberg e Levine (1998), Erev e Roth (1998) e Watkins e Dayan
+(1992); Arthur (1991) propôs calibrar esses agentes que aprendem para que se comportem como pessoas. Não
+achamos trabalho que ponha empresas de rotina e empresas com aprendizado por reforço sob a mesma seleção,
+com entrada e saída.
+
+**Agentes heterogêneos em commodities.** Brock e Hommes (1998) e Hommes (2013) dão a base; Westerhoff e
+Reitz (2005) aplicam ao milho nos EUA, Grosche e Heckelei (2014) estimam no futuro de milho por momentos
+simulados, e van Huellen (2019) estuda a descoberta de preço entre futuro e físico. Todos explicam o preço
+do futuro, não o preço na porteira.
+
+**Transmissão assimétrica e poder de compra.** Peltzman (2000) mostra que preço subir mais rápido do que
+cai é a regra, não a exceção; a revisão de Meyer e von Cramon-Taubadel (2004) acha essa literatura guiada
+pelo método, com pouca teoria do porquê. Singbo e Sossou (2024) acham assimetria do futuro para o físico
+nos grãos de Quebec e a ligam ao oligopólio. No Brasil, Carvalho e Aguiar (2005) acham poder de
+monopsônio das esmagadoras de soja que cresce com a capacidade ociosa e com a distância até o porto.
+
+**A lacuna.** Não encontramos um modelo que junte (a) a compra de grão como oligopsônio espacial, (b)
+movida pela trajetória real do futuro de Chicago, (c) com compradores de rotina e compradores que aprendem
+sob a mesma seleção, com entrada e saída, e (d) calibrado e testado fora da amostra no preço que o
+produtor recebe. A busca cobriu Consensus, a web, Crossref, RePEc/IDEAS e AgEcon Search, em inglês, em
+sete consultas; não é uma revisão sistemática, então a afirmação é que não encontramos, não que não
+exista. O case contribui em quatro frentes: leva o teste de colusão de Calvano et al. para o lado da
+compra, onde o vendedor pode guardar; pergunta que tipo de comprador a seleção mantém, a versão
+evolucionária da comparação de Wang et al.; oferece um mecanismo de comportamento para a transmissão
+assimétrica e o confere nos dados; e liga o trabalho computacional de Graubner e coautores a uma série
+real de preços.
+:::
+
+::: {.rh-section}
+## O modelo
+
+Tudo é medido como fração do preço CBOT da semana, F_t, convertido em reais por saca de 60 kg, de modo que
+o mesmo modelo roda em 2001 e em 2025. Cada uma das 19 praças tem n vagas de comprador.
+
+**Quanto o grão vale para o comprador.** O netback da praça r é o valor no porto menos o frete até
+Paranaguá, n_r = 1 − c0 − φ · km_r / 100, mais um choque local z_rt que segue um AR(1) com persistência
+ρ_z e desvio-padrão σ_z (uma esmagadora com falta de grão, uma alta do frete local). A margem do
+comprador i é m_it = netback − lance, como fração de F_t; seu basis relativo à CBOT é lance / F_t − 1.
+
+**Os produtores.** Os produtores dividem o grão ofertado entre os compradores por um logit, com guardar o
+grão como opção de fora: a fatia do comprador i é s_i = K_i e^{A_t − m_i/μ} / (1 + Σ_j K_j e^{A_t − m_j/μ}),
+em que K_i é o tamanho do comprador (seu alcance: armazéns, caminhões, relacionamento) e μ mede quanto o
+produtor liga para o preço contra tudo o mais que o prende a um comprador. Fora da safra, o produtor fica
+indiferente entre guardar e vender pelo netback; na safra, com o silo cheio, guardar vale menos, e A_t
+sobe d_h/μ. A armazenagem é o que forma o preço sazonal (Deaton e Laroque, 1992), e aqui ela é a resposta
+do produtor a um lance baixo. O comprador ganha s_i · m_i por unidade de grão ofertado.
+
+**Compradores de rotina (Nelson e Winter).** Uma rotina são quatro números: uma margem-alvo m*, um
+desconto de safra κ, um repasse β e uma velocidade de ajuste λ. Toda semana o comprador primeiro repassa
+uma fração β da variação do seu netback e depois fecha uma fração λ da distância até o alvo:
+
+b′ = b_{t−1} + β (N_t − N_{t−1}),  b_t = b′ + λ (N_t − (m* + κ h_t) F_t − b′),
+
+em que N_t é o netback em reais e h_t marca as semanas de safra. Ele não otimiza. Compara o ganho com uma
+aspiração que segue a própria experiência, e só quando o ganho cai abaixo da aspiração é que busca (Simon,
+1955; Cyert e March, 1963): com probabilidade ρ, ou imita a rotina do rival mais lucrativo da praça, ou
+muda um pouco a própria rotina.
+
+**Compradores que aprendem (Q-learning).** O aprendiz escolhe a margem entre 15 pontos, de 10% abaixo da
+margem de Nash fora da safra a 10% acima da margem de monopsônio conjunto na safra, a grade de Calvano et
+al. (2020). Seu estado é se é safra, a própria margem na semana anterior e a margem média dos rivais na
+semana anterior (450 estados). Guarda um valor Q(s, a) para cada estado e margem, aprende com o próprio
+ganho com taxa α = 0,15 e desconto γ = 0,95 (Watkins e Dayan, 1992; Sutton e Barto, 2018), e explora com
+probabilidade que cai como e^{−4·10⁻⁶ t}. Os aprendizes treinam por 5 milhões de semanas no mercado
+calibrado, com o calendário da safra se repetindo e o preço CBOT parado, antes de encontrar a trajetória real, como um algoritmo de preço seria
+treinado antes de ir para produção.
+
+**Seleção.** O tamanho cresce com o ganho relativo à média da praça no último trimestre, uma dinâmica de
+replicador discreta: K_i cresce 2% do seu excesso relativo de ganho a cada semana. Um comprador cujo
+tamanho cai abaixo de 0,2 sai; quatro semanas depois um entrante ocupa a vaga, copiando o comprador mais
+lucrativo daquela praça, sua rotina ou sua tabela Q.
+
+**Onde entra a teoria dos jogos.** Em três camadas. (1) O jogo de uma semana entre os compradores de uma
+praça é um Bertrand do lado da compra, com opção de fora logit. A margem de Nash simétrica,
+m^N = μ/(1 − s^N), e a margem de um monopsonista conjunto, m^M = μ/(1 − S^M), são as duas réguas contra as
+quais todo resultado é medido. (2) O jogo se repete toda semana. Pelo teorema folk, uma margem acima de
+Nash pode se sustentar pela ameaça de punição se os compradores forem pacientes; o índice de colusão de
+Calvano et al., Δ = (π − π^N)/(π^M − π^N), vale 0 em Nash e 1 no monopsônio conjunto, e um desvio forçado
+mostra se os rivais punem. (3) A seleção é um jogo evolucionário: quem sobrevive, rotina ou aprendiz.
+Nelson e Winter diferem da teoria evolucionária dos jogos clássica porque a rotina é uma regra de decisão,
+não uma estratégia num jogo fixo, a busca é deliberada e nenhum equilíbrio é suposto. O jogo dinâmico
+completo, com espaço, estoque e compradores diferentes, não tem equilíbrio de Markov perfeito tratável; é
+por isso que se usam agentes. A teoria dá as réguas e a leitura, os agentes dão a trajetória.
+:::
+
+::: {.rh-section}
+## Os dados
+
+* **Preço ao produtor:** SIMA, a pesquisa da Secretaria da Agricultura do Paraná (SEAB/DERAL), o preço que
+  o atacado pretende pagar pela soja e pelo milho em cada uma das 19 praças, R$ por saca de 60 kg, médias
+  semanais das cotações diárias, julho de 2001 a dezembro de 2025: 45.395 semanas-praça (22.617 de soja, 22.778 de milho).
+* **O preço mundial:** futuros de soja e milho da CBOT, primeiro vencimento (Yahoo Finance), fechamento
+  semanal, convertidos em R$ por saca pela PTAX do Banco Central do Brasil (SGS). Só a série semanal
+  derivada é publicada, nunca as cotações brutas.
+* **Distância até o porto:** coordenadas da sede de cada praça no OpenStreetMap (Nominatim), quilômetros em
+  linha reta até Paranaguá.
+* **Calendário da safra:** soja, semanas 5 a 17 (fevereiro a abril); milho, semanas 5 a 12 da safra de
+  verão e 24 a 36 da segunda safra (junho ao início de setembro).
+
+O basis observado aqui, preço ao produtor menos CBOT em reais, inclui o prêmio de exportação em
+Paranaguá, que não tem série pública que se possa republicar. Os momentos abaixo foram escolhidos para que
+o prêmio comum se cancele ou fique absorvido pelo nível c0.
+:::
+
+::: {.rh-section}
+## Calibração e validação
+
+**Distância mínima simulada** (Franke e Westerhoff, 2012; Grazzini e Richiardi, 2015). Seis parâmetros,
+θ = (c0, φ, μ, d_h, ρ_z, σ_z), são escolhidos para que seis momentos do basis simulado batam com os do
+observado: o basis relativo médio; sua inclinação a cada 100 km do porto; a dispersão entre praças; o
+AR(1) do basis local (cada praça menos a média de todas na semana); o desvio-padrão da sua variação
+semanal (médias semanais de cotações diárias criam autocorrelação própria, Working, 1960, e as séries
+simuladas passam pela mesma média); e o efeito safra, a diferença dentro de praça e ano entre semanas de
+safra e as demais. Os pesos são o inverso da variância de cada momento num bootstrap de blocos móveis
+(blocos de 52 semanas, 100 sorteios); cada θ candidato é simulado com cinco sementes e números aleatórios
+comuns, e o objetivo é corrigido pelo ruído da simulação, J/(1 + 1/S). A busca é por evolução
+diferencial; um substituto do objetivo por aprendizado de máquina (Lamperti, Roventini e Sani, 2018) não
+foi necessário com seis parâmetros. O número de compradores por praça, N, não é observado, então o ajuste
+se repete para N = 2, 3, 4 e 6. Outros três momentos ficam fora do ajuste, como conferência: o repasse de
+uma variação da CBOT em uma e em quatro semanas, e a assimetria entre altas e quedas.
+
+**Fora da amostra.** O ajuste usa 2001-2018; 2019-2025 fica para o teste, seguindo os passos de validação
+de Fagiolo, Moneta e Windrum (2007). Se o ajuste for ruim em algum momento, isso é dito aqui.
+
+**Réguas antes dos dados.** O código de Q-learning reproduz Calvano et al. (2020) no ambiente deles (dois
+vendedores, demanda logit, a mesma grade e as mesmas taxas de aprendizado): em dez sementes, toda rodada converge e Δ fica em média em 0,78 (de 0,59 a 0,99), contra cerca de 0,85 no artigo. O modelo em
+JavaScript do app bate com o modelo em Python sorteio a sorteio, conferido na suíte de testes.
+
+**O ajuste.** Para a soja, o melhor ajuste tem seis compradores por praça (J = 12,0, contra 15,3 com
+quatro, 23,4 com três e 169 com dois); para o milho, quatro (J = 0,20, contra 0,27 com três, 0,47 com seis
+e 1,86 com dois). No milho o objetivo mal separa três, quatro e seis compradores: N é fracamente
+identificado. Com os valores ajustados, o frete custa 0,52% (soja) e 0,67% (milho) do preço CBOT a cada
+100 km, e a margem de Nash simétrica é 1,2% do preço CBOT na soja e 2,0% no milho, contra 2,0% e 3,0% de
+um monopsonista conjunto fora da safra.
+
+| Momento, 2001-2018 | Soja, dados | Modelo | t | Milho, dados | Modelo | t |
+|---|---:|---:|---:|---:|---:|---:|
+| Basis relativo médio | −9,48% | −9,55% | −0,1 | −8,91% | −7,92% | 0,3 |
+| Inclinação a cada 100 km | −0,59% | −0,56% | 0,5 | −0,85% | −0,86% | −0,1 |
+| Dispersão entre praças | 1,04% | 1,09% | 0,4 | 2,63% | 2,68% | 0,2 |
+| AR(1) do basis local | 0,854 | 0,906 | 2,4 | 0,766 | 0,756 | −0,1 |
+| Desvio da variação semanal local | 1,21% | 1,33% | 1,3 | 3,35% | 3,62% | 0,3 |
+| Efeito safra | −2,98% | −1,31% | 2,5 | −1,13% | −0,85% | 0,2 |
+| Repasse em 1 semana (conferência) | 0,48 | 0,91 | 10,5 | 0,22 | 0,91 | 13,9 |
+| Repasse em 4 semanas (conferência) | 0,64 | 0,94 | 6,0 | 0,41 | 0,94 | 13,4 |
+| Assimetria, altas menos quedas (conferência) | 0,16 | 0,01 | −1,3 | −0,25 | 0,03 | 1,4 |
+
+t é a diferença sobre o erro-padrão do momento observado no bootstrap. O milho bate os seis alvos; a soja
+bate quatro e erra dois: o basis local do modelo é mais persistente que o dos dados e o desconto de safra
+dele é menos da metade do observado. As conferências falham como esperado: nos dados, uma variação da
+CBOT chega ao preço do produtor pela metade (soja) ou por um quinto (milho) na primeira semana, porque o
+prêmio de exportação em Paranaguá absorve boa parte dela; o modelo, com o prêmio fixo, repassa quase
+tudo. Sobre assimetria há pouco a explicar: nos dados, o repasse das altas menos o das quedas é 0,16 na
+soja e −0,25 no milho, nenhum dos dois distinguível de zero (erros-padrão 0,12 e 0,20), e o modelo dá
+cerca de zero.
+
+**Fora da amostra, 2019-2025.** O basis foi mais estreito em 2019-2025 do que o modelo ajustado em
+2001-2018 prevê (soja −6,0% observado contra −9,8%, t = −2,4; milho −2,6% contra −7,5%, t = −1,4). A
+inclinação do frete se mantém na soja (t = −0,8) e não no milho, cuja inclinação observada quase sumiu
+(−0,02% a cada 100 km, t = −2,3). O que falha é a volatilidade local: em 2019-2025 a variação semanal do
+basis local caiu a menos da metade do que era (soja 0,56% contra 1,21%; milho 1,18% contra 3,35%), e o
+modelo, ajustado em 2001-2018, mantém a volatilidade antiga (t = 28 e 34). No milho a persistência dos
+choques locais também subiu (AR(1) 0,94 contra 0,77), o que o modelo não pega (t = −20). Algo mudou nas
+praças, ou no jeito como o SIMA as registra, depois de 2018; o modelo não sabe disso.
+:::
+
+::: {.rh-section}
+## Resultados
+
+Cada experimento parte do mercado calibrado, roda a trajetória real da CBOT de 2001-2025 com a seleção
+ligada e se repete em três sementes; antes, os aprendizes treinam por 5 milhões de semanas no mercado
+calibrado, com o calendário da safra se repetindo e o preço CBOT parado. O basis é o preço ao produtor
+relativo à CBOT; um ponto percentual do preço CBOT vale cerca de R$ 1,28 por saca de soja e R$ 0,58 por
+saca de milho aos preços de 2025. Δ é calculado sobre os lucros médios dos 25 anos, como em Calvano et al.
+
+**1. Compradores que aprendem não conluiam; pagam mais ao produtor.**
+
+| Compradores que aprendem | Soja: Δ | Lucro / Nash | Basis ao produtor | Milho: Δ | Lucro / Nash | Basis ao produtor |
+|---|---:|---:|---:|---:|---:|---:|
+| Nenhum (só rotinas) | 0,03 | 1,14 | −9,67% | −0,22 | 0,81 | −7,76% |
+| Um | 0,08 | 1,34 | −9,63% | 0,19 | 1,17 | −7,31% |
+| Metade | 0,02 | 1,09 | −9,08% | 0,23 | 1,20 | −6,83% |
+| Todos | −0,04 | 0,84 | −8,56% | 0,04 | 1,04 | −6,09% |
+
+(Metade são três de seis compradores na soja e dois de quatro no milho.) Quando todos aprendem, terminam
+na régua competitiva: Δ de −0,04 (soja) e 0,04 (milho), contra 0,78 do mesmo algoritmo no jogo de venda de
+Calvano et al., e todos os aprendizes convergem. O basis ao produtor estreita 1,1 ponto do preço CBOT na
+soja (cerca de R$ 1,40 por saca) e 1,7 ponto no milho (cerca de R$ 1,00 por saca) em relação a um mercado
+de rotinas. Mercados mistos ganham mais que Nash, quase tudo na safra: um aprendiz entre rotinas explora
+os lances lentos e presos a regra delas. Três coisas separam este mercado do jogo de venda em que os
+aprendizes conluiam: mais rivais (quatro a seis, contra dois), um estado que muda com a safra e produtores
+que podem guardar.
+
+**2. Nenhuma punição.** Em cada praça, um aprendiz foi obrigado a dar o desvio mais lucrativo por uma
+semana, fora da safra, e o mesmo mercado rodou sem ele. Com todos aprendendo, na soja o desvio é o que
+todo aprendiz já dá nas 19 praças: eles ficam na melhor resposta de uma semana, que é o comportamento de
+Nash, então não há o que punir. No milho, nas 9 praças em que o desvio muda o lance, as margens dos rivais
+nas oito semanas seguintes ficam 0,03 ponto do preço CBOT abaixo das do caminho sem desvio, 1,5% da margem
+de Nash: nenhuma punição. Com um aprendiz entre rotinas, as rotinas da soja baixam a margem em 0,15 ponto
+nas oito semanas seguintes, e as do milho a sobem em 0,03. A resposta da soja não é uma ameaça cumprida: o
+desvio tira volume das rotinas, o ganho delas cai abaixo da aspiração, e algumas buscam e copiam o lance
+mais alto, que é o jeito de regras satisficing competirem.
+
+**3. A seleção entrega o mercado aos aprendizes, mas a história parece de rotinas.** Um aprendiz entre seis
+compradores de soja termina 2025 com 62% do tamanho da praça; entre quatro de milho, 72%; com dois ou mais,
+os aprendizes ficam com 87% a 100%. Mesmo assim, o basis médio semanal do mercado de rotinas acompanha o
+observado com correlação de 0,35 (soja) e 0,23 (milho), e o do mercado de aprendizes com 0,04 e 0,03. As
+rotinas repassam a CBOT com atraso, então o basis abre quando a CBOT salta e fecha quando ela cai, como nos
+dados; os aprendizes põem a margem como fração da CBOT e deixam o basis parado. Ou não havia compradores
+que aprendem em 2001-2025, ou alguma outra coisa os impede de tomar o mercado.
+
+**4. As rotinas acham o desconto de safra; os aprendizes, não.** Os compradores de rotina começam com um
+desconto de safra κ de 1,1% (soja) e 1,4% (milho) do preço CBOT; em 2006 a seleção e a imitação já o
+levaram a 2,1% e 2,8%, e ele fica perto de 2,5% e 3,3% até 2025. É bem acima do que a concorrência
+sozinha daria (a margem de Nash sobe na safra 0,08 e 0,29 ponto) e perto do efeito safra observado na
+soja (−3,0%). Os aprendizes quase não guardam desconto de safra (−0,03 e −0,6 ponto). O desconto de safra
+dos dados é aquilo a que chegam rotinas que imitam o rival mais lucrativo, não o que a concorrência prevê.
+
+**5. Armazenagem e frete.** No mercado de rotinas, reduzir à metade a perda de valor de guardar na safra
+(d_h × 0,5, mais silos e mais baratos) corta o desconto de safra de 1,3 para 0,8 ponto do preço CBOT na
+soja e de 1,0 para 0,2 no milho. Cortar o frete em 30% estreita o basis em 0,8 ponto na soja e 0,9 no
+milho, e o dobro no milho nas praças mais distantes do porto que a mediana (1,7 ponto). Com todos
+aprendendo, o frete pesa o mesmo e a armazenagem quase nada, já que eles não guardam desconto de safra
+para cortar.
+:::
+
+::: {.rh-section}
+## Limites
+
+N, o número de compradores em cada praça, não é observado: o modelo é ajustado para vários valores e os
+resultados aparecem para o melhor, com os demais no app. O prêmio de exportação em Paranaguá não é
+observado, então o repasse de uma variação da CBOT no modelo fica perto de um, enquanto o observado fica
+em torno da metade: o prêmio absorve parte de cada movimento da CBOT, e um modelo sem ele não consegue
+reproduzir isso; o fato é relatado, não ajustado à força. O choque local do modelo é linear; a faixa
+dentro da qual as praças se afastam sem que o comércio corrija, medida no
+[case de previsão do basis](grain-basis-forecasting.html) com o modelo de limiar de Balke e Fomby (1997),
+não está nele, nem a previsão do próprio basis (Sanders e Manfredo, 2006). O SIMA é o preço que o atacado
+pretende pagar, pesquisado pelo estado, não um registro de negócios. O espaço entra pelo frete até o porto
+e pelo logit dos compradores, não por produtores postos num mapa. Os aprendizes treinam num mercado parado
+e seguem aprendendo na trajetória real, mas não voltam a explorar. Todo resultado sobre colusão é sobre
+compradores simulados: diz o que esses compradores conseguem aprender, não o que algum comprador real faz.
+:::
+
+::: {.rh-section}
+## Aplicado ao seu negócio
+
+Para uma cooperativa, uma trading ou uma esmagadora, o mesmo modelo roda nas suas praças: o alcance dos
+seus concorrentes, o seu frete, o seu calendário de safra. Ele diz a que distância o seu basis está da
+régua competitiva da sua praça e o que uma regra, ou um algoritmo de preço, faria com a sua fatia ao longo
+de uma safra antes de você colocá-lo em uso. Para um regulador ou uma associação de produtores, é um
+jeito de perguntar se um basis está mais largo do que a concorrência explica. Começa pelo
+<a href="../oquant.html#packages">Diagnóstico de Dados &amp; IA</a> e roda no seu ambiente.
+:::
+
+::: {.rh-section}
+## Código
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/evolutionary-grain-pricing">github.com/rhozon/evolutionary-grain-pricing</a>
+</p>
+```
+
+Com Python 3.11 ou mais novo e Node 18 ou mais novo:
+
+```bash
+pip install -e ".[dev,fetch]"
+python -m egp.cli data ~/data/grain-basis/work/panel.parquet   # painel do SIMA do case de basis
+python -m egp.cli observed soy && python -m egp.cli observed corn
+for n in 2 3 4 6; do python -m egp.cli fit soy $n; python -m egp.cli fit corn $n; done
+python -m egp.cli calvano
+python -m egp.cli experiments soy && python -m egp.cli experiments corn
+python -m egp.export
+pytest -v                     # Python, e o JavaScript da página contra ele
+```
+
+A suíte tem **47 testes**: as fatias do logit e as margens de Nash e de monopsônio conjunto contra a
+fórmula fechada; os momentos e o bootstrap; o mercado rodado em pedaços igual a uma rodada só; rotinas
+parando perto de Nash num mercado parado; extinção e reentrada; a régua de Calvano; o pré-treino e o
+índice de colusão; os experimentos; e o modelo em JavaScript contra o Python, sorteio a sorteio. A CI roda
+todos a cada push.
+:::
+
+::: {.rh-section}
+## Experimente
+
+Rode o mercado semana a semana na trajetória real da CBOT e veja o lance, a fatia e o tamanho de cada
+comprador; abra a cabeça de um comprador e veja a rotina ou a tabela Q decidir; acompanhe a seleção ao
+longo de 25 anos; force um comprador a pagar mais por uma semana e veja se os rivais o punem; e assuma
+você mesmo o lugar de um comprador, no seu navegador.
+
+```{=html}
+<link rel="stylesheet" href="../../assets/case25/sim.css?v=3">
+<div id="egp-app" data-src="../../assets/case25/data.json?v=3"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case25/core.js?v=3"></script>
+<script src="../../assets/case25/sim.js?v=3"></script>
+```
+:::
+
+::: {.rh-section}
+## Referências
+
+Dados: SEAB/DERAL, Sistema de Informação de Mercado Agrícola (SIMA), histórico de cotações diárias (Fonte: SEAB/DERAL); Banco Central do Brasil, SGS, PTAX (ODbL); futuros de soja e milho da CBOT, primeiro vencimento, do Yahoo Finance, dos quais só séries semanais derivadas em R$ por saca são publicadas; coordenadas das sedes das praças do OpenStreetMap (Nominatim), © colaboradores do OpenStreetMap, ODbL.
+
+- Alchian, A. A. (1950). Uncertainty, Evolution, and Economic Theory. *Journal of Political Economy*, 58(3), 211-221. [doi:10.1086/256940](https://doi.org/10.1086/256940)
+- Arthur, W. B. (1991). Designing Economic Agents that Act like Human Agents: A Behavioral Approach to Bounded Rationality. *American Economic Review*, 81(2), 353-359. [RePEc](https://ideas.repec.org/a/aea/aecrev/v81y1991i2p353-59.html)
+- Assad, S., Clark, R., Ershov, D. and Xu, L. (2024). Algorithmic Pricing and Competition: Empirical Evidence from the German Retail Gasoline Market. *Journal of Political Economy*, 132(3), 723-771. [doi:10.1086/726906](https://doi.org/10.1086/726906)
+- Balke, N. S. and Fomby, T. B. (1997). Threshold Cointegration. *International Economic Review*, 38(3), 627-645. [doi:10.2307/2527284](https://doi.org/10.2307/2527284)
+- Brock, W. A. and Hommes, C. H. (1998). Heterogeneous beliefs and routes to chaos in a simple asset pricing model. *Journal of Economic Dynamics and Control*, 22(8-9), 1235-1274. [doi:10.1016/S0165-1889(98)00011-6](https://doi.org/10.1016/S0165-1889(98)00011-6)
+- Calvano, E., Calzolari, G., Denicolò, V. and Pastorello, S. (2020). Artificial Intelligence, Algorithmic Pricing, and Collusion. *American Economic Review*, 110(10), 3267-3297. [doi:10.1257/aer.20190623](https://doi.org/10.1257/aer.20190623)
+- Carvalho, L. H. de and Aguiar, D. R. D. de (2005). Concentração de mercado e poder de monopsônio na indústria brasileira de esmagamento de soja. *Revista de Economia e Agronegócio*, 3(3), 1-25. [RePEc](https://ideas.repec.org/a/ags/rdeeag/56728.html)
+- Cyert, R. M. and March, J. G. (1963). *A Behavioral Theory of the Firm*. Englewood Cliffs, NJ: Prentice-Hall.
+- Deaton, A. and Laroque, G. (1992). On the Behaviour of Commodity Prices. *The Review of Economic Studies*, 59(1), 1-23. [doi:10.2307/2297923](https://doi.org/10.2307/2297923)
+- Dosi, G., Fagiolo, G. and Roventini, A. (2010). Schumpeter meeting Keynes: A policy-friendly model of endogenous growth and business cycles. *Journal of Economic Dynamics and Control*, 34(9), 1748-1767. [doi:10.1016/j.jedc.2010.06.018](https://doi.org/10.1016/j.jedc.2010.06.018)
+- Erev, I. and Roth, A. E. (1998). Predicting How People Play Games: Reinforcement Learning in Experimental Games with Unique, Mixed Strategy Equilibria. *American Economic Review*, 88(4), 848-881. [RePEc](https://ideas.repec.org/a/aea/aecrev/v88y1998i4p848-81.html)
+- Fagiolo, G., Moneta, A. and Windrum, P. (2007). A Critical Guide to Empirical Validation of Agent-Based Models in Economics: Methodologies, Procedures, and Open Problems. *Computational Economics*, 30(3), 195-226. [doi:10.1007/s10614-007-9104-4](https://doi.org/10.1007/s10614-007-9104-4)
+- Franke, R. and Westerhoff, F. (2012). Structural stochastic volatility in asset pricing dynamics: Estimation and model contest. *Journal of Economic Dynamics and Control*, 36(8), 1193-1211. [doi:10.1016/j.jedc.2011.10.004](https://doi.org/10.1016/j.jedc.2011.10.004)
+- Fudenberg, D. and Levine, D. K. (1998). *The Theory of Learning in Games*. Cambridge, MA: MIT Press.
+- Graubner, M., Balmann, A. and Sexton, R. J. (2011). Spatial Price Discrimination in Agricultural Product Procurement Markets: A Computational Economics Approach. *American Journal of Agricultural Economics*, 93(4), 949-967. [doi:10.1093/ajae/aar035](https://doi.org/10.1093/ajae/aar035)
+- Graubner, M. and Sexton, R. J. (2023). More competitive than you think? Pricing and location of processing firms in agricultural markets. *American Journal of Agricultural Economics*, 105(3), 784-808. [doi:10.1111/ajae.12336](https://doi.org/10.1111/ajae.12336)
+- Grazzini, J. and Richiardi, M. (2015). Estimation of ergodic agent-based models by simulated minimum distance. *Journal of Economic Dynamics and Control*, 51, 148-165. [doi:10.1016/j.jedc.2014.10.006](https://doi.org/10.1016/j.jedc.2014.10.006)
+- Grosche, S. and Heckelei, T. (2014). Price dynamics and financialization effects in corn futures markets with heterogeneous traders. Discussion Paper, Institute for Food and Resource Economics, University of Bonn. [AgEcon Search](https://ageconsearch.umn.edu/record/172077)
+- Happe, K., Kellermann, K. and Balmann, A. (2006). Agent-based Analysis of Agricultural Policies: an Illustration of the Agricultural Policy Simulator AgriPoliS, its Adaptation and Behavior. *Ecology and Society*, 11(1), 49. [doi:10.5751/ES-01741-110149](https://doi.org/10.5751/ES-01741-110149)
+- Hommes, C. (2013). *Behavioral Rationality and Heterogeneous Expectations in Complex Economic Systems*. Cambridge: Cambridge University Press. [doi:10.1017/CBO9781139094276](https://doi.org/10.1017/CBO9781139094276)
+- Khalili, H. (2024). Deep Learning Pricing of Processing Firms in Agricultural Markets. *Agriculture*, 14(5), 712. [doi:10.3390/agriculture14050712](https://doi.org/10.3390/agriculture14050712)
+- Klein, T. (2021). Autonomous algorithmic collusion: Q-learning under sequential pricing. *The RAND Journal of Economics*, 52(3), 538-558. [doi:10.1111/1756-2171.12383](https://doi.org/10.1111/1756-2171.12383)
+- Kwaśnicki, W. and Kwaśnicka, H. (1992). Market, innovation, competition: An evolutionary model of industrial dynamics. *Journal of Economic Behavior & Organization*, 19(3), 343-368. [doi:10.1016/0167-2681(92)90042-A](https://doi.org/10.1016/0167-2681(92)90042-A)
+- Lamperti, F., Roventini, A. and Sani, A. (2018). Agent-based model calibration using machine learning surrogates. *Journal of Economic Dynamics and Control*, 90, 366-389. [doi:10.1016/j.jedc.2018.03.011](https://doi.org/10.1016/j.jedc.2018.03.011)
+- Meyer, J. and von Cramon-Taubadel, S. (2004). Asymmetric Price Transmission: A Survey. *Journal of Agricultural Economics*, 55(3), 581-611. [doi:10.1111/j.1477-9552.2004.tb00116.x](https://doi.org/10.1111/j.1477-9552.2004.tb00116.x)
+- Nelson, R. R. and Winter, S. G. (1982). *An Evolutionary Theory of Economic Change*. Cambridge, MA: Belknap Press of Harvard University Press.
+- Nelson, R. R. and Winter, S. G. (2002). Evolutionary Theorizing in Economics. *Journal of Economic Perspectives*, 16(2), 23-46. [doi:10.1257/0895330027247](https://doi.org/10.1257/0895330027247)
+- Peltzman, S. (2000). Prices Rise Faster than They Fall. *Journal of Political Economy*, 108(3), 466-502. [doi:10.1086/262126](https://doi.org/10.1086/262126)
+- Sanders, D. R. and Manfredo, M. R. (2006). Forecasting Basis Levels in the Soybean Complex: A Comparison of Time Series Methods. *Journal of Agricultural and Applied Economics*, 38(3), 513-523. [doi:10.1017/S1074070800022586](https://doi.org/10.1017/S1074070800022586)
+- Sexton, R. J. (2013). Market Power, Misconceptions, and Modern Agricultural Markets. *American Journal of Agricultural Economics*, 95(2), 209-219. [doi:10.1093/ajae/aas102](https://doi.org/10.1093/ajae/aas102)
+- Simon, H. A. (1955). A Behavioral Model of Rational Choice. *The Quarterly Journal of Economics*, 69(1), 99-118. [doi:10.2307/1884852](https://doi.org/10.2307/1884852)
+- Singbo, A. and Sossou, D. (2024). Asymmetric spot-futures prices adjustments in Quebec grain markets. *Canadian Journal of Agricultural Economics*, 72(3), 347-363. [doi:10.1111/cjag.12370](https://doi.org/10.1111/cjag.12370)
+- Sutton, R. S. and Barto, A. G. (2018). *Reinforcement Learning: An Introduction* (2nd ed.). Cambridge, MA: MIT Press.
+- Taylor, P. D. and Jonker, L. B. (1978). Evolutionary stable strategies and game dynamics. *Mathematical Biosciences*, 40(1-2), 145-156. [doi:10.1016/0025-5564(78)90077-9](https://doi.org/10.1016/0025-5564(78)90077-9)
+- van Huellen, S. (2019). Price discovery in commodity futures and cash markets with heterogeneous agents. *Journal of International Money and Finance*, 95, 1-13. [doi:10.1016/j.jimonfin.2019.03.003](https://doi.org/10.1016/j.jimonfin.2019.03.003)
+- Wang, Q., Huang, Y., Singh, P. V. and Srinivasan, K. (2023). Algorithms, Artificial Intelligence, and Simple Rule-Based Pricing. Working paper, SSRN. [SSRN 4144905](https://papers.ssrn.com/abstract=4144905)
+- Watkins, C. J. C. H. and Dayan, P. (1992). Q-learning. *Machine Learning*, 8(3-4), 279-292. [doi:10.1023/A:1022676722315](https://doi.org/10.1023/A:1022676722315)
+- Weibull, J. W. (1995). *Evolutionary Game Theory*. Cambridge, MA: MIT Press.
+- Westerhoff, F. and Reitz, S. (2005). Commodity price dynamics and the nonlinear market impact of technical traders: empirical evidence for the US corn market. *Physica A*, 349(3-4), 641-648. [doi:10.1016/j.physa.2004.11.015](https://doi.org/10.1016/j.physa.2004.11.015)
+- Working, H. (1960). Note on the Correlation of First Differences of Averages in a Random Chain. *Econometrica*, 28(4), 916-918. [doi:10.2307/1907574](https://doi.org/10.2307/1907574)
+:::

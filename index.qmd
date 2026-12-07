@@ -154,6 +154,7 @@ Pricing and demand, each with public data, a repository, tests and an app you ca
   <a class="rh-pill" href="portfolio/retail-credit-risk.html">Retail Credit Risk: Scorecards, Expected Credit Loss and Capital</a>
   <a class="rh-pill" href="portfolio/behaviour-scoring-argentina.html">Behaviour Scoring under High Inflation</a>
   <a class="rh-pill" href="portfolio/crop-insurance-impact.html">Crop Insurance Subsidies in Brazil</a>
+  <a class="rh-pill" href="portfolio/evolutionary-grain-pricing.html">Who Sets the Price Paid to Grain Farmers?</a>
 </div>
 <p style="margin-top:1.2rem;"><a class="rh-btn rh-btn-ghost" href="portfolio/">All case studies </a></p>
 ```

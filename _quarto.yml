@@ -31,6 +31,7 @@ project:
     - portfolio/grain-basis-forecasting.qmd
     - portfolio/behaviour-scoring-argentina.qmd
     - portfolio/crop-insurance-impact.qmd
+    - portfolio/evolutionary-grain-pricing.qmd
     - teaching.qmd
     - oquant.qmd
     - contact.qmd

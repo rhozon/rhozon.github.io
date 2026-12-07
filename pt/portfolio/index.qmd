@@ -11,7 +11,7 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 ## Problemas, métodos e código que roda
 
 Cada caso segue os mesmos cinco blocos: a pergunta de negócio, os dados, o método e por
-que esse, o resultado e o código. O que muda é o que pode ser mostrado. Vinte e um são
+que esse, o resultado e o código. O que muda é o que pode ser mostrado. Vinte e dois são
 totalmente públicos, com repositório, testes e resultados. Dois descrevem pesquisa
 de doutorado em avaliação por pares, então o método está aqui e os resultados ficam
 retidos até os periódicos se pronunciarem. Um roda sobre dados sintéticos, porque o
@@ -277,6 +277,18 @@ projeto por trás dele está sob NDA. Cada página diz qual é o caso, logo no t
       DiD escalonado &middot; Goodman-Bacon &middot; HonestDiD &middot; Cálculo de poder
     </p>
     <p><a href="crop-insurance-impact.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="evolutionary-grain-pricing.html">Quem Dá o Preço ao Produtor de Grãos?</a></h3>
+    <p>Compradores de rotina no sentido de Nelson e Winter e compradores com Q-learning definem o preço da
+    soja e do milho em 19 praças do Paraná contra a trajetória real da CBOT, sob a mesma seleção: a que
+    distância o basis fica da régua competitiva, se os aprendizes conluiam do lado da compra e quem
+    sobrevive, com um app que roda as decisões dos compradores no navegador.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Economia evolucionária &middot; Modelo baseado em agentes &middot; Q-learning &middot; Momentos simulados
+    </p>
+    <p><a href="evolutionary-grain-pricing.html">Ler o caso </a></p>
   </div>
 </div>
 ```
