@@ -225,7 +225,7 @@ Estudo de Caso 26 · No ar, 7 de dezembro de 2026
 <section id="qual-navio-de-grãos-atraca-primeiro-chuva-carga-e-a-ordem-de-atracação-em-paranaguá" class="level1">
 <h1>Qual Navio de Grãos Atraca Primeiro? Chuva, Carga e a Ordem de Atracação em Paranaguá</h1>
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Alocação de berços · Simulação de eventos discretos · Regras de despacho · MILP em horizonte rolante (HiGHS) · Q-learning · Valor da informação · Dados da ANTAQ e do INMET · Validação fora da amostra · JavaScript · 47 testes
+Alocação de berços · Simulação de eventos discretos · Regras de despacho · MILP em horizonte rolante (HiGHS) · Q-learning · Valor da informação · Dados da ANTAQ e do INMET · Anos de ajuste e de teste · JavaScript · 50 testes
 </p>
 </section>
 </div>
@@ -246,19 +246,19 @@ Alocação de berços · Simulação de eventos discretos · Regras de despacho 
 <h2 class="anchored" data-anchor-id="os-dados">Os dados</h2>
 <p><strong>Atracações.</strong> A ANTAQ publica cada atracação com a chegada ao fundeadouro, a atracação, o início e o fim da operação e a desatracação, a carga por produto e as paralisações durante a operação com o motivo, um dos quais é a chuva. Os servidores de download da ANTAQ estavam fora do ar em 7 de dezembro de 2026, então as tabelas foram lidas do espelho sem alterações publicado com Pacheco (2026), sob CC BY 4.0. Navios de exportação de grãos no Corredor de Exportação Leste, 2018-2024: 2.248 navios, de 284 por ano (2021) a 355 (2023). A espera média foi de 10 dias (2019) a 42 dias (2023). A hora de chegada está preenchida para todos os navios; nenhum registro foi descartado.</p>
 <p><strong>Conferência com números oficiais.</strong> Antes de qualquer modelo, os totais do corredor foram conferidos com números publicados pela Portos do Paraná e pela Agência Estadual de Notícias: soja, milho e farelo pelo corredor em 2019, 20,20 Mt contra 20,23 oficiais; soja embarcada em 2022, 10,01 Mt contra 10,01; milho em 2020, 2,53 Mt contra 2,5. As seis conferências ficam dentro de 2%.</p>
-<p><strong>Chuva.</strong> Estação automática A873 do INMET (Morretes, a 29 km do porto), horária 2018-2024, convertida de UTC para a hora local; lacunas preenchidas pela A851 (Itapoá, 64 km) e depois pela média por mês e hora.</p>
+<p><strong>Chuva.</strong> Estação automática A873 do INMET (Morretes, a 29 km do porto), horária 2018-2024, convertida de UTC para a hora local; lacunas preenchidas pela A851 (Itapoá, 64 km) e depois com a chuva de uma hora sorteada em 2018-2021 no mesmo mês e na mesma hora do dia, para que a lacuna não seja lida nem como seca nem como chuva o tempo todo.</p>
 <p>O período planejado era 2010-2025; o espelho cobre 2018-2024 por inteiro, e esse é o período. O app recebe, por navio, só as horas de chegada e de atracação histórica, os tempos fixos no berço, as horas de embarque sem chuva, as toneladas arredondadas a 100 t, a carga e o ano.</p>
 </section>
 <section id="o-modelo" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="o-modelo">O modelo</h2>
-<p><strong>Tempo no berço.</strong> Cada navio tem um tempo de atracação (da atracação ao início do embarque), horas de embarque sem chuva (tempo de operação menos as paralisações por chuva registradas) e um tempo de desatracação. No berço, as horas secas se estendem pelas horas em que a chuva para o embarque. A regra de chuva foi ajustada às paralisações por chuva registradas por navio em 2018-2021: o embarque para numa hora com 0,2 mm ou mais em Morretes e nas 2 horas anteriores. Ela prevê as horas paradas por navio com erro quadrático médio de 8,6 horas no ajuste e 8,5 em 2022-2024, correlação de 0,92 e 0,97. A chuva para o embarque em 25,6% de todas as horas de 2018-2024.</p>
+<p><strong>Tempo no berço.</strong> Cada navio tem um tempo de atracação (da atracação ao início do embarque), horas de embarque sem chuva (tempo de operação menos as paralisações por chuva registradas) e um tempo de desatracação. No berço, as horas secas se estendem pelas horas em que a chuva para o embarque. A regra de chuva foi ajustada às paralisações por chuva registradas por navio em 2018-2021: o embarque para numa hora com 0,2 mm ou mais em Morretes e nas 2 horas anteriores. Ela prevê as horas paradas por navio com erro quadrático médio de 8,5 horas no ajuste e 8,5 em 2022-2024, correlação de 0,92 e 0,97. A chuva para o embarque em 24,5% de todas as horas de 2018-2024.</p>
 <p><strong>Fila.</strong> Uma simulação de eventos discretos em grade horária: o navio entra na fila do fundeadouro quando chegou e a carga está pronta; sempre que um berço fica livre, a regra escolhe o próximo navio. Os berços são intercambiáveis e nunca ficam ociosos com navio esperando. As chegadas são dadas.</p>
 <p><strong>Carga pronta.</strong> Os registros dizem quando o navio atracou, não quando a carga estava no terminal. Por isso a prontidão da carga é uma sensibilidade, não um chute: a carga fica pronta k dias antes da atracação histórica, nunca antes da chegada, com k = 0, 3, 7, 14 dias ou ∞ (pronta na chegada). k = 0 diz que a carga chegou exatamente quando o navio atracou; k = ∞ diz que o berço era a única restrição.</p>
 <p><strong>Regras.</strong> Ordem de chegada; menor tempo no berço primeiro; maior carga primeiro; carga pronta há mais tempo primeiro; um agente de Q-learning tabular (Watkins e Dayan 1992) que escolhe uma dessas quatro regras a cada atracação a partir do tamanho da fila, de haver chuva nas próximas 24 horas e da época, treinado só em 2018-2021; e um MILP indexado no tempo em horizonte rolante, resolvido a cada 24 horas para os 7 dias seguintes em blocos de 6 horas com o HiGHS, sem previsão de chuva, com previsão ruidosa (10%, 20% ou 30% dos blocos de 6 horas trocados) ou com a chuva certa. O teto é o mesmo plano resolvido em 30 dias com blocos de 12 horas, que também conhece as chegadas futuras. Opcionalmente, um teto de espera dá prioridade a qualquer navio cuja espera passaria da espera na ordem de chegada mais 3 dias.</p>
 </section>
 <section id="validação" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="validação">Validação</h2>
-<p>Com a ordem histórica e a carga pronta na atracação histórica, a simulação precisa devolver as esperas observadas. Devolve, por época e nos dois períodos:</p>
+<p>Com a ordem histórica e a carga pronta na atracação histórica, nenhum navio pode atracar antes do que atracou na história, então esta conferência não testa a fila. Ela testa o tempo no berço: tempos fixos, horas de embarque sem chuva e a regra de chuva precisam deixar um berço livre quando cada navio atracou na história, senão as esperas simuladas ficam acima das observadas. Não ficam, por época e nos dois períodos:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 11%">
@@ -294,7 +294,7 @@ Alocação de berços · Simulação de eventos discretos · Regras de despacho 
 <td>Ajuste 2018-2021</td>
 <td>Entressafra</td>
 <td style="text-align: right;">12,6</td>
-<td style="text-align: right;">13,0</td>
+<td style="text-align: right;">12,9</td>
 <td style="text-align: right;">24,6</td>
 <td style="text-align: right;">24,9</td>
 <td style="text-align: right;">0,03</td>
@@ -350,57 +350,57 @@ Alocação de berços · Simulação de eventos discretos · Regras de despacho 
 <tbody>
 <tr class="odd">
 <td>Na atracação histórica (k = 0)</td>
-<td style="text-align: right;">25,32</td>
-<td style="text-align: right;">25,33</td>
 <td style="text-align: right;">25,31</td>
-<td style="text-align: right;">25,32</td>
-<td style="text-align: right;">25,32</td>
-<td style="text-align: right;">25,32</td>
-<td style="text-align: right;">25,32</td>
+<td style="text-align: right;">25,31</td>
+<td style="text-align: right;">25,30</td>
+<td style="text-align: right;">25,30</td>
+<td style="text-align: right;">25,31</td>
+<td style="text-align: right;">25,31</td>
+<td style="text-align: right;">25,30</td>
 </tr>
 <tr class="even">
 <td>7 dias antes</td>
-<td style="text-align: right;">20,28</td>
-<td style="text-align: right;">20,10</td>
-<td style="text-align: right;">20,36</td>
-<td style="text-align: right;">20,27</td>
-<td style="text-align: right;">20,18</td>
-<td style="text-align: right;">20,17</td>
+<td style="text-align: right;">20,24</td>
 <td style="text-align: right;">20,06</td>
+<td style="text-align: right;">20,33</td>
+<td style="text-align: right;">20,08</td>
+<td style="text-align: right;">20,14</td>
+<td style="text-align: right;">20,12</td>
+<td style="text-align: right;">20,03</td>
 </tr>
 <tr class="odd">
 <td>14 dias antes</td>
-<td style="text-align: right;">15,84</td>
-<td style="text-align: right;">15,50</td>
-<td style="text-align: right;">16,10</td>
-<td style="text-align: right;">15,75</td>
-<td style="text-align: right;">15,79</td>
-<td style="text-align: right;">15,67</td>
+<td style="text-align: right;">15,70</td>
 <td style="text-align: right;">15,41</td>
+<td style="text-align: right;">15,95</td>
+<td style="text-align: right;">15,74</td>
+<td style="text-align: right;">15,73</td>
+<td style="text-align: right;">15,58</td>
+<td style="text-align: right;">15,30</td>
 </tr>
 <tr class="even">
 <td>Na chegada (k = ∞)</td>
-<td style="text-align: right;">8,02</td>
-<td style="text-align: right;">5,85</td>
-<td style="text-align: right;">8,73</td>
-<td style="text-align: right;">7,06</td>
-<td style="text-align: right;">6,17</td>
-<td style="text-align: right;">5,70</td>
-<td style="text-align: right;">5,57</td>
+<td style="text-align: right;">7,41</td>
+<td style="text-align: right;">5,43</td>
+<td style="text-align: right;">8,22</td>
+<td style="text-align: right;">6,96</td>
+<td style="text-align: right;">5,77</td>
+<td style="text-align: right;">5,33</td>
+<td style="text-align: right;">5,12</td>
 </tr>
 </tbody>
 </table>
-<p><strong>1. A fila de Paranaguá é de carga, não de berço.</strong> Com a carga pronta só quando o navio atracou na história, nenhuma regra muda a espera média em mais de 0,02 dia. Se toda carga estivesse pronta na chegada, só a ordem de chegada já teria cortado a espera média de 2022-2024 de 25 para 8 dias. A maior parte da espera é a carga chegando ao terminal, de caminhão e trem, não os berços.</p>
-<p><strong>2. A ordem só importa depois que a carga está pronta, e a regra simples basta.</strong> Com a carga pronta na chegada, menor tempo no berço primeiro poupa 2,2 dias por navio, uns 700 navios-dia por ano, e leva 89% do ganho do teto, que conhece a chuva e as chegadas dos 30 dias seguintes. O plano MILP com a chuva certa leva 95%.</p>
-<p><strong>3. Esse ganho não sai de graça.</strong> Com menor tempo primeiro, 163 dos 959 navios esperam mais do que na ordem de chegada, 17 dias a mais em média, e a maior espera vai de 47 para 187 dias: um embarque longo pode ser empurrado para trás seguidas vezes. Um teto de três dias sobre a espera na ordem de chegada traz a maior espera de volta a 51 dias e mantém 0,8 dos 2,2 dias. O teto nem sempre pode ser cumprido: com todos os berços ocupados, um navio pode passar do limite esperando um deles, o que aconteceu 616 vezes.</p>
-<p><strong>4. A previsão de chuva vale pouco para a ordem.</strong> O plano MILP que conhece a chuva ganha do mesmo plano sem previsão por 0,47 dia por navio com a carga pronta na chegada, e por 0,02 dia com a carga 7 dias antes. Contra a regra do menor tempo primeiro, que não usa previsão, ganha 0,15 dia. A previsão ruidosa fica no meio.</p>
-<p><strong>5. A chuva importa para a capacidade.</strong> Com a carga pronta na chegada, dar a todo ano a chuva da safra mais seca (2020) ou da mais chuvosa (2023) muda a espera média na ordem de chegada em 2018-2024 de 5,2 para 8,2 dias. Um berço a mais leva de 7,2 para 1,3 dia, e embarque 10% mais rápido para 4,3. Com a carga 7 dias antes da atracação histórica, o mesmo berço a mais poupa 1,5 dia.</p>
-<p><strong>6. O agente escolhe bem, mas não o bastante.</strong> O seletor com Q-learning treinado em 2018-2021 poupa 0,96 dia por navio em 2022-2024, menos da metade do que o menor tempo primeiro poupa sozinho.</p>
-<p><strong>Em dinheiro, como cenário.</strong> A US$ 10 mil a 25 mil por navio-dia, os 700 navios-dia por ano do menor tempo primeiro com a carga pronta na chegada são US$ 7 a 17 milhões por ano. Com a carga 7 dias antes da atracação, 60 navios-dia e menos de US$ 2 milhões.</p>
+<p><strong>1. A fila de Paranaguá não é de berço.</strong> Com a carga pronta só quando o navio atracou na história, nenhuma regra muda a espera média em mais de 0,02 dia. Se toda carga estivesse pronta na chegada, só a ordem de chegada já teria cortado a espera média de 2022-2024 de 25 para 7,4 dias. O resto da espera não é capacidade de berço. A carga chegando ao terminal de caminhão e trem é a causa principal provável, mas os registros não a separam das regras de line-up e nomeação, de documentos, de janelas de calado e maré ou da prontidão do próprio navio.</p>
+<p><strong>2. A ordem só importa depois que a carga está pronta, e a regra simples basta.</strong> Com a carga pronta na chegada, menor tempo no berço primeiro poupa 2,0 dias por navio, uns 630 navios-dia por ano, e leva 87% do ganho do teto, que conhece a chuva e as chegadas dos 30 dias seguintes. O plano MILP com a chuva certa leva 91%.</p>
+<p><strong>3. Esse ganho não sai de graça.</strong> Com menor tempo primeiro, 160 dos 959 navios esperam mais do que na ordem de chegada, 17 dias a mais em média, e a maior espera vai de 47 para 187 dias: um embarque longo pode ser empurrado para trás seguidas vezes. Um teto de três dias sobre a espera na ordem de chegada traz a maior espera de volta a 51 dias e mantém 0,7 dos 2,0 dias. O teto é uma prioridade, não um limite rígido: com todos os berços ocupados, um navio pode passar do limite esperando um deles, o que aconteceu com 230 dos 959 navios.</p>
+<p><strong>4. A previsão de chuva vale pouco para a ordem.</strong> Com a carga pronta na chegada, o plano MILP que conhece a chuva ganha do mesmo plano sem previsão por 0,44 dia por navio, e a previsão ruidosa fica no meio: ganhos de 1,67 a 1,99 dia entre níveis de ruído e sementes aleatórias, contra 1,64 sem previsão e 2,08 com a chuva certa. Contra a regra do menor tempo primeiro, que não usa previsão, a chuva certa ganha só 0,09 dia. Com a carga 7 dias antes da atracação, todas as versões ganham de 0,08 a 0,12 dia e as diferenças ficam dentro da variação entre sementes.</p>
+<p><strong>5. A chuva importa para a capacidade.</strong> Com a carga pronta na chegada, dar a todo ano a chuva da safra mais seca (2020) ou da mais chuvosa (2023) muda a espera média na ordem de chegada em 2018-2024 de 5,2 para 8,2 dias. Um berço a mais leva de 6,7 para 1,1 dia, e embarque 10% mais rápido para 3,9. Com a carga 7 dias antes da atracação histórica, o mesmo berço a mais poupa 1,5 dia.</p>
+<p><strong>6. O agente escolhe bem, mas não o bastante.</strong> O seletor com Q-learning treinado em 2018-2021 poupa 0,45 dia por navio em 2022-2024, menos de um quarto do que o menor tempo primeiro poupa sozinho.</p>
+<p><strong>Em dinheiro, como cenário.</strong> A US$ 10 mil a 25 mil por navio-dia, os 630 navios-dia por ano do menor tempo primeiro com a carga pronta na chegada são US$ 6 a 16 milhões por ano. Com a carga 7 dias antes da atracação, 60 navios-dia e US$ 0,6 a 1,5 milhão.</p>
 </section>
 <section id="limites" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="limites">Limites</h2>
-<p>A prontidão da carga não é observada, então os resultados são uma família em k, não um número só; o k real varia por navio e época. Restrições de maré e canal, falhas de equipamento e trocas de porão não entram como paradas. O berço 201 (Corredor de Exportação Oeste) e o cais público ficam de fora: em 2022 receberam 65 de 372 navios de grãos. As chegadas são fixas, então uma ordem melhor não muda quando os navios vêm, e os berços são intercambiáveis. O teto é um plano rolante com 30 dias de visão, não um ótimo provado. A regra de chuva usa uma estação a 29 km do porto, serra acima. Os valores em dólar são cenário, não estimativa do custo de ninguém.</p>
+<p>A prontidão da carga não é observada, então os resultados são uma família em k, não um número só; o k real varia por navio e época. Restrições de maré e canal, falhas de equipamento e trocas de porão não entram como paradas. O berço 201 (Corredor de Exportação Oeste) e o cais público ficam de fora: em 2022 receberam 65 de 372 navios de grãos. As chegadas são fixas, então uma ordem melhor não muda quando os navios vêm, e os berços são intercambiáveis. O teto é um plano rolante com 30 dias de visão, não um ótimo provado. A regra de chuva usa uma estação a 29 km do porto, no pé da serra. Os valores em dólar são cenário, não estimativa do custo de ninguém.</p>
 </section>
 <section id="aplicado-ao-seu-negócio" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="aplicado-ao-seu-negócio">Aplicado ao seu negócio</h2>
@@ -424,11 +424,11 @@ Alocação de berços · Simulação de eventos discretos · Regras de despacho 
 <section id="experimente" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
 <p>Veja o fundeadouro e os berços de qualquer ano sob a regra que você escolher, com as horas paradas por chuva; deixe a carga pronta mais cedo, ponha mais um berço ou embarque mais rápido; compare todas as regras; veja quanto vale a informação de chuva; e confira os dados e a validação, no seu navegador.</p>
-<link rel="stylesheet" href="../../assets/case26/sim.css?v=1">
-<div id="gbs-app" data-src="../../assets/case26/data.json?v=1"></div>
+<link rel="stylesheet" href="../../assets/case26/sim.css?v=2">
+<div id="gbs-app" data-src="../../assets/case26/data.json?v=2"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="../../assets/case26/core.js?v=1"></script>
-<script src="../../assets/case26/sim.js?v=1"></script>
+<script src="../../assets/case26/core.js?v=2"></script>
+<script src="../../assets/case26/sim.js?v=2"></script>
 </section>
 <section id="referências" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="referências">Referências</h2>

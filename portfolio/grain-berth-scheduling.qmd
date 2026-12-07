@@ -10,7 +10,7 @@ toc: false
 # Which Grain Ship Berths Next? Rain, Cargo and the Berthing Order at Paranaguá
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Berth allocation · Discrete-event simulation · Dispatching rules · Rolling-horizon MILP (HiGHS) · Q-learning · Value of information · ANTAQ and INMET data · Out-of-sample validation · JavaScript · 47 tests
+Berth allocation · Discrete-event simulation · Dispatching rules · Rolling-horizon MILP (HiGHS) · Q-learning · Value of information · ANTAQ and INMET data · Fit and held-out years · JavaScript · 50 tests
 </p>
 :::
 
@@ -82,7 +82,8 @@ published by Portos do Paraná and the state news agency: soybeans, corn and mea
 against 2.5. All six checks are within 2%.
 
 **Rain.** INMET automatic station A873 (Morretes, 29 km from the port), hourly 2018-2024, converted from UTC
-to local time; gaps filled from A851 (Itapoá, 64 km), then from the mean by month and hour.
+to local time; gaps filled from A851 (Itapoá, 64 km), then with the rain of an hour drawn at random from
+2018-2021 at the same month and hour of day, so a gap is neither read as dry nor as always wet.
 
 The period was planned as 2010-2025; the mirror covers 2018-2024 in full, so that is the period. The app
 receives, per ship, only hours of arrival and of historical berthing, berth overheads, dry loading hours,
@@ -96,8 +97,8 @@ tons rounded to 100 t, cargo and year.
 (loading time minus the reported rain stoppages) and an unberthing overhead. At a berth, the dry hours
 stretch over the hours in which rain stops loading. The rain rule was fitted to the reported rain
 stoppages per ship on 2018-2021: loading stops in an hour with 0.2 mm or more at Morretes, and in the
-2 hours before. It predicts the stop hours per ship with a root mean squared error of 8.6 hours in the fit
-and 8.5 in 2022-2024, correlation 0.92 and 0.97. Rain stops loading in 25.6% of all hours of 2018-2024.
+2 hours before. It predicts the stop hours per ship with a root mean squared error of 8.5 hours in the fit
+and 8.5 in 2022-2024, correlation 0.92 and 0.97. Rain stops loading in 24.5% of all hours of 2018-2024.
 
 **Queue.** A discrete-event simulation on an hourly grid: a ship joins the anchorage queue when it has
 arrived and its cargo is ready; whenever a berth is free, the rule picks the next ship. Berths are
@@ -121,13 +122,15 @@ wait plus 3 days.
 ::: {.rh-section}
 ## Validation
 
-With the historical order and cargo ready at the historical berthing, the simulation must give back the
-waits that were observed. It does, by season and in both periods:
+With the historical order and cargo ready at the historical berthing, no ship can berth before it did in
+history, so this check does not test the queue. It tests the time at berth: overheads, dry loading hours and
+the rain rule must leave a berth free when each ship berthed in history, or the simulated waits drift above
+the observed ones. They do not, by season and in both periods:
 
 | Period | Season | Observed mean wait (days) | Simulated | Observed p90 | Simulated p90 | Kolmogorov-Smirnov |
 |---|---|---:|---:|---:|---:|---:|
 | Fit 2018-2021 | Harvest (March to July) | 16.7 | 17.0 | 34.5 | 34.9 | 0.03 |
-| Fit 2018-2021 | Off season | 12.6 | 13.0 | 24.6 | 24.9 | 0.03 |
+| Fit 2018-2021 | Off season | 12.6 | 12.9 | 24.6 | 24.9 | 0.03 |
 | Test 2022-2024 | Harvest | 19.0 | 19.1 | 42.0 | 42.0 | 0.01 |
 | Test 2022-2024 | Off season | 31.7 | 31.8 | 78.4 | 78.7 | 0.01 |
 
@@ -144,43 +147,47 @@ the repository.
 
 | Cargo ready | First come | Shortest first | Largest first | Q-learning | MILP, no forecast | MILP, true rain | Ceiling |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| At historical berthing (k = 0) | 25.32 | 25.33 | 25.31 | 25.32 | 25.32 | 25.32 | 25.32 |
-| 7 days before | 20.28 | 20.10 | 20.36 | 20.27 | 20.18 | 20.17 | 20.06 |
-| 14 days before | 15.84 | 15.50 | 16.10 | 15.75 | 15.79 | 15.67 | 15.41 |
-| On arrival (k = ∞) | 8.02 | 5.85 | 8.73 | 7.06 | 6.17 | 5.70 | 5.57 |
+| At historical berthing (k = 0) | 25.31 | 25.31 | 25.30 | 25.30 | 25.31 | 25.31 | 25.30 |
+| 7 days before | 20.24 | 20.06 | 20.33 | 20.08 | 20.14 | 20.12 | 20.03 |
+| 14 days before | 15.70 | 15.41 | 15.95 | 15.74 | 15.73 | 15.58 | 15.30 |
+| On arrival (k = ∞) | 7.41 | 5.43 | 8.22 | 6.96 | 5.77 | 5.33 | 5.12 |
 
-**1. The queue at Paranaguá is for cargo, not for berths.** With cargo ready only when the ship berthed in
+**1. The queue at Paranaguá is not for berths.** With cargo ready only when the ship berthed in
 history, no rule moves the mean wait by more than 0.02 days. If every cargo had been ready on arrival, first
-come first served alone would have cut the mean wait of 2022-2024 from 25 to 8 days. Most of the wait is
-the cargo reaching the terminal, by truck and train, not the berths.
+come first served alone would have cut the mean wait of 2022-2024 from 25 to 7.4 days. The rest of the wait is
+not berth capacity. Cargo reaching the terminal by truck and train is the likely main cause, but the records
+cannot tell it apart from line-up and nomination rules, documents, draft and tide windows or the ships' own
+readiness.
 
 **2. Order matters only once cargo is ready, and the simple rule is enough.** With cargo ready on arrival,
-shortest time at berth first saves 2.2 days per ship, about 700 ship-days a year, and gets 89% of the gain of
+shortest time at berth first saves 2.0 days per ship, about 630 ship-days a year, and gets 87% of the gain of
 the ceiling, which knows the rain and the arrivals of the next 30 days. The MILP plan with the true rain gets
-95%.
+91%.
 
-**3. That gain is not free.** Under shortest first, 163 of the 959 ships wait longer than under first come
+**3. That gain is not free.** Under shortest first, 160 of the 959 ships wait longer than under first come
 first served, by 17 days on average, and the longest wait goes from 47 to 187 days: a long loading can be
 pushed back again and again. A cap of three days over the first come first served wait brings the longest
-wait back to 51 days and keeps 0.8 of the 2.2 days. The cap cannot always be honoured: with every berth
-busy, a ship can pass its limit while waiting for one, which happened 616 times.
+wait back to 51 days and keeps 0.7 of the 2.0 days. The cap is a priority, not a hard limit: with every
+berth busy, a ship can pass its limit while waiting for one, which happened to 230 of the 959 ships.
 
-**4. A rain forecast is worth little for the order.** The MILP plan that knows the rain beats the same plan
-without a forecast by 0.47 days per ship with cargo ready on arrival, and by 0.02 days with cargo 7 days
-before. Against the shortest-first rule, which uses no forecast, it gains 0.15 days. A noisy forecast lands
-in between.
+**4. A rain forecast is worth little for the order.** With cargo ready on arrival, the MILP plan that knows the
+rain beats the same plan without a forecast by 0.44 days per ship, and a noisy forecast lands in between:
+gains of 1.67 to 1.99 days across noise levels and random seeds, against 1.64 with no forecast and 2.08 with
+the true rain. Against the shortest-first rule, which uses no forecast, the true rain gains only 0.09 days.
+With cargo 7 days before berthing, every version gains 0.08 to 0.12 days and the differences are within the
+spread between seeds.
 
 **5. Rain matters for capacity.** With cargo ready on arrival, giving every year the rain of the driest
 harvest (2020) or of the wettest (2023) moves the first come first served mean wait over 2018-2024 from
-5.2 to 8.2 days. One more berth takes it from 7.2 to 1.3 days, and loading 10% faster to 4.3. With cargo
+5.2 to 8.2 days. One more berth takes it from 6.7 to 1.1 days, and loading 10% faster to 3.9. With cargo
 7 days before historical berthing, the same extra berth saves 1.5 days.
 
 **6. The learner picks well, but not well enough.** The Q-learning selector trained on 2018-2021 saves
-0.96 days per ship in 2022-2024, less than half of what shortest first saves on its own.
+0.45 days per ship in 2022-2024, less than a quarter of what shortest first saves on its own.
 
-**In money, as a scenario.** At US$ 10,000 to 25,000 per ship-day, the 700 ship-days a year of shortest
-first with cargo ready on arrival are US$ 7 to 17 million a year. With cargo 7 days before berthing, 60
-ship-days and under US$ 2 million.
+**In money, as a scenario.** At US$ 10,000 to 25,000 per ship-day, the 630 ship-days a year of shortest
+first with cargo ready on arrival are US$ 6 to 16 million a year. With cargo 7 days before berthing, 60
+ship-days and US$ 0.6 to 1.5 million.
 :::
 
 ::: {.rh-section}
@@ -240,11 +247,11 @@ make cargo ready earlier, add a berth or load faster; compare every rule; see wh
 worth; and check the data and the validation, in your browser.
 
 ```{=html}
-<link rel="stylesheet" href="../assets/case26/sim.css?v=1">
-<div id="gbs-app" data-src="../assets/case26/data.json?v=1"></div>
+<link rel="stylesheet" href="../assets/case26/sim.css?v=2">
+<div id="gbs-app" data-src="../assets/case26/data.json?v=2"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="../assets/case26/core.js?v=1"></script>
-<script src="../assets/case26/sim.js?v=1"></script>
+<script src="../assets/case26/core.js?v=2"></script>
+<script src="../assets/case26/sim.js?v=2"></script>
 ```
 :::
 
