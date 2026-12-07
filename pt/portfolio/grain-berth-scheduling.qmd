@@ -1,0 +1,284 @@
+---
+title: ""
+pagetitle: "Qual Navio de Grãos Atraca Primeiro? Chuva, Carga e a Ordem de Atracação em Paranaguá — Estudo de Caso"
+description: "Todo navio de grãos do Corredor de Exportação Leste de Paranaguá, 2018-2024, refeito hora a hora com a chuva que parou o embarque. Ordem de chegada, menor tempo no berço, maior carga, um seletor de regras com Q-learning e um plano MILP em horizonte rolante com e sem previsão de chuva são comparados com um teto, com um app que roda a fila no navegador."
+toc: false
+lang: pt-BR
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Estudo de Caso 26 · No ar, 7 de dezembro de 2026</div>
+# Qual Navio de Grãos Atraca Primeiro? Chuva, Carga e a Ordem de Atracação em Paranaguá
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Alocação de berços · Simulação de eventos discretos · Regras de despacho · MILP em horizonte rolante (HiGHS) · Q-learning · Valor da informação · Dados da ANTAQ e do INMET · Validação fora da amostra · JavaScript · 47 testes
+</p>
+:::
+
+::: {.rh-section}
+## A pergunta de negócio
+
+O navio de grãos que chega a Paranaguá fundeia e espera. Em 2023, um navio com destino ao Corredor de
+Exportação Leste, os três berços (212, 213 e 214) que embarcam a maior parte da soja, do milho e do farelo
+que saem do Paraná, esperou em média 42 dias entre chegar e atracar. Cada dia de graneleiro parado custa ao
+afretador algo da ordem de US$ 10 mil a 25 mil. E o embarque para quando chove: uma hora em cada quatro
+entre 2018 e 2024.
+
+O porto organiza a fila mais ou menos por ordem de chegada, e a carga de cada navio precisa estar no
+terminal antes de ele atracar. Daí vêm três perguntas. Quanto da espera é falta de berço, e quanto é algo
+que outra ordem resolveria? Uma regra que manda primeiro os embarques curtos, ou um plano que sabe quando
+vai chover, atracaria os mesmos navios mais cedo? E quanto valeria para a ordem uma previsão de chuva
+melhor, comparada com mais capacidade?
+
+Este caso responde refazendo toda atracação de grãos do corredor de 2018 a 2024, hora a hora, com a chuva
+medida na estação meteorológica mais próxima. É um caso de portfólio escrito com o cuidado de um artigo,
+não um artigo revisado por pares. Não nomeia navio, armador nem empresa de terminal.
+:::
+
+::: {.rh-section}
+## O que a literatura tem, e o que falta
+
+**Alocação de berços.** Qual navio vai para qual berço, e quando, é o problema de alocação de berços (BAP).
+Imai, Nishimura e Papadimitriou (2001) definiram a versão dinâmica e discreta usada aqui: os navios chegam
+ao longo do tempo e os berços são posições separadas. Cordeau et al. (2005) deram modelos e busca tabu para
+ele, e os dois levantamentos de Bierwirth e Meisel (2010, 2015) classificam centenas de trabalhos, quase
+todos de terminais de contêineres. Portos de granel têm versões próprias: Umang, Bierlaire e Vacca (2013)
+para tempos de operação que dependem da carga e do equipamento, Dávila de León et al. (2021) para robustez
+por simulação e otimização, Zhang et al. (2022) para embarque e tráfego no canal juntos, e Bouzekri, Alpan
+e Giard (2023) para laycans, marés, correias e estabilidade do navio.
+
+**Incerteza, planos rolantes e aprendizado.** Umang, Bierlaire e Erera (2017) revisam o plano à medida que
+chegadas e tempos de operação ficam conhecidos; Xiang, Liu e Miao (2018) recuperam um plano depois de
+perturbações; Rodrigues e Agra (2021) resolvem um modelo robusto em dois estágios dentro de um horizonte
+rolante; Ji et al. (2022) replanejam quando chegam navios fora da programação. Wang, Li e Cao (2024) deixam
+uma deep Q-network escolher entre regras de despacho, e Jo e Moon (2025) usam aprendizado por reforço
+hierárquico para berços e guindastes. Menor tempo de processamento primeiro minimiza o tempo médio no
+sistema numa máquina só (Smith 1956), o que faz dele a referência a bater.
+
+**Clima.** Guo, Wang e Zheng (2021) estimam tempos de operação sob diferentes condições de tempo antes de
+alocar berços; Tang, Jin e Lu (2022) incluem o clima entre as perturbações que um plano proativo absorve;
+Zhao, Zheng e Lv (2026) modelam fechamentos por mau tempo para berços e guindastes. Os três usam terminais
+de contêineres e instâncias geradas. Para o Brasil, Fliehr, Zimmer e Smith (2019) mostram como as
+ineficiências de porto e transporte reduzem o preço da soja ao produtor, e Pacheco e Ramos (2026) preveem
+o tempo de estadia de navios em portos brasileiros com registros da ANTAQ.
+
+**A lacuna.** Clima na alocação de berços é estudado, mas em terminais de contêineres e com dados gerados.
+Não achamos trabalho que calibre a parada por chuva do embarque de grãos com a chuva horária de uma estação
+e com as paralisações registradas para cada navio de um corredor de exportação de grãos, e depois meça
+quanto vale uma previsão de chuva para a ordem de atracação. É o que este caso faz.
+:::
+
+::: {.rh-section}
+## Os dados
+
+**Atracações.** A ANTAQ publica cada atracação com a chegada ao fundeadouro, a atracação, o início e o fim
+da operação e a desatracação, a carga por produto e as paralisações durante a operação com o motivo, um dos
+quais é a chuva. Os servidores de download da ANTAQ estavam fora do ar em 7 de dezembro de 2026, então as
+tabelas foram lidas do espelho sem alterações publicado com Pacheco (2026), sob CC BY 4.0. Navios de
+exportação de grãos no Corredor de Exportação Leste, 2018-2024: 2.248 navios, de 284 por ano (2021) a 355
+(2023). A espera média foi de 10 dias (2019) a 42 dias (2023). A hora de chegada está preenchida para todos
+os navios; nenhum registro foi descartado.
+
+**Conferência com números oficiais.** Antes de qualquer modelo, os totais do corredor foram conferidos com
+números publicados pela Portos do Paraná e pela Agência Estadual de Notícias: soja, milho e farelo pelo
+corredor em 2019, 20,20 Mt contra 20,23 oficiais; soja embarcada em 2022, 10,01 Mt contra 10,01; milho em
+2020, 2,53 Mt contra 2,5. As seis conferências ficam dentro de 2%.
+
+**Chuva.** Estação automática A873 do INMET (Morretes, a 29 km do porto), horária 2018-2024, convertida de
+UTC para a hora local; lacunas preenchidas pela A851 (Itapoá, 64 km) e depois pela média por mês e hora.
+
+O período planejado era 2010-2025; o espelho cobre 2018-2024 por inteiro, e esse é o período. O app recebe,
+por navio, só as horas de chegada e de atracação histórica, os tempos fixos no berço, as horas de embarque
+sem chuva, as toneladas arredondadas a 100 t, a carga e o ano.
+:::
+
+::: {.rh-section}
+## O modelo
+
+**Tempo no berço.** Cada navio tem um tempo de atracação (da atracação ao início do embarque), horas de
+embarque sem chuva (tempo de operação menos as paralisações por chuva registradas) e um tempo de
+desatracação. No berço, as horas secas se estendem pelas horas em que a chuva para o embarque. A regra de
+chuva foi ajustada às paralisações por chuva registradas por navio em 2018-2021: o embarque para numa hora
+com 0,2 mm ou mais em Morretes e nas 2 horas anteriores. Ela prevê as horas paradas por navio com erro
+quadrático médio de 8,6 horas no ajuste e 8,5 em 2022-2024, correlação de 0,92 e 0,97. A chuva para o
+embarque em 25,6% de todas as horas de 2018-2024.
+
+**Fila.** Uma simulação de eventos discretos em grade horária: o navio entra na fila do fundeadouro quando
+chegou e a carga está pronta; sempre que um berço fica livre, a regra escolhe o próximo navio. Os berços
+são intercambiáveis e nunca ficam ociosos com navio esperando. As chegadas são dadas.
+
+**Carga pronta.** Os registros dizem quando o navio atracou, não quando a carga estava no terminal. Por
+isso a prontidão da carga é uma sensibilidade, não um chute: a carga fica pronta k dias antes da atracação
+histórica, nunca antes da chegada, com k = 0, 3, 7, 14 dias ou ∞ (pronta na chegada). k = 0 diz que a carga
+chegou exatamente quando o navio atracou; k = ∞ diz que o berço era a única restrição.
+
+**Regras.** Ordem de chegada; menor tempo no berço primeiro; maior carga primeiro; carga pronta há mais
+tempo primeiro; um agente de Q-learning tabular (Watkins e Dayan 1992) que escolhe uma dessas quatro regras
+a cada atracação a partir do tamanho da fila, de haver chuva nas próximas 24 horas e da época, treinado só
+em 2018-2021; e um MILP indexado no tempo em horizonte rolante, resolvido a cada 24 horas para os 7 dias
+seguintes em blocos de 6 horas com o HiGHS, sem previsão de chuva, com previsão ruidosa (10%, 20% ou 30% dos
+blocos de 6 horas trocados) ou com a chuva certa. O teto é o mesmo plano resolvido em 30 dias com blocos de
+12 horas, que também conhece as chegadas futuras. Opcionalmente, um teto de espera dá prioridade a qualquer
+navio cuja espera passaria da espera na ordem de chegada mais 3 dias.
+:::
+
+::: {.rh-section}
+## Validação
+
+Com a ordem histórica e a carga pronta na atracação histórica, a simulação precisa devolver as esperas
+observadas. Devolve, por época e nos dois períodos:
+
+| Período | Época | Espera média observada (dias) | Simulada | p90 observado | p90 simulado | Kolmogorov-Smirnov |
+|---|---|---:|---:|---:|---:|---:|
+| Ajuste 2018-2021 | Safra (março a julho) | 16,7 | 17,0 | 34,5 | 34,9 | 0,03 |
+| Ajuste 2018-2021 | Entressafra | 12,6 | 13,0 | 24,6 | 24,9 | 0,03 |
+| Teste 2022-2024 | Safra | 19,0 | 19,1 | 42,0 | 42,0 | 0,01 |
+| Teste 2022-2024 | Entressafra | 31,7 | 31,8 | 78,4 | 78,7 | 0,01 |
+
+A máscara de chuva construída com a estação do INMET é a usada; uma máscara construída com as paralisações
+registradas em qualquer berço para 30% das horas e exagera a chuva.
+:::
+
+::: {.rh-section}
+## Resultados
+
+Espera média em dias dos 959 navios dos anos de teste 2022-2024, com a fila inteira de 2018-2024 simulada e
+sem teto de espera. Todos os números abaixo, inclusive todos os anos, o p90 e cada navio que piorou, estão
+no app e no repositório.
+
+| Carga pronta | Chegada | Menor tempo | Maior carga | Q-learning | MILP sem previsão | MILP com chuva certa | Teto |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Na atracação histórica (k = 0) | 25,32 | 25,33 | 25,31 | 25,32 | 25,32 | 25,32 | 25,32 |
+| 7 dias antes | 20,28 | 20,10 | 20,36 | 20,27 | 20,18 | 20,17 | 20,06 |
+| 14 dias antes | 15,84 | 15,50 | 16,10 | 15,75 | 15,79 | 15,67 | 15,41 |
+| Na chegada (k = ∞) | 8,02 | 5,85 | 8,73 | 7,06 | 6,17 | 5,70 | 5,57 |
+
+**1. A fila de Paranaguá é de carga, não de berço.** Com a carga pronta só quando o navio atracou na
+história, nenhuma regra muda a espera média em mais de 0,02 dia. Se toda carga estivesse pronta na chegada,
+só a ordem de chegada já teria cortado a espera média de 2022-2024 de 25 para 8 dias. A maior parte da espera
+é a carga chegando ao terminal, de caminhão e trem, não os berços.
+
+**2. A ordem só importa depois que a carga está pronta, e a regra simples basta.** Com a carga pronta na
+chegada, menor tempo no berço primeiro poupa 2,2 dias por navio, uns 700 navios-dia por ano, e leva 89% do
+ganho do teto, que conhece a chuva e as chegadas dos 30 dias seguintes. O plano MILP com a chuva certa leva
+95%.
+
+**3. Esse ganho não sai de graça.** Com menor tempo primeiro, 163 dos 959 navios esperam mais do que na
+ordem de chegada, 17 dias a mais em média, e a maior espera vai de 47 para 187 dias: um embarque longo pode
+ser empurrado para trás seguidas vezes. Um teto de três dias sobre a espera na ordem de chegada traz a maior
+espera de volta a 51 dias e mantém 0,8 dos 2,2 dias. O teto nem sempre pode ser cumprido: com todos os
+berços ocupados, um navio pode passar do limite esperando um deles, o que aconteceu 616 vezes.
+
+**4. A previsão de chuva vale pouco para a ordem.** O plano MILP que conhece a chuva ganha do mesmo plano
+sem previsão por 0,47 dia por navio com a carga pronta na chegada, e por 0,02 dia com a carga 7 dias antes.
+Contra a regra do menor tempo primeiro, que não usa previsão, ganha 0,15 dia. A previsão ruidosa fica no
+meio.
+
+**5. A chuva importa para a capacidade.** Com a carga pronta na chegada, dar a todo ano a chuva da safra
+mais seca (2020) ou da mais chuvosa (2023) muda a espera média na ordem de chegada em 2018-2024 de 5,2 para
+8,2 dias. Um berço a mais leva de 7,2 para 1,3 dia, e embarque 10% mais rápido para 4,3. Com a carga 7 dias
+antes da atracação histórica, o mesmo berço a mais poupa 1,5 dia.
+
+**6. O agente escolhe bem, mas não o bastante.** O seletor com Q-learning treinado em 2018-2021 poupa 0,96
+dia por navio em 2022-2024, menos da metade do que o menor tempo primeiro poupa sozinho.
+
+**Em dinheiro, como cenário.** A US$ 10 mil a 25 mil por navio-dia, os 700 navios-dia por ano do menor
+tempo primeiro com a carga pronta na chegada são US$ 7 a 17 milhões por ano. Com a carga 7 dias antes da
+atracação, 60 navios-dia e menos de US$ 2 milhões.
+:::
+
+::: {.rh-section}
+## Limites
+
+A prontidão da carga não é observada, então os resultados são uma família em k, não um número só; o k real
+varia por navio e época. Restrições de maré e canal, falhas de equipamento e trocas de porão não entram como
+paradas. O berço 201 (Corredor de Exportação Oeste) e o cais público ficam de fora: em 2022 receberam 65 de
+372 navios de grãos. As chegadas são fixas, então uma ordem melhor não muda quando os navios vêm, e os
+berços são intercambiáveis. O teto é um plano rolante com 30 dias de visão, não um ótimo provado. A regra de
+chuva usa uma estação a 29 km do porto, serra acima. Os valores em dólar são cenário, não estimativa do custo
+de ninguém.
+:::
+
+::: {.rh-section}
+## Aplicado ao seu negócio
+
+Para um operador de terminal, um exportador ou uma autoridade portuária, a mesma reconstrução roda na sua
+própria fila: seus berços, suas chamadas de carga, sua chuva. Ela diz quanto da sua fila uma regra de
+atracação consegue tirar e quanto só capacidade ou logística de carga tiram, e quanto vale uma previsão do
+tempo para o seu plano antes de você comprar uma. Começa pelo
+<a href="../oquant.html#packages">Diagnóstico de Dados &amp; IA</a> e roda no seu ambiente.
+:::
+
+::: {.rh-section}
+## Código
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/grain-berth-scheduling">github.com/rhozon/grain-berth-scheduling</a>
+</p>
+```
+
+Com Python 3.11 ou mais novo e Node 18 ou mais novo:
+
+```bash
+pip install -e ".[dev]"
+python -I tools/fetch_antaq.py && python -I tools/fetch_inmet.py
+python -m gbs.cli prepare
+python -m gbs.cli calibrate
+python -m gbs.cli experiments   # cerca de uma hora num núcleo, a maior parte o teto
+python -m gbs.export
+pytest -v                       # Python, e o JavaScript da página contra ele
+```
+
+A suíte tem **47 testes**: a limpeza dos dados e o registro do que cai; UTC para hora local e o
+preenchimento das lacunas de chuva; a máscara de parada e os tempos de embarque, inclusive depois do fim do
+registro; a fila contra casos montados à mão; a prontidão da carga e o teto de espera; as regras, o MILP
+rolante e os modos de previsão; a atualização do Q-learning e sua preferência numa fila de brinquedo; as
+métricas e os cenários; a exportação, sem identificador; e a fila em JavaScript contra a de Python, hora a
+hora, em três anos reais. A CI roda todos a cada push.
+:::
+
+::: {.rh-section}
+## Experimente
+
+Veja o fundeadouro e os berços de qualquer ano sob a regra que você escolher, com as horas paradas por
+chuva; deixe a carga pronta mais cedo, ponha mais um berço ou embarque mais rápido; compare todas as regras;
+veja quanto vale a informação de chuva; e confira os dados e a validação, no seu navegador.
+
+```{=html}
+<link rel="stylesheet" href="../../assets/case26/sim.css?v=1">
+<div id="gbs-app" data-src="../../assets/case26/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case26/core.js?v=1"></script>
+<script src="../../assets/case26/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## Referências
+
+Dados: ANTAQ, Estatístico Aquaviário (Atracacao, TemposAtracacao, TemposAtracacaoParalisacao, Carga, Mercadoria), 2018-2024, lidos do espelho de Pacheco (2026), CC BY 4.0; INMET, dados horários das estações automáticas A873 e A851; Portos do Paraná e Agência Estadual de Notícias do Paraná para os totais oficiais; índices para investidores da Baltic Exchange (2024) para a ordem de grandeza do ganho diário de graneleiros.
+
+- Bierwirth, C., & Meisel, F. (2010). A survey of berth allocation and quay crane scheduling problems in container terminals. *European Journal of Operational Research*, 202(3), 615-627. [doi:10.1016/j.ejor.2009.05.031](https://doi.org/10.1016/j.ejor.2009.05.031)
+- Bierwirth, C., & Meisel, F. (2015). A follow-up survey of berth allocation and quay crane scheduling problems in container terminals. *European Journal of Operational Research*, 244(3), 675-689. [doi:10.1016/j.ejor.2014.12.030](https://doi.org/10.1016/j.ejor.2014.12.030)
+- Bouzekri, H., Alpan, G., & Giard, V. (2023). Integrated laycan and berth allocation problem with ship stability and conveyor routing constraints in bulk ports. *Computers & Industrial Engineering*, 181, 109341. [doi:10.1016/j.cie.2023.109341](https://doi.org/10.1016/j.cie.2023.109341)
+- Cordeau, J.-F., Laporte, G., Legato, P., & Moccia, L. (2005). Models and tabu search heuristics for the berth-allocation problem. *Transportation Science*, 39(4), 526-538. [doi:10.1287/trsc.1050.0120](https://doi.org/10.1287/trsc.1050.0120)
+- Dávila de León, A., Lalla-Ruiz, E., Melián-Batista, B., & Moreno-Vega, J. M. (2021). A simulation-optimization framework for enhancing robustness in bulk berth scheduling. *Engineering Applications of Artificial Intelligence*, 103, 104276. [doi:10.1016/j.engappai.2021.104276](https://doi.org/10.1016/j.engappai.2021.104276)
+- Fliehr, O., Zimmer, Y., & Smith, L. H. (2019). Impacts of transportation and logistics on Brazilian soybean prices and exports. *Transportation Journal*, 58(1), 65-77. [doi:10.5325/transportationj.58.1.0065](https://doi.org/10.5325/transportationj.58.1.0065)
+- Guo, L., Wang, J., & Zheng, J. (2021). Berth allocation problem with uncertain vessel handling times considering weather conditions. *Computers & Industrial Engineering*, 158, 107417. [doi:10.1016/j.cie.2021.107417](https://doi.org/10.1016/j.cie.2021.107417)
+- Imai, A., Nishimura, E., & Papadimitriou, S. (2001). The dynamic berth allocation problem for a container port. *Transportation Research Part B: Methodological*, 35(4), 401-417. [doi:10.1016/S0191-2615(99)00057-0](https://doi.org/10.1016/S0191-2615(99)00057-0)
+- Ji, B., Tang, M., Wu, Z., Yu, S. S., Zhou, S., & Fang, X. (2022). Hybrid rolling-horizon optimization for berth allocation and quay crane assignment with unscheduled vessels. *Advanced Engineering Informatics*, 54, 101733. [doi:10.1016/j.aei.2022.101733](https://doi.org/10.1016/j.aei.2022.101733)
+- Jo, S., & Moon, I. (2025). A hierarchical reinforcement learning approach for real-time berth allocation and quay crane scheduling. *International Journal of Production Research*, 63(24), 10027-10052. [doi:10.1080/00207543.2025.2542518](https://doi.org/10.1080/00207543.2025.2542518)
+- Pacheco, E. C. B. (2026). *ANTAQ ship-turnaround dataset and reproduction artifacts* [Data set]. Zenodo. [doi:10.5281/zenodo.20549160](https://doi.org/10.5281/zenodo.20549160)
+- Pacheco, E. C. B., & Ramos, J. A. (2026). Traditional machine learning versus large language models for predicting ship turnaround times at Brazilian ports. *Anais do XIV Symposium on Knowledge Discovery, Mining and Learning (KDMiLe 2026)*, 248-255. [doi:10.5753/kdmile.2026.32084](https://doi.org/10.5753/kdmile.2026.32084)
+- Rodrigues, F., & Agra, A. (2021). An exact robust approach for the integrated berth allocation and quay crane scheduling problem under uncertain arrival times. *European Journal of Operational Research*, 295(2), 499-516. [doi:10.1016/j.ejor.2021.03.016](https://doi.org/10.1016/j.ejor.2021.03.016)
+- Smith, W. E. (1956). Various optimizers for single-stage production. *Naval Research Logistics Quarterly*, 3(1-2), 59-66. [doi:10.1002/nav.3800030106](https://doi.org/10.1002/nav.3800030106)
+- Tang, S., Jin, J. G., & Lu, C. (2022). Investigation of berth allocation problem in container ports considering the variety of disruption. *Computers & Industrial Engineering*, 172, 108564. [doi:10.1016/j.cie.2022.108564](https://doi.org/10.1016/j.cie.2022.108564)
+- Umang, N., Bierlaire, M., & Erera, A. L. (2017). Real-time management of berth allocation with stochastic arrival and handling times. *Journal of Scheduling*, 20(1), 67-83. [doi:10.1007/s10951-016-0480-2](https://doi.org/10.1007/s10951-016-0480-2)
+- Umang, N., Bierlaire, M., & Vacca, I. (2013). Exact and heuristic methods to solve the berth allocation problem in bulk ports. *Transportation Research Part E: Logistics and Transportation Review*, 54, 14-31. [doi:10.1016/j.tre.2013.03.003](https://doi.org/10.1016/j.tre.2013.03.003)
+- Wang, P., Li, J., & Cao, X. (2024). Discrete dynamic berth allocation optimization in container terminal based on deep Q-network. *Mathematics*, 12(23), 3742. [doi:10.3390/math12233742](https://doi.org/10.3390/math12233742)
+- Watkins, C. J. C. H., & Dayan, P. (1992). Q-learning. *Machine Learning*, 8, 279-292. [doi:10.1007/BF00992698](https://doi.org/10.1007/BF00992698)
+- Xiang, X., Liu, C., & Miao, L. (2018). Reactive strategy for discrete berth allocation and quay crane assignment problems under uncertainty. *Computers & Industrial Engineering*, 126, 196-216. [doi:10.1016/j.cie.2018.09.033](https://doi.org/10.1016/j.cie.2018.09.033)
+- Zhang, X., Li, J., Yang, Z., & Wang, X. (2022). Collaborative optimization for loading operation planning and vessel traffic scheduling in dry bulk ports. *Advanced Engineering Informatics*, 51, 101489. [doi:10.1016/j.aei.2021.101489](https://doi.org/10.1016/j.aei.2021.101489)
+- Zhao, J., Zheng, H., & Lv, M. (2026). Considering the impact of adverse weather: Integrated scheduling optimization of berths and quay cranes. *Mathematics*, 14(3), 475. [doi:10.3390/math14030475](https://doi.org/10.3390/math14030475)
+:::

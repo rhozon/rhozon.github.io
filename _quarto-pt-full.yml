@@ -33,6 +33,7 @@ project:
     - pt/portfolio/behaviour-scoring-argentina.qmd
     - pt/portfolio/crop-insurance-impact.qmd
     - pt/portfolio/evolutionary-grain-pricing.qmd
+    - pt/portfolio/grain-berth-scheduling.qmd
     - pt/teaching.qmd
     - pt/oquant.qmd
     - pt/contact.qmd

@@ -1,0 +1,278 @@
+---
+title: ""
+pagetitle: "Which Grain Ship Berths Next? Rain, Cargo and the Berthing Order at Paranaguá — Case Study"
+description: "Every grain ship at the East Export Corridor of Paranaguá, 2018-2024, replayed hour by hour with the rain that stopped loading. First come first served, shortest time at berth, largest cargo, a Q-learning rule selector and a rolling MILP plan with and without a rain forecast are compared against a ceiling, with an app that runs the queue in the browser."
+toc: false
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Case Study 26 · Live, 7 December 2026</div>
+# Which Grain Ship Berths Next? Rain, Cargo and the Berthing Order at Paranaguá
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Berth allocation · Discrete-event simulation · Dispatching rules · Rolling-horizon MILP (HiGHS) · Q-learning · Value of information · ANTAQ and INMET data · Out-of-sample validation · JavaScript · 47 tests
+</p>
+:::
+
+::: {.rh-section}
+## The business question
+
+A grain ship that reaches Paranaguá anchors and waits. In 2023 a ship bound for the East Export Corridor,
+the three berths (212, 213 and 214) that load most of the soybeans, corn and soybean meal leaving Paraná,
+waited 42 days on average between arriving and berthing. Each day a bulk carrier waits costs its charterer
+the order of US$ 10,000 to 25,000. And loading stops when it rains: one hour in four over 2018-2024.
+
+The port lines ships up roughly in order of arrival, with the cargo of each ship having to be at the
+terminal before it berths. Three questions follow. How much of the wait is a shortage of berths, and how
+much is something a different order could fix? Would a rule that sends short loadings first, or a plan
+that knows when it will rain, berth the same ships sooner? And what would a better forecast of rain be
+worth to the order, against more capacity?
+
+This case answers them by replaying every grain berthing of the corridor from 2018 to 2024, hour by hour,
+with the rain measured at the nearest weather station. It is a portfolio case written with the care of a
+paper, not a peer-reviewed paper. It names no ship, operator or terminal company.
+:::
+
+::: {.rh-section}
+## What the literature has, and what is missing
+
+**Berth allocation.** Which ship goes to which berth, and when, is the berth allocation problem. Imai,
+Nishimura and Papadimitriou (2001) set the dynamic, discrete version used here: ships arrive over time and
+berths are separate positions. Cordeau et al. (2005) gave models and tabu search for it, and the two surveys
+by Bierwirth and Meisel (2010, 2015) classify several hundred papers, almost all about container
+terminals. Bulk ports have their own versions: Umang, Bierlaire and Vacca (2013) for handling times that
+depend on cargo and equipment, Dávila de León et al. (2021) for robustness by simulation and optimization,
+Zhang et al. (2022) for loading and channel traffic together, and Bouzekri, Alpan and Giard (2023) for
+laycans, tides, conveyors and ship stability.
+
+**Uncertainty, rolling plans and learning.** Umang, Bierlaire and Erera (2017) revise the plan as arrivals
+and handling times become known; Xiang, Liu and Miao (2018) recover a plan after disruptions; Rodrigues and
+Agra (2021) solve a two-stage robust model inside a rolling horizon; Ji et al. (2022) re-plan when
+unscheduled ships arrive. Wang, Li and Cao (2024) let a deep Q-network choose among dispatching rules, and
+Jo and Moon (2025) use hierarchical reinforcement learning for berths and cranes. Shortest processing time
+first minimises mean flow time on a single machine (Smith 1956), which makes it the benchmark to beat.
+
+**Weather.** Guo, Wang and Zheng (2021) estimate handling times under different weather before allocating
+berths; Tang, Jin and Lu (2022) include weather among the disruptions a proactive schedule absorbs; Zhao,
+Zheng and Lv (2026) model weather closures for berths and cranes. All three use container terminals and
+generated instances. For Brazil, Fliehr, Zimmer and Smith (2019) show how port and transport
+inefficiencies depress farm-gate soybean prices, and Pacheco and Ramos (2026) predict ship turnaround at
+Brazilian ports from ANTAQ records.
+
+**The gap.** Weather in berth allocation is studied, but for container terminals and with generated data.
+We found no study that calibrates the rain stoppage of grain loading to hourly station rain and to the
+stoppages reported for each ship of a grain export corridor, and then measures what a rain forecast is
+worth for the berthing order. That is what this case does.
+:::
+
+::: {.rh-section}
+## The data
+
+**Berthings.** ANTAQ, the Brazilian waterway transport agency, publishes every berthing with its arrival at
+the anchorage, berthing, start and end of loading and unberthing, the cargo by product, and the stoppages
+during operation with their reason, one of which is rain. ANTAQ's download servers were offline on
+7 December 2026, so the tables were read from the unmodified mirror published with Pacheco (2026) under
+CC BY 4.0. Grain export ships at the East Export Corridor, 2018-2024: 2,248 ships, from 284 a year (2021) to
+355 (2023). Mean wait ran from 10 days (2019) to 42 days (2023). The arrival time is filled for every ship;
+no record was dropped.
+
+**Check against official figures.** Before any model, the corridor totals were checked against figures
+published by Portos do Paraná and the state news agency: soybeans, corn and meal through the corridor in
+2019, 20.20 Mt against 20.23 official; soybeans shipped in 2022, 10.01 Mt against 10.01; corn 2020, 2.53 Mt
+against 2.5. All six checks are within 2%.
+
+**Rain.** INMET automatic station A873 (Morretes, 29 km from the port), hourly 2018-2024, converted from UTC
+to local time; gaps filled from A851 (Itapoá, 64 km), then from the mean by month and hour.
+
+The period was planned as 2010-2025; the mirror covers 2018-2024 in full, so that is the period. The app
+receives, per ship, only hours of arrival and of historical berthing, berth overheads, dry loading hours,
+tons rounded to 100 t, cargo and year.
+:::
+
+::: {.rh-section}
+## The model
+
+**Time at berth.** Each ship has a berthing overhead (berthing to start of loading), dry loading hours
+(loading time minus the reported rain stoppages) and an unberthing overhead. At a berth, the dry hours
+stretch over the hours in which rain stops loading. The rain rule was fitted to the reported rain
+stoppages per ship on 2018-2021: loading stops in an hour with 0.2 mm or more at Morretes, and in the
+2 hours before. It predicts the stop hours per ship with a root mean squared error of 8.6 hours in the fit
+and 8.5 in 2022-2024, correlation 0.92 and 0.97. Rain stops loading in 25.6% of all hours of 2018-2024.
+
+**Queue.** A discrete-event simulation on an hourly grid: a ship joins the anchorage queue when it has
+arrived and its cargo is ready; whenever a berth is free, the rule picks the next ship. Berths are
+interchangeable and never left idle while a ship waits. Arrivals are taken as given.
+
+**Cargo readiness.** The records say when a ship berthed, not when its cargo was at the terminal. So
+readiness is a sensitivity, not a guess: the cargo is ready k days before the historical berthing, never
+before arrival, with k = 0, 3, 7, 14 days or ∞ (ready on arrival). k = 0 says the cargo arrived exactly when
+the ship berthed; k = ∞ says berths were the only constraint.
+
+**Rules.** First come first served; shortest time at berth first; largest cargo first; cargo ready longest
+first; a tabular Q-learning agent (Watkins and Dayan 1992) that picks one of those four rules at each
+berthing from the queue length, whether rain is due in the next 24 hours and the season, trained on
+2018-2021 only; and a rolling-horizon time-indexed MILP, solved every 24 hours over the next 7 days in
+6-hour slots with HiGHS, given no rain forecast, a noisy forecast (10%, 20% or 30% of 6-hour blocks flipped)
+or the true rain. A ceiling is the same plan solved over 30 days in 12-hour slots that also knows future
+arrivals. Optionally, a cap gives priority to any ship whose wait would pass its first come first served
+wait plus 3 days.
+:::
+
+::: {.rh-section}
+## Validation
+
+With the historical order and cargo ready at the historical berthing, the simulation must give back the
+waits that were observed. It does, by season and in both periods:
+
+| Period | Season | Observed mean wait (days) | Simulated | Observed p90 | Simulated p90 | Kolmogorov-Smirnov |
+|---|---|---:|---:|---:|---:|---:|
+| Fit 2018-2021 | Harvest (March to July) | 16.7 | 17.0 | 34.5 | 34.9 | 0.03 |
+| Fit 2018-2021 | Off season | 12.6 | 13.0 | 24.6 | 24.9 | 0.03 |
+| Test 2022-2024 | Harvest | 19.0 | 19.1 | 42.0 | 42.0 | 0.01 |
+| Test 2022-2024 | Off season | 31.7 | 31.8 | 78.4 | 78.7 | 0.01 |
+
+The rain mask built from the INMET station is the one used; a mask built from the stoppages reported at
+any berth stops 30% of hours and overstates the rain.
+:::
+
+::: {.rh-section}
+## Results
+
+Mean wait in days of the 959 ships of the test years 2022-2024, with the whole 2018-2024 queue simulated
+and no cap. Every number below, including all years, p90 and every ship made worse, is in the app and in
+the repository.
+
+| Cargo ready | First come | Shortest first | Largest first | Q-learning | MILP, no forecast | MILP, true rain | Ceiling |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| At historical berthing (k = 0) | 25.32 | 25.33 | 25.31 | 25.32 | 25.32 | 25.32 | 25.32 |
+| 7 days before | 20.28 | 20.10 | 20.36 | 20.27 | 20.18 | 20.17 | 20.06 |
+| 14 days before | 15.84 | 15.50 | 16.10 | 15.75 | 15.79 | 15.67 | 15.41 |
+| On arrival (k = ∞) | 8.02 | 5.85 | 8.73 | 7.06 | 6.17 | 5.70 | 5.57 |
+
+**1. The queue at Paranaguá is for cargo, not for berths.** With cargo ready only when the ship berthed in
+history, no rule moves the mean wait by more than 0.02 days. If every cargo had been ready on arrival, first
+come first served alone would have cut the mean wait of 2022-2024 from 25 to 8 days. Most of the wait is
+the cargo reaching the terminal, by truck and train, not the berths.
+
+**2. Order matters only once cargo is ready, and the simple rule is enough.** With cargo ready on arrival,
+shortest time at berth first saves 2.2 days per ship, about 700 ship-days a year, and gets 89% of the gain of
+the ceiling, which knows the rain and the arrivals of the next 30 days. The MILP plan with the true rain gets
+95%.
+
+**3. That gain is not free.** Under shortest first, 163 of the 959 ships wait longer than under first come
+first served, by 17 days on average, and the longest wait goes from 47 to 187 days: a long loading can be
+pushed back again and again. A cap of three days over the first come first served wait brings the longest
+wait back to 51 days and keeps 0.8 of the 2.2 days. The cap cannot always be honoured: with every berth
+busy, a ship can pass its limit while waiting for one, which happened 616 times.
+
+**4. A rain forecast is worth little for the order.** The MILP plan that knows the rain beats the same plan
+without a forecast by 0.47 days per ship with cargo ready on arrival, and by 0.02 days with cargo 7 days
+before. Against the shortest-first rule, which uses no forecast, it gains 0.15 days. A noisy forecast lands
+in between.
+
+**5. Rain matters for capacity.** With cargo ready on arrival, giving every year the rain of the driest
+harvest (2020) or of the wettest (2023) moves the first come first served mean wait over 2018-2024 from
+5.2 to 8.2 days. One more berth takes it from 7.2 to 1.3 days, and loading 10% faster to 4.3. With cargo
+7 days before historical berthing, the same extra berth saves 1.5 days.
+
+**6. The learner picks well, but not well enough.** The Q-learning selector trained on 2018-2021 saves
+0.96 days per ship in 2022-2024, less than half of what shortest first saves on its own.
+
+**In money, as a scenario.** At US$ 10,000 to 25,000 per ship-day, the 700 ship-days a year of shortest
+first with cargo ready on arrival are US$ 7 to 17 million a year. With cargo 7 days before berthing, 60
+ship-days and under US$ 2 million.
+:::
+
+::: {.rh-section}
+## Limits
+
+Cargo readiness is not observed, so the results are a family over k, not one number; the true k varies by
+ship and season. Tide and channel restrictions, equipment failures and hold changes are not modelled as
+stops. Berth 201 (West Export Corridor) and the public quay are left out: in 2022 they took 65 of 372 grain
+ships. Arrivals are fixed, so a better order cannot change when ships come, and berths are
+interchangeable. The ceiling is a rolling plan with 30 days of foresight, not a proven optimum. The rain
+rule uses one station 29 km inland. The dollar figures are a scenario, not an estimate of anyone's costs.
+:::
+
+::: {.rh-section}
+## Applied to your business
+
+For a terminal operator, an exporter or a port authority, the same replay runs on your own line-up: your
+berths, your cargo calls, your rain. It tells you how much of your queue a berthing rule can remove and how
+much only capacity or cargo logistics can, and what a weather forecast is worth to your plan before you buy
+one. It begins with the <a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your
+environment.
+:::
+
+::: {.rh-section}
+## Code
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/grain-berth-scheduling">github.com/rhozon/grain-berth-scheduling</a>
+</p>
+```
+
+With Python 3.11 or later and Node 18 or later:
+
+```bash
+pip install -e ".[dev]"
+python -I tools/fetch_antaq.py && python -I tools/fetch_inmet.py
+python -m gbs.cli prepare
+python -m gbs.cli calibrate
+python -m gbs.cli experiments   # about an hour on one core, most of it the ceiling
+python -m gbs.export
+pytest -v                       # Python, and the page's JavaScript against it
+```
+
+The suite has **47 tests**: the data cleaning and drop log; UTC to local time and rain gap filling;
+the rain stop mask and loading times, including past the end of the record; the queue against hand-built
+cases; readiness and the cap; the rules, the rolling MILP and the forecast modes; the Q-learning update and
+its preference on a toy queue; the metrics and scenarios; the export, with no identifier; and the
+JavaScript queue against Python, to the hour, on three real years. CI runs them on every push.
+:::
+
+::: {.rh-section}
+## Try it
+
+Watch the anchorage and the berths of any year under the rule you choose, with the hours stopped by rain;
+make cargo ready earlier, add a berth or load faster; compare every rule; see what rain information is
+worth; and check the data and the validation, in your browser.
+
+```{=html}
+<link rel="stylesheet" href="../assets/case26/sim.css?v=1">
+<div id="gbs-app" data-src="../assets/case26/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case26/core.js?v=1"></script>
+<script src="../assets/case26/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## References
+
+Data: ANTAQ, Estatístico Aquaviário (Atracacao, TemposAtracacao, TemposAtracacaoParalisacao, Carga, Mercadoria), 2018-2024, read from the mirror of Pacheco (2026), CC BY 4.0; INMET, hourly data of automatic stations A873 and A851; Portos do Paraná and Agência Estadual de Notícias do Paraná for the official totals; Baltic Exchange investor indices (2024) for the order of magnitude of daily dry bulk earnings.
+
+- Bierwirth, C., & Meisel, F. (2010). A survey of berth allocation and quay crane scheduling problems in container terminals. *European Journal of Operational Research*, 202(3), 615-627. [doi:10.1016/j.ejor.2009.05.031](https://doi.org/10.1016/j.ejor.2009.05.031)
+- Bierwirth, C., & Meisel, F. (2015). A follow-up survey of berth allocation and quay crane scheduling problems in container terminals. *European Journal of Operational Research*, 244(3), 675-689. [doi:10.1016/j.ejor.2014.12.030](https://doi.org/10.1016/j.ejor.2014.12.030)
+- Bouzekri, H., Alpan, G., & Giard, V. (2023). Integrated laycan and berth allocation problem with ship stability and conveyor routing constraints in bulk ports. *Computers & Industrial Engineering*, 181, 109341. [doi:10.1016/j.cie.2023.109341](https://doi.org/10.1016/j.cie.2023.109341)
+- Cordeau, J.-F., Laporte, G., Legato, P., & Moccia, L. (2005). Models and tabu search heuristics for the berth-allocation problem. *Transportation Science*, 39(4), 526-538. [doi:10.1287/trsc.1050.0120](https://doi.org/10.1287/trsc.1050.0120)
+- Dávila de León, A., Lalla-Ruiz, E., Melián-Batista, B., & Moreno-Vega, J. M. (2021). A simulation-optimization framework for enhancing robustness in bulk berth scheduling. *Engineering Applications of Artificial Intelligence*, 103, 104276. [doi:10.1016/j.engappai.2021.104276](https://doi.org/10.1016/j.engappai.2021.104276)
+- Fliehr, O., Zimmer, Y., & Smith, L. H. (2019). Impacts of transportation and logistics on Brazilian soybean prices and exports. *Transportation Journal*, 58(1), 65-77. [doi:10.5325/transportationj.58.1.0065](https://doi.org/10.5325/transportationj.58.1.0065)
+- Guo, L., Wang, J., & Zheng, J. (2021). Berth allocation problem with uncertain vessel handling times considering weather conditions. *Computers & Industrial Engineering*, 158, 107417. [doi:10.1016/j.cie.2021.107417](https://doi.org/10.1016/j.cie.2021.107417)
+- Imai, A., Nishimura, E., & Papadimitriou, S. (2001). The dynamic berth allocation problem for a container port. *Transportation Research Part B: Methodological*, 35(4), 401-417. [doi:10.1016/S0191-2615(99)00057-0](https://doi.org/10.1016/S0191-2615(99)00057-0)
+- Ji, B., Tang, M., Wu, Z., Yu, S. S., Zhou, S., & Fang, X. (2022). Hybrid rolling-horizon optimization for berth allocation and quay crane assignment with unscheduled vessels. *Advanced Engineering Informatics*, 54, 101733. [doi:10.1016/j.aei.2022.101733](https://doi.org/10.1016/j.aei.2022.101733)
+- Jo, S., & Moon, I. (2025). A hierarchical reinforcement learning approach for real-time berth allocation and quay crane scheduling. *International Journal of Production Research*, 63(24), 10027-10052. [doi:10.1080/00207543.2025.2542518](https://doi.org/10.1080/00207543.2025.2542518)
+- Pacheco, E. C. B. (2026). *ANTAQ ship-turnaround dataset and reproduction artifacts* [Data set]. Zenodo. [doi:10.5281/zenodo.20549160](https://doi.org/10.5281/zenodo.20549160)
+- Pacheco, E. C. B., & Ramos, J. A. (2026). Traditional machine learning versus large language models for predicting ship turnaround times at Brazilian ports. *Anais do XIV Symposium on Knowledge Discovery, Mining and Learning (KDMiLe 2026)*, 248-255. [doi:10.5753/kdmile.2026.32084](https://doi.org/10.5753/kdmile.2026.32084)
+- Rodrigues, F., & Agra, A. (2021). An exact robust approach for the integrated berth allocation and quay crane scheduling problem under uncertain arrival times. *European Journal of Operational Research*, 295(2), 499-516. [doi:10.1016/j.ejor.2021.03.016](https://doi.org/10.1016/j.ejor.2021.03.016)
+- Smith, W. E. (1956). Various optimizers for single-stage production. *Naval Research Logistics Quarterly*, 3(1-2), 59-66. [doi:10.1002/nav.3800030106](https://doi.org/10.1002/nav.3800030106)
+- Tang, S., Jin, J. G., & Lu, C. (2022). Investigation of berth allocation problem in container ports considering the variety of disruption. *Computers & Industrial Engineering*, 172, 108564. [doi:10.1016/j.cie.2022.108564](https://doi.org/10.1016/j.cie.2022.108564)
+- Umang, N., Bierlaire, M., & Erera, A. L. (2017). Real-time management of berth allocation with stochastic arrival and handling times. *Journal of Scheduling*, 20(1), 67-83. [doi:10.1007/s10951-016-0480-2](https://doi.org/10.1007/s10951-016-0480-2)
+- Umang, N., Bierlaire, M., & Vacca, I. (2013). Exact and heuristic methods to solve the berth allocation problem in bulk ports. *Transportation Research Part E: Logistics and Transportation Review*, 54, 14-31. [doi:10.1016/j.tre.2013.03.003](https://doi.org/10.1016/j.tre.2013.03.003)
+- Wang, P., Li, J., & Cao, X. (2024). Discrete dynamic berth allocation optimization in container terminal based on deep Q-network. *Mathematics*, 12(23), 3742. [doi:10.3390/math12233742](https://doi.org/10.3390/math12233742)
+- Watkins, C. J. C. H., & Dayan, P. (1992). Q-learning. *Machine Learning*, 8, 279-292. [doi:10.1007/BF00992698](https://doi.org/10.1007/BF00992698)
+- Xiang, X., Liu, C., & Miao, L. (2018). Reactive strategy for discrete berth allocation and quay crane assignment problems under uncertainty. *Computers & Industrial Engineering*, 126, 196-216. [doi:10.1016/j.cie.2018.09.033](https://doi.org/10.1016/j.cie.2018.09.033)
+- Zhang, X., Li, J., Yang, Z., & Wang, X. (2022). Collaborative optimization for loading operation planning and vessel traffic scheduling in dry bulk ports. *Advanced Engineering Informatics*, 51, 101489. [doi:10.1016/j.aei.2021.101489](https://doi.org/10.1016/j.aei.2021.101489)
+- Zhao, J., Zheng, H., & Lv, M. (2026). Considering the impact of adverse weather: Integrated scheduling optimization of berths and quay cranes. *Mathematics*, 14(3), 475. [doi:10.3390/math14030475](https://doi.org/10.3390/math14030475)
+:::

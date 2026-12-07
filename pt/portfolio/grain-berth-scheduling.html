@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Todo navio de grãos do Corredor de Exportação Leste de Paranaguá, 2018-2024, refeito hora a hora com a chuva que parou o embarque. Ordem de chegada, menor tempo no berço, maior carga, um seletor de regras com Q-learning e um plano MILP em horizonte rolante com e sem previsão de chuva são comparados com um teto, com um app que roda a fila no navegador.">
+
+<title>Qual Navio de Grãos Atraca Primeiro? Chuva, Carga e a Ordem de Atracação em Paranaguá — Estudo de Caso – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="Qual Navio de Grãos Atraca Primeiro? Chuva, Carga e a Ordem de Atracação em Paranaguá — Estudo de Caso">
+<meta property="og:description" content="Todo navio de grãos do Corredor de Exportação Leste de Paranaguá, 2018-2024, refeito hora a hora com a chuva que parou o embarque. Ordem de chegada, menor tempo no berço, maior carga, um seletor de regras com Q-learning e um plano MILP em horizonte rolante com e sem previsão de chuva são comparados com um teto, com um app que roda a fila no navegador.">
+<meta property="og:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Qual Navio de Grãos Atraca Primeiro? Chuva, Carga e a Ordem de Atracação em Paranaguá — Estudo de Caso">
+<meta name="twitter:description" content="Todo navio de grãos do Corredor de Exportação Leste de Paranaguá, 2018-2024, refeito hora a hora com a chuva que parou o embarque. Ordem de chegada, menor tempo no berço, maior carga, um seletor de regras com Q-learning e um plano MILP em horizonte rolante com e sem previsão de chuva são comparados com um teto, com um app que roda a fila no navegador.">
+<meta name="twitter:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Procurar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/index.html"> 
+<span class="menu-text">Início</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/experience.html"> 
+<span class="menu-text">Experiência</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/research.html"> 
+<span class="menu-text">Pesquisa</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/portfolio/index.html"> 
+<span class="menu-text">Portfólio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/teaching.html"> 
+<span class="menu-text">Ensino</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/oquant.html"> 
+<span class="menu-text">Consultoria</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV Completo</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/contact.html"> 
+<span class="menu-text">Contato</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">EN</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Estudo de Caso 26 · No ar, 7 de dezembro de 2026
+</div>
+<section id="qual-navio-de-grãos-atraca-primeiro-chuva-carga-e-a-ordem-de-atracação-em-paranaguá" class="level1">
+<h1>Qual Navio de Grãos Atraca Primeiro? Chuva, Carga e a Ordem de Atracação em Paranaguá</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Alocação de berços · Simulação de eventos discretos · Regras de despacho · MILP em horizonte rolante (HiGHS) · Q-learning · Valor da informação · Dados da ANTAQ e do INMET · Validação fora da amostra · JavaScript · 47 testes
+</p>
+</section>
+</div>
+<section id="a-pergunta-de-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-pergunta-de-negócio">A pergunta de negócio</h2>
+<p>O navio de grãos que chega a Paranaguá fundeia e espera. Em 2023, um navio com destino ao Corredor de Exportação Leste, os três berços (212, 213 e 214) que embarcam a maior parte da soja, do milho e do farelo que saem do Paraná, esperou em média 42 dias entre chegar e atracar. Cada dia de graneleiro parado custa ao afretador algo da ordem de US$ 10 mil a 25 mil. E o embarque para quando chove: uma hora em cada quatro entre 2018 e 2024.</p>
+<p>O porto organiza a fila mais ou menos por ordem de chegada, e a carga de cada navio precisa estar no terminal antes de ele atracar. Daí vêm três perguntas. Quanto da espera é falta de berço, e quanto é algo que outra ordem resolveria? Uma regra que manda primeiro os embarques curtos, ou um plano que sabe quando vai chover, atracaria os mesmos navios mais cedo? E quanto valeria para a ordem uma previsão de chuva melhor, comparada com mais capacidade?</p>
+<p>Este caso responde refazendo toda atracação de grãos do corredor de 2018 a 2024, hora a hora, com a chuva medida na estação meteorológica mais próxima. É um caso de portfólio escrito com o cuidado de um artigo, não um artigo revisado por pares. Não nomeia navio, armador nem empresa de terminal.</p>
+</section>
+<section id="o-que-a-literatura-tem-e-o-que-falta" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="o-que-a-literatura-tem-e-o-que-falta">O que a literatura tem, e o que falta</h2>
+<p><strong>Alocação de berços.</strong> Qual navio vai para qual berço, e quando, é o problema de alocação de berços (BAP). Imai, Nishimura e Papadimitriou (2001) definiram a versão dinâmica e discreta usada aqui: os navios chegam ao longo do tempo e os berços são posições separadas. Cordeau et al.&nbsp;(2005) deram modelos e busca tabu para ele, e os dois levantamentos de Bierwirth e Meisel (2010, 2015) classificam centenas de trabalhos, quase todos de terminais de contêineres. Portos de granel têm versões próprias: Umang, Bierlaire e Vacca (2013) para tempos de operação que dependem da carga e do equipamento, Dávila de León et al.&nbsp;(2021) para robustez por simulação e otimização, Zhang et al.&nbsp;(2022) para embarque e tráfego no canal juntos, e Bouzekri, Alpan e Giard (2023) para laycans, marés, correias e estabilidade do navio.</p>
+<p><strong>Incerteza, planos rolantes e aprendizado.</strong> Umang, Bierlaire e Erera (2017) revisam o plano à medida que chegadas e tempos de operação ficam conhecidos; Xiang, Liu e Miao (2018) recuperam um plano depois de perturbações; Rodrigues e Agra (2021) resolvem um modelo robusto em dois estágios dentro de um horizonte rolante; Ji et al.&nbsp;(2022) replanejam quando chegam navios fora da programação. Wang, Li e Cao (2024) deixam uma deep Q-network escolher entre regras de despacho, e Jo e Moon (2025) usam aprendizado por reforço hierárquico para berços e guindastes. Menor tempo de processamento primeiro minimiza o tempo médio no sistema numa máquina só (Smith 1956), o que faz dele a referência a bater.</p>
+<p><strong>Clima.</strong> Guo, Wang e Zheng (2021) estimam tempos de operação sob diferentes condições de tempo antes de alocar berços; Tang, Jin e Lu (2022) incluem o clima entre as perturbações que um plano proativo absorve; Zhao, Zheng e Lv (2026) modelam fechamentos por mau tempo para berços e guindastes. Os três usam terminais de contêineres e instâncias geradas. Para o Brasil, Fliehr, Zimmer e Smith (2019) mostram como as ineficiências de porto e transporte reduzem o preço da soja ao produtor, e Pacheco e Ramos (2026) preveem o tempo de estadia de navios em portos brasileiros com registros da ANTAQ.</p>
+<p><strong>A lacuna.</strong> Clima na alocação de berços é estudado, mas em terminais de contêineres e com dados gerados. Não achamos trabalho que calibre a parada por chuva do embarque de grãos com a chuva horária de uma estação e com as paralisações registradas para cada navio de um corredor de exportação de grãos, e depois meça quanto vale uma previsão de chuva para a ordem de atracação. É o que este caso faz.</p>
+</section>
+<section id="os-dados" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="os-dados">Os dados</h2>
+<p><strong>Atracações.</strong> A ANTAQ publica cada atracação com a chegada ao fundeadouro, a atracação, o início e o fim da operação e a desatracação, a carga por produto e as paralisações durante a operação com o motivo, um dos quais é a chuva. Os servidores de download da ANTAQ estavam fora do ar em 7 de dezembro de 2026, então as tabelas foram lidas do espelho sem alterações publicado com Pacheco (2026), sob CC BY 4.0. Navios de exportação de grãos no Corredor de Exportação Leste, 2018-2024: 2.248 navios, de 284 por ano (2021) a 355 (2023). A espera média foi de 10 dias (2019) a 42 dias (2023). A hora de chegada está preenchida para todos os navios; nenhum registro foi descartado.</p>
+<p><strong>Conferência com números oficiais.</strong> Antes de qualquer modelo, os totais do corredor foram conferidos com números publicados pela Portos do Paraná e pela Agência Estadual de Notícias: soja, milho e farelo pelo corredor em 2019, 20,20 Mt contra 20,23 oficiais; soja embarcada em 2022, 10,01 Mt contra 10,01; milho em 2020, 2,53 Mt contra 2,5. As seis conferências ficam dentro de 2%.</p>
+<p><strong>Chuva.</strong> Estação automática A873 do INMET (Morretes, a 29 km do porto), horária 2018-2024, convertida de UTC para a hora local; lacunas preenchidas pela A851 (Itapoá, 64 km) e depois pela média por mês e hora.</p>
+<p>O período planejado era 2010-2025; o espelho cobre 2018-2024 por inteiro, e esse é o período. O app recebe, por navio, só as horas de chegada e de atracação histórica, os tempos fixos no berço, as horas de embarque sem chuva, as toneladas arredondadas a 100 t, a carga e o ano.</p>
+</section>
+<section id="o-modelo" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="o-modelo">O modelo</h2>
+<p><strong>Tempo no berço.</strong> Cada navio tem um tempo de atracação (da atracação ao início do embarque), horas de embarque sem chuva (tempo de operação menos as paralisações por chuva registradas) e um tempo de desatracação. No berço, as horas secas se estendem pelas horas em que a chuva para o embarque. A regra de chuva foi ajustada às paralisações por chuva registradas por navio em 2018-2021: o embarque para numa hora com 0,2 mm ou mais em Morretes e nas 2 horas anteriores. Ela prevê as horas paradas por navio com erro quadrático médio de 8,6 horas no ajuste e 8,5 em 2022-2024, correlação de 0,92 e 0,97. A chuva para o embarque em 25,6% de todas as horas de 2018-2024.</p>
+<p><strong>Fila.</strong> Uma simulação de eventos discretos em grade horária: o navio entra na fila do fundeadouro quando chegou e a carga está pronta; sempre que um berço fica livre, a regra escolhe o próximo navio. Os berços são intercambiáveis e nunca ficam ociosos com navio esperando. As chegadas são dadas.</p>
+<p><strong>Carga pronta.</strong> Os registros dizem quando o navio atracou, não quando a carga estava no terminal. Por isso a prontidão da carga é uma sensibilidade, não um chute: a carga fica pronta k dias antes da atracação histórica, nunca antes da chegada, com k = 0, 3, 7, 14 dias ou ∞ (pronta na chegada). k = 0 diz que a carga chegou exatamente quando o navio atracou; k = ∞ diz que o berço era a única restrição.</p>
+<p><strong>Regras.</strong> Ordem de chegada; menor tempo no berço primeiro; maior carga primeiro; carga pronta há mais tempo primeiro; um agente de Q-learning tabular (Watkins e Dayan 1992) que escolhe uma dessas quatro regras a cada atracação a partir do tamanho da fila, de haver chuva nas próximas 24 horas e da época, treinado só em 2018-2021; e um MILP indexado no tempo em horizonte rolante, resolvido a cada 24 horas para os 7 dias seguintes em blocos de 6 horas com o HiGHS, sem previsão de chuva, com previsão ruidosa (10%, 20% ou 30% dos blocos de 6 horas trocados) ou com a chuva certa. O teto é o mesmo plano resolvido em 30 dias com blocos de 12 horas, que também conhece as chegadas futuras. Opcionalmente, um teto de espera dá prioridade a qualquer navio cuja espera passaria da espera na ordem de chegada mais 3 dias.</p>
+</section>
+<section id="validação" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="validação">Validação</h2>
+<p>Com a ordem histórica e a carga pronta na atracação histórica, a simulação precisa devolver as esperas observadas. Devolve, por época e nos dois períodos:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Período</th>
+<th>Época</th>
+<th style="text-align: right;">Espera média observada (dias)</th>
+<th style="text-align: right;">Simulada</th>
+<th style="text-align: right;">p90 observado</th>
+<th style="text-align: right;">p90 simulado</th>
+<th style="text-align: right;">Kolmogorov-Smirnov</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ajuste 2018-2021</td>
+<td>Safra (março a julho)</td>
+<td style="text-align: right;">16,7</td>
+<td style="text-align: right;">17,0</td>
+<td style="text-align: right;">34,5</td>
+<td style="text-align: right;">34,9</td>
+<td style="text-align: right;">0,03</td>
+</tr>
+<tr class="even">
+<td>Ajuste 2018-2021</td>
+<td>Entressafra</td>
+<td style="text-align: right;">12,6</td>
+<td style="text-align: right;">13,0</td>
+<td style="text-align: right;">24,6</td>
+<td style="text-align: right;">24,9</td>
+<td style="text-align: right;">0,03</td>
+</tr>
+<tr class="odd">
+<td>Teste 2022-2024</td>
+<td>Safra</td>
+<td style="text-align: right;">19,0</td>
+<td style="text-align: right;">19,1</td>
+<td style="text-align: right;">42,0</td>
+<td style="text-align: right;">42,0</td>
+<td style="text-align: right;">0,01</td>
+</tr>
+<tr class="even">
+<td>Teste 2022-2024</td>
+<td>Entressafra</td>
+<td style="text-align: right;">31,7</td>
+<td style="text-align: right;">31,8</td>
+<td style="text-align: right;">78,4</td>
+<td style="text-align: right;">78,7</td>
+<td style="text-align: right;">0,01</td>
+</tr>
+</tbody>
+</table>
+<p>A máscara de chuva construída com a estação do INMET é a usada; uma máscara construída com as paralisações registradas em qualquer berço para 30% das horas e exagera a chuva.</p>
+</section>
+<section id="resultados" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="resultados">Resultados</h2>
+<p>Espera média em dias dos 959 navios dos anos de teste 2022-2024, com a fila inteira de 2018-2024 simulada e sem teto de espera. Todos os números abaixo, inclusive todos os anos, o p90 e cada navio que piorou, estão no app e no repositório.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Carga pronta</th>
+<th style="text-align: right;">Chegada</th>
+<th style="text-align: right;">Menor tempo</th>
+<th style="text-align: right;">Maior carga</th>
+<th style="text-align: right;">Q-learning</th>
+<th style="text-align: right;">MILP sem previsão</th>
+<th style="text-align: right;">MILP com chuva certa</th>
+<th style="text-align: right;">Teto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Na atracação histórica (k = 0)</td>
+<td style="text-align: right;">25,32</td>
+<td style="text-align: right;">25,33</td>
+<td style="text-align: right;">25,31</td>
+<td style="text-align: right;">25,32</td>
+<td style="text-align: right;">25,32</td>
+<td style="text-align: right;">25,32</td>
+<td style="text-align: right;">25,32</td>
+</tr>
+<tr class="even">
+<td>7 dias antes</td>
+<td style="text-align: right;">20,28</td>
+<td style="text-align: right;">20,10</td>
+<td style="text-align: right;">20,36</td>
+<td style="text-align: right;">20,27</td>
+<td style="text-align: right;">20,18</td>
+<td style="text-align: right;">20,17</td>
+<td style="text-align: right;">20,06</td>
+</tr>
+<tr class="odd">
+<td>14 dias antes</td>
+<td style="text-align: right;">15,84</td>
+<td style="text-align: right;">15,50</td>
+<td style="text-align: right;">16,10</td>
+<td style="text-align: right;">15,75</td>
+<td style="text-align: right;">15,79</td>
+<td style="text-align: right;">15,67</td>
+<td style="text-align: right;">15,41</td>
+</tr>
+<tr class="even">
+<td>Na chegada (k = ∞)</td>
+<td style="text-align: right;">8,02</td>
+<td style="text-align: right;">5,85</td>
+<td style="text-align: right;">8,73</td>
+<td style="text-align: right;">7,06</td>
+<td style="text-align: right;">6,17</td>
+<td style="text-align: right;">5,70</td>
+<td style="text-align: right;">5,57</td>
+</tr>
+</tbody>
+</table>
+<p><strong>1. A fila de Paranaguá é de carga, não de berço.</strong> Com a carga pronta só quando o navio atracou na história, nenhuma regra muda a espera média em mais de 0,02 dia. Se toda carga estivesse pronta na chegada, só a ordem de chegada já teria cortado a espera média de 2022-2024 de 25 para 8 dias. A maior parte da espera é a carga chegando ao terminal, de caminhão e trem, não os berços.</p>
+<p><strong>2. A ordem só importa depois que a carga está pronta, e a regra simples basta.</strong> Com a carga pronta na chegada, menor tempo no berço primeiro poupa 2,2 dias por navio, uns 700 navios-dia por ano, e leva 89% do ganho do teto, que conhece a chuva e as chegadas dos 30 dias seguintes. O plano MILP com a chuva certa leva 95%.</p>
+<p><strong>3. Esse ganho não sai de graça.</strong> Com menor tempo primeiro, 163 dos 959 navios esperam mais do que na ordem de chegada, 17 dias a mais em média, e a maior espera vai de 47 para 187 dias: um embarque longo pode ser empurrado para trás seguidas vezes. Um teto de três dias sobre a espera na ordem de chegada traz a maior espera de volta a 51 dias e mantém 0,8 dos 2,2 dias. O teto nem sempre pode ser cumprido: com todos os berços ocupados, um navio pode passar do limite esperando um deles, o que aconteceu 616 vezes.</p>
+<p><strong>4. A previsão de chuva vale pouco para a ordem.</strong> O plano MILP que conhece a chuva ganha do mesmo plano sem previsão por 0,47 dia por navio com a carga pronta na chegada, e por 0,02 dia com a carga 7 dias antes. Contra a regra do menor tempo primeiro, que não usa previsão, ganha 0,15 dia. A previsão ruidosa fica no meio.</p>
+<p><strong>5. A chuva importa para a capacidade.</strong> Com a carga pronta na chegada, dar a todo ano a chuva da safra mais seca (2020) ou da mais chuvosa (2023) muda a espera média na ordem de chegada em 2018-2024 de 5,2 para 8,2 dias. Um berço a mais leva de 7,2 para 1,3 dia, e embarque 10% mais rápido para 4,3. Com a carga 7 dias antes da atracação histórica, o mesmo berço a mais poupa 1,5 dia.</p>
+<p><strong>6. O agente escolhe bem, mas não o bastante.</strong> O seletor com Q-learning treinado em 2018-2021 poupa 0,96 dia por navio em 2022-2024, menos da metade do que o menor tempo primeiro poupa sozinho.</p>
+<p><strong>Em dinheiro, como cenário.</strong> A US$ 10 mil a 25 mil por navio-dia, os 700 navios-dia por ano do menor tempo primeiro com a carga pronta na chegada são US$ 7 a 17 milhões por ano. Com a carga 7 dias antes da atracação, 60 navios-dia e menos de US$ 2 milhões.</p>
+</section>
+<section id="limites" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limites">Limites</h2>
+<p>A prontidão da carga não é observada, então os resultados são uma família em k, não um número só; o k real varia por navio e época. Restrições de maré e canal, falhas de equipamento e trocas de porão não entram como paradas. O berço 201 (Corredor de Exportação Oeste) e o cais público ficam de fora: em 2022 receberam 65 de 372 navios de grãos. As chegadas são fixas, então uma ordem melhor não muda quando os navios vêm, e os berços são intercambiáveis. O teto é um plano rolante com 30 dias de visão, não um ótimo provado. A regra de chuva usa uma estação a 29 km do porto, serra acima. Os valores em dólar são cenário, não estimativa do custo de ninguém.</p>
+</section>
+<section id="aplicado-ao-seu-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="aplicado-ao-seu-negócio">Aplicado ao seu negócio</h2>
+<p>Para um operador de terminal, um exportador ou uma autoridade portuária, a mesma reconstrução roda na sua própria fila: seus berços, suas chamadas de carga, sua chuva. Ela diz quanto da sua fila uma regra de atracação consegue tirar e quanto só capacidade ou logística de carga tiram, e quanto vale uma previsão do tempo para o seu plano antes de você comprar uma. Começa pelo <a href="../oquant.html#packages">Diagnóstico de Dados &amp; IA</a> e roda no seu ambiente.</p>
+</section>
+<section id="código" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="código">Código</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/grain-berth-scheduling">github.com/rhozon/grain-berth-scheduling</a>
+</p>
+<p>Com Python 3.11 ou mais novo e Node 18 ou mais novo:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-I</span> tools/fetch_antaq.py <span class="kw">&amp;&amp;</span> <span class="ex">python</span> <span class="at">-I</span> tools/fetch_inmet.py</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> gbs.cli prepare</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> gbs.cli calibrate</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> gbs.cli experiments   <span class="co"># cerca de uma hora num núcleo, a maior parte o teto</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> gbs.export</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span>                       <span class="co"># Python, e o JavaScript da página contra ele</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A suíte tem <strong>47 testes</strong>: a limpeza dos dados e o registro do que cai; UTC para hora local e o preenchimento das lacunas de chuva; a máscara de parada e os tempos de embarque, inclusive depois do fim do registro; a fila contra casos montados à mão; a prontidão da carga e o teto de espera; as regras, o MILP rolante e os modos de previsão; a atualização do Q-learning e sua preferência numa fila de brinquedo; as métricas e os cenários; a exportação, sem identificador; e a fila em JavaScript contra a de Python, hora a hora, em três anos reais. A CI roda todos a cada push.</p>
+</section>
+<section id="experimente" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
+<p>Veja o fundeadouro e os berços de qualquer ano sob a regra que você escolher, com as horas paradas por chuva; deixe a carga pronta mais cedo, ponha mais um berço ou embarque mais rápido; compare todas as regras; veja quanto vale a informação de chuva; e confira os dados e a validação, no seu navegador.</p>
+<link rel="stylesheet" href="../../assets/case26/sim.css?v=1">
+<div id="gbs-app" data-src="../../assets/case26/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case26/core.js?v=1"></script>
+<script src="../../assets/case26/sim.js?v=1"></script>
+</section>
+<section id="referências" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="referências">Referências</h2>
+<p>Dados: ANTAQ, Estatístico Aquaviário (Atracacao, TemposAtracacao, TemposAtracacaoParalisacao, Carga, Mercadoria), 2018-2024, lidos do espelho de Pacheco (2026), CC BY 4.0; INMET, dados horários das estações automáticas A873 e A851; Portos do Paraná e Agência Estadual de Notícias do Paraná para os totais oficiais; índices para investidores da Baltic Exchange (2024) para a ordem de grandeza do ganho diário de graneleiros.</p>
+<ul>
+<li>Bierwirth, C., &amp; Meisel, F. (2010). A survey of berth allocation and quay crane scheduling problems in container terminals. <em>European Journal of Operational Research</em>, 202(3), 615-627. <a href="https://doi.org/10.1016/j.ejor.2009.05.031">doi:10.1016/j.ejor.2009.05.031</a></li>
+<li>Bierwirth, C., &amp; Meisel, F. (2015). A follow-up survey of berth allocation and quay crane scheduling problems in container terminals. <em>European Journal of Operational Research</em>, 244(3), 675-689. <a href="https://doi.org/10.1016/j.ejor.2014.12.030">doi:10.1016/j.ejor.2014.12.030</a></li>
+<li>Bouzekri, H., Alpan, G., &amp; Giard, V. (2023). Integrated laycan and berth allocation problem with ship stability and conveyor routing constraints in bulk ports. <em>Computers &amp; Industrial Engineering</em>, 181, 109341. <a href="https://doi.org/10.1016/j.cie.2023.109341">doi:10.1016/j.cie.2023.109341</a></li>
+<li>Cordeau, J.-F., Laporte, G., Legato, P., &amp; Moccia, L. (2005). Models and tabu search heuristics for the berth-allocation problem. <em>Transportation Science</em>, 39(4), 526-538. <a href="https://doi.org/10.1287/trsc.1050.0120">doi:10.1287/trsc.1050.0120</a></li>
+<li>Dávila de León, A., Lalla-Ruiz, E., Melián-Batista, B., &amp; Moreno-Vega, J. M. (2021). A simulation-optimization framework for enhancing robustness in bulk berth scheduling. <em>Engineering Applications of Artificial Intelligence</em>, 103, 104276. <a href="https://doi.org/10.1016/j.engappai.2021.104276">doi:10.1016/j.engappai.2021.104276</a></li>
+<li>Fliehr, O., Zimmer, Y., &amp; Smith, L. H. (2019). Impacts of transportation and logistics on Brazilian soybean prices and exports. <em>Transportation Journal</em>, 58(1), 65-77. <a href="https://doi.org/10.5325/transportationj.58.1.0065">doi:10.5325/transportationj.58.1.0065</a></li>
+<li>Guo, L., Wang, J., &amp; Zheng, J. (2021). Berth allocation problem with uncertain vessel handling times considering weather conditions. <em>Computers &amp; Industrial Engineering</em>, 158, 107417. <a href="https://doi.org/10.1016/j.cie.2021.107417">doi:10.1016/j.cie.2021.107417</a></li>
+<li>Imai, A., Nishimura, E., &amp; Papadimitriou, S. (2001). The dynamic berth allocation problem for a container port. <em>Transportation Research Part B: Methodological</em>, 35(4), 401-417. <a href="https://doi.org/10.1016/S0191-2615(99)00057-0">doi:10.1016/S0191-2615(99)00057-0</a></li>
+<li>Ji, B., Tang, M., Wu, Z., Yu, S. S., Zhou, S., &amp; Fang, X. (2022). Hybrid rolling-horizon optimization for berth allocation and quay crane assignment with unscheduled vessels. <em>Advanced Engineering Informatics</em>, 54, 101733. <a href="https://doi.org/10.1016/j.aei.2022.101733">doi:10.1016/j.aei.2022.101733</a></li>
+<li>Jo, S., &amp; Moon, I. (2025). A hierarchical reinforcement learning approach for real-time berth allocation and quay crane scheduling. <em>International Journal of Production Research</em>, 63(24), 10027-10052. <a href="https://doi.org/10.1080/00207543.2025.2542518">doi:10.1080/00207543.2025.2542518</a></li>
+<li>Pacheco, E. C. B. (2026). <em>ANTAQ ship-turnaround dataset and reproduction artifacts</em> [Data set]. Zenodo. <a href="https://doi.org/10.5281/zenodo.20549160">doi:10.5281/zenodo.20549160</a></li>
+<li>Pacheco, E. C. B., &amp; Ramos, J. A. (2026). Traditional machine learning versus large language models for predicting ship turnaround times at Brazilian ports. <em>Anais do XIV Symposium on Knowledge Discovery, Mining and Learning (KDMiLe 2026)</em>, 248-255. <a href="https://doi.org/10.5753/kdmile.2026.32084">doi:10.5753/kdmile.2026.32084</a></li>
+<li>Rodrigues, F., &amp; Agra, A. (2021). An exact robust approach for the integrated berth allocation and quay crane scheduling problem under uncertain arrival times. <em>European Journal of Operational Research</em>, 295(2), 499-516. <a href="https://doi.org/10.1016/j.ejor.2021.03.016">doi:10.1016/j.ejor.2021.03.016</a></li>
+<li>Smith, W. E. (1956). Various optimizers for single-stage production. <em>Naval Research Logistics Quarterly</em>, 3(1-2), 59-66. <a href="https://doi.org/10.1002/nav.3800030106">doi:10.1002/nav.3800030106</a></li>
+<li>Tang, S., Jin, J. G., &amp; Lu, C. (2022). Investigation of berth allocation problem in container ports considering the variety of disruption. <em>Computers &amp; Industrial Engineering</em>, 172, 108564. <a href="https://doi.org/10.1016/j.cie.2022.108564">doi:10.1016/j.cie.2022.108564</a></li>
+<li>Umang, N., Bierlaire, M., &amp; Erera, A. L. (2017). Real-time management of berth allocation with stochastic arrival and handling times. <em>Journal of Scheduling</em>, 20(1), 67-83. <a href="https://doi.org/10.1007/s10951-016-0480-2">doi:10.1007/s10951-016-0480-2</a></li>
+<li>Umang, N., Bierlaire, M., &amp; Vacca, I. (2013). Exact and heuristic methods to solve the berth allocation problem in bulk ports. <em>Transportation Research Part E: Logistics and Transportation Review</em>, 54, 14-31. <a href="https://doi.org/10.1016/j.tre.2013.03.003">doi:10.1016/j.tre.2013.03.003</a></li>
+<li>Wang, P., Li, J., &amp; Cao, X. (2024). Discrete dynamic berth allocation optimization in container terminal based on deep Q-network. <em>Mathematics</em>, 12(23), 3742. <a href="https://doi.org/10.3390/math12233742">doi:10.3390/math12233742</a></li>
+<li>Watkins, C. J. C. H., &amp; Dayan, P. (1992). Q-learning. <em>Machine Learning</em>, 8, 279-292. <a href="https://doi.org/10.1007/BF00992698">doi:10.1007/BF00992698</a></li>
+<li>Xiang, X., Liu, C., &amp; Miao, L. (2018). Reactive strategy for discrete berth allocation and quay crane assignment problems under uncertainty. <em>Computers &amp; Industrial Engineering</em>, 126, 196-216. <a href="https://doi.org/10.1016/j.cie.2018.09.033">doi:10.1016/j.cie.2018.09.033</a></li>
+<li>Zhang, X., Li, J., Yang, Z., &amp; Wang, X. (2022). Collaborative optimization for loading operation planning and vessel traffic scheduling in dry bulk ports. <em>Advanced Engineering Informatics</em>, 51, 101489. <a href="https://doi.org/10.1016/j.aei.2021.101489">doi:10.1016/j.aei.2021.101489</a></li>
+<li>Zhao, J., Zheng, H., &amp; Lv, M. (2026). Considering the impact of adverse weather: Integrated scheduling optimization of berths and quay cranes. <em>Mathematics</em>, 14(3), 475. <a href="https://doi.org/10.3390/math14030475">doi:10.3390/math14030475</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrista &amp; Cientista de Dados · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

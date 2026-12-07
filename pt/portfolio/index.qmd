@@ -11,7 +11,7 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 ## Problemas, métodos e código que roda
 
 Cada caso segue os mesmos cinco blocos: a pergunta de negócio, os dados, o método e por
-que esse, o resultado e o código. O que muda é o que pode ser mostrado. Vinte e dois são
+que esse, o resultado e o código. O que muda é o que pode ser mostrado. Vinte e três são
 totalmente públicos, com repositório, testes e resultados. Dois descrevem pesquisa
 de doutorado em avaliação por pares, então o método está aqui e os resultados ficam
 retidos até os periódicos se pronunciarem. Um roda sobre dados sintéticos, porque o
@@ -289,6 +289,17 @@ projeto por trás dele está sob NDA. Cada página diz qual é o caso, logo no t
       Economia evolucionária &middot; Modelo baseado em agentes &middot; Q-learning &middot; Momentos simulados
     </p>
     <p><a href="evolutionary-grain-pricing.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="grain-berth-scheduling.html">Qual Navio de Grãos Atraca Primeiro?</a></h3>
+    <p>Todo navio de grãos do Corredor de Exportação Leste de Paranaguá, 2018-2024, refeito hora a hora com a
+    chuva que parou o embarque: quanto da espera uma regra de atracação, um plano MILP rolante ou uma previsão
+    de chuva tiram, e quanto é carga e capacidade, com um app que roda a fila no navegador.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Alocação de berços &middot; Simulação de eventos discretos &middot; MILP rolante &middot; Valor da informação
+    </p>
+    <p><a href="grain-berth-scheduling.html">Ler o caso </a></p>
   </div>
 </div>
 ```

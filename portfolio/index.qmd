@@ -11,7 +11,7 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 ## Problems, methods, and code you can run
 
 Each case follows the same five blocks: the business question, the data, the method and
-why that one, the result, and the code. What differs is what can be shown. Twenty-two are
+why that one, the result, and the code. What differs is what can be shown. Twenty-three are
 fully public, with repository, tests and results. Two describe doctoral research under
 peer review, so method is here and results are withheld until the journals rule. One
 runs on synthetic data, because the engagement behind it is under NDA. Each page says
@@ -288,6 +288,17 @@ which it is, at the top.
       Evolutionary economics &middot; Agent-based model &middot; Q-learning &middot; Simulated moments
     </p>
     <p><a href="evolutionary-grain-pricing.html">Read the case </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="grain-berth-scheduling.html">Which Grain Ship Berths Next?</a></h3>
+    <p>Every grain ship at the East Export Corridor of Paranaguá, 2018-2024, replayed hour by hour with the rain
+    that stopped loading: how much of the wait a berthing rule, a rolling MILP plan or a rain forecast removes,
+    and how much is cargo and capacity, with an app that runs the queue in the browser.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Berth allocation &middot; Discrete-event simulation &middot; Rolling MILP &middot; Value of information
+    </p>
+    <p><a href="grain-berth-scheduling.html">Read the case </a></p>
   </div>
 </div>
 ```
