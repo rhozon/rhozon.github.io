@@ -13,9 +13,10 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 Each case follows the same five blocks: the business question, the data, the method and
 why that one, the result, and the code. What differs is what can be shown. Twenty-three are
 fully public, with repository, tests and results. Two describe doctoral research under
-peer review, so method is here and results are withheld until the journals rule. One
-runs on synthetic data, because the engagement behind it is under NDA. Each page says
-which it is, at the top.
+peer review, so method is here and results are withheld until the journals rule. Two
+run on synthetic data: one because the engagement behind it is under NDA, one because no
+company publishes add-on sales by store, so a simulated business with known truth, tied to
+public price and weather series, stands in. Each page says which it is, at the top.
 
 ```{=html}
 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.1rem; margin-top:1.4rem;">
@@ -299,6 +300,18 @@ which it is, at the top.
       Berth allocation &middot; Discrete-event simulation &middot; Rolling MILP &middot; Value of information
     </p>
     <p><a href="grain-berth-scheduling.html">Read the case </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="rental-ancillary-pricing.html">Pricing Rental Add-ons When Prices Never Moved</a></h3>
+    <p>Damage waiver, liability cover, fuel plan and roadside assistance priced the same for years, few sales
+    per store, a funnel logged only in part and a sample unlike the business. A synthetic rental company with
+    known truth scores each method for the demand curve, and the profit, experiment and alarm built on it,
+    with an app that runs in the browser.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Causal demand &middot; Partial pooling &middot; Missing data &middot; Off-policy evaluation
+    </p>
+    <p><a href="rental-ancillary-pricing.html">Read the case </a></p>
   </div>
 </div>
 ```

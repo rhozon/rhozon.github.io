@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Damage waiver, liability cover, fuel plan and roadside assistance at prices fixed for years, few sales per store, a funnel that was only partly logged and a sample that does not look like the business. A synthetic world with known truth scores every method: discontinuity, instruments, A/B with CUPED, partial pooling, multiple imputation, Lee bounds, cluster bootstrap, MRP, off-policy evaluation and a booking-pace alarm, with an app that runs in the browser.">
+
+<title>Pricing Car-Rental Add-ons When Prices Never Moved: Causal Demand Curves with Thin Data — Case Study – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../styles.css">
+<meta property="og:title" content="Pricing Car-Rental Add-ons When Prices Never Moved: Causal Demand Curves with Thin Data — Case Study">
+<meta property="og:description" content="Damage waiver, liability cover, fuel plan and roadside assistance at prices fixed for years, few sales per store, a funnel that was only partly logged and a sample that does not look like the business. A synthetic world with known truth scores every method: discontinuity, instruments, A/B with CUPED, partial pooling, multiple imputation, Lee bounds, cluster bootstrap, MRP, off-policy evaluation and a booking-pace alarm, with an app that runs in the browser.">
+<meta property="og:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Pricing Car-Rental Add-ons When Prices Never Moved: Causal Demand Curves with Thin Data — Case Study">
+<meta name="twitter:description" content="Damage waiver, liability cover, fuel plan and roadside assistance at prices fixed for years, few sales per store, a funnel that was only partly logged and a sample that does not look like the business. A synthetic world with known truth scores every method: discontinuity, instruments, A/B with CUPED, partial pooling, multiple imputation, Lee bounds, cluster bootstrap, MRP, off-policy evaluation and a booking-pace alarm, with an app that runs in the browser.">
+<meta name="twitter:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../experience.html"> 
+<span class="menu-text">Experience</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../portfolio/index.html"> 
+<span class="menu-text">Portfolio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../oquant.html"> 
+<span class="menu-text">Consulting</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../cv.html"> 
+<span class="menu-text">Full CV</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../pt/index.html"> 
+<span class="menu-text">PT</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Case Study 27 · Live, 10 December 2026
+</div>
+<section id="pricing-car-rental-add-ons-when-prices-never-moved" class="level1">
+<h1>Pricing Car-Rental Add-ons When Prices Never Moved</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Add-on pricing · Regression discontinuity · Instrumental variables · A/B with CUPED · Partial pooling · Multiple imputation · Lee bounds · Cluster bootstrap · MRP · Off-policy evaluation · DuckDB · Python · JavaScript · 65 tests
+</p>
+</section>
+</div>
+<div class="rh-section">
+<p><strong>All data in this case are synthetic.</strong> They come from a simulator with known parameters, calibrated on aggregate public statistics (airport checkpoint counts, the rental price index, gasoline prices and airport weather). No company data were used. Every number below measures whether a method recovers the simulator’s truth, not an elasticity of the real market.</p>
+</div>
+<section id="the-business-question" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-business-question">The business question</h2>
+<p>A car-rental company sells the base rate in a market where it looks much like its two or three large competitors, and earns a good part of its margin on what comes after: the damage waiver, liability cover, a prepaid fuel plan, roadside assistance, a child seat. The same structure appears in airline bags and seats, hotel extras and extended warranties. Economists call it add-on pricing: the headline price is competed down and the margin moves to the extras (Ellison, 2005; Gabaix and Laibson, 2006).</p>
+<p>The add-on prices have not changed in years, so the company does not know what would happen if they did. Its data were built for financial reporting: completed bookings, not the offers customers saw and walked away from. Rentals last days, sales cluster at the big airports, and small stores sell a few dozen add-ons a month. The questions are the ones any pricing team asks with data like this. What is the price response of each add-on when its price never moved? Can each store get its own price? What do the missing offers hide? Can a small, skewed sample speak for the whole business, and for prices never tried? And, once that is settled, which price, for whom, and how to see a demand surge coming?</p>
+<p>The case is organised by those four data problems: <strong>repeated, constant data</strong>; <strong>thin data</strong>; <strong>missing data</strong>; and <strong>extrapolation to the universe</strong>. Each has a diagnosis, the fix, and a score against the truth.</p>
+</section>
+<section id="the-synthetic-world" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-synthetic-world">The synthetic world</h2>
+<p>Sixty stores (40 at airports, 20 downtown) in 12 regions, five car classes, January 2023 to December 2025, about one million searches. A search leads to a class choice against an outside option anchored on the market rate, then the add-on screen, where the customer may abandon; a booking may take each add-on, and a rental may end in a damage claim.</p>
+<ul>
+<li><strong>Prices.</strong> The base rate follows the BLS consumer price index for car and truck rental and steps up by 12% and 25% when forecast utilisation passes 70% and 85%. Add-on prices are fixed per store and class until July 2025, when a user-level A/B test moves each one by -10%, -5%, +5% or +10%.</li>
+<li><strong>Customers.</strong> Business or leisure, never observed; lead time, day of week, length and a corporate code hint at it. Leisure customers are about twice as price sensitive. Busy days bring customers keener on cover.</li>
+<li><strong>Take.</strong> A logistic curve in the log of a price index: for the damage waiver and liability the add-on price over the daily rate, for the fuel plan the price over a full tank, for roadside assistance the dollar price.</li>
+<li><strong>Missing funnel.</strong> Before March 2025 only completed bookings were kept. Abandonment rises with the add-on total relative to the rate.</li>
+<li><strong>A surge nobody announced.</strong> Six weeks in spring 2024 with 50% more demand and more willingness to pay.</li>
+<li><strong>Claims.</strong> Poisson frequency per rental day by class, season and region; gamma severity proportional to the car’s value.</li>
+<li><strong>Public calibration.</strong> The daily shape of demand comes from TSA checkpoint counts, the market rate from the BLS rental CPI, the fuel plan’s value from weekly EIA gasoline prices, and bad-weather days from NOAA GHCN-Daily records at 12 airports.</li>
+</ul>
+<p>Every assumption is written down in the repository’s <code>ASSUMPTIONS.md</code>, with the numbers in one YAML file.</p>
+</section>
+<section id="try-it" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="try-it">Try it</h2>
+<p>Pick an add-on and compare the methods with the truth; choose a store and see its own estimate against the pooled one; see what ignoring, weighting and bounding the missing offers give; watch the bootstrap widen as the resampled unit grows; move the waiver price and read profit, bookings and claims; set the traffic and the effect you want to detect and get the length of the test; and set the alarm of the booking-pace monitor.</p>
+<link rel="stylesheet" href="../assets/case27/sim.css?v=1">
+<div id="rap-app" data-src="../assets/case27/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case27/core.js?v=1"></script>
+<script src="../assets/case27/sim.js?v=1"></script>
+</section>
+<section id="repeated-constant-data-a-price-that-never-moved" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="repeated-constant-data-a-price-that-never-moved">1. Repeated, constant data: a price that never moved</h2>
+<p><strong>Diagnosis.</strong> Before the test there are 368,241 booked offers but only 300 damage-waiver prices, one per store and class. More rows add no information about price. What does move is the ratio of the waiver to the daily rate, from 0.26 to 0.37 between the 10th and 90th percentiles, because the rate moves.</p>
+<p><strong>Fixes, in order.</strong> Identical rows become counts (a binomial model on cells gives the same answer as the row-level logit). The ratio carries variation, but the rate rises on busy days, when customers are keener on cover, so a plain regression is confounded. Three sources of variation that do not come from the customer: the utilisation steps of the rate rule (a fuzzy regression discontinuity with a triangular kernel, Calonico, Cattaneo and Titiunik, 2014), the rental price index as an instrument for the rate (standard errors clustered by month, since the index moves once a month), and the A/B test, with CUPED (Deng et al., 2013) and covariate adjustment.</p>
+<p><strong>Score (damage waiver; truth about -0.70).</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Estimate (std. error)</th>
+<th>Truth on its sample</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Naive regression on history</td>
+<td>-1.30 (0.02)</td>
+<td>-0.69</td>
+</tr>
+<tr class="even">
+<td>Discontinuity at the utilisation steps</td>
+<td>-0.75 (0.09)</td>
+<td>-0.69</td>
+</tr>
+<tr class="odd">
+<td>Instrument: rental price index</td>
+<td>-0.33 (0.27)</td>
+<td>-0.69</td>
+</tr>
+<tr class="even">
+<td>Same, without spring 2024</td>
+<td>-0.73 (0.06)</td>
+<td>-0.69</td>
+</tr>
+<tr class="odd">
+<td>Instrument: other stores’ rates in the region</td>
+<td>-1.53 (0.23)</td>
+<td>-0.69</td>
+</tr>
+<tr class="even">
+<td>A/B test, six months</td>
+<td>-0.70 (0.08)</td>
+<td>-0.70</td>
+</tr>
+</tbody>
+</table>
+<p>The naive slope doubles the response. The discontinuity and the A/B test land on the truth. The price index works only once the unannounced spring-2024 surge is left out: it coincided with the lowest index, so the instrument picked up demand. Other stores’ rates fail because stores in a region share the same demand. The customer mix also shifts a little at the steps (corporate codes up about two points above each step), which the discontinuity has to live with. A negative control says the same: with the add-on price fixed, take still rises with the log rate (0.64 for the waiver, 0.03 for the child seat). CUPED and covariates remove only 4% of the variance here, because a yes-or-no take is hard to predict from what is logged.</p>
+</section>
+<section id="thin-data" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="thin-data">2. Thin data</h2>
+<p><strong>Diagnosis.</strong> Eighteen of the 60 stores book fewer than 50 rentals a month. In the six-month test a store’s elasticity has a median standard error of 0.71; the true spread across stores is 0.16.</p>
+<p><strong>Fixes.</strong> A two-level partial pooling (stores within groups, groups around the mean, DerSimonian and Laird, 1986, for the variances), with groups by region or by store kind and size; priors from outside the data, with a test of how much each one moves the answer; the store rate shrunk toward its group as a model input; and a short logit against gradient boosting with all variables.</p>
+<p><strong>Score.</strong> Estimating each store alone misses its truth by 0.93 on average (1.38 at small stores); pooling to one number misses by 0.17, by region 0.20, by kind and size 0.20 (0.21 at small stores). A tight prior at -0.5 or at -1.5 makes it worse; a loose one at -0.7 changes nothing. Boosting predicts take slightly better out of time (log loss 0.657 against 0.666), but its implied price response (-0.74, against -1.23 for the short logit) depends on which controls it gets, so only the experiment can validate it. Public series (airport checkpoint throughput and airport weather) cut the weekly booking forecast error from 13.2% to 11.9%, mostly at large stores; small stores stay near 30%, the floor set by their own randomness. <strong>With this test the data cannot tell stores apart: a price per store would be noise.</strong></p>
+</section>
+<section id="missing-data" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="missing-data">3. Missing data</h2>
+<p><strong>Diagnosis.</strong> In the ten fully logged months, customers who abandoned saw a higher add-on-to-rate index than those who booked (0.74 against 0.70, z = 44). The gap before March 2025 is not missing completely at random. A logit of abandonment on that index gives a slope of 3.92 (0.09) against a true 4.0. Whether abandonment also depends on something not logged cannot be tested from these data.</p>
+<p><strong>Fixes.</strong> Each booking before full logging stands for 1 / (1 - a(q)) offers, with a(q) the abandonment probability (Horvitz and Thompson, 1952); fifty imputations of the model’s coefficients carry its uncertainty (Rubin, 1987; Little and Rubin, 2019). Without a model, the abandonment rate can be anything from 0 to 1; assuming it stayed within the range of the logged months gives 7.5% to 12.8% (Manski, 2003). Lee (2009) bounds handle the A/B as if only bookings had been logged.</p>
+<p><strong>Score.</strong> The true abandonment rate before full logging was 9.8%. Ignoring the gap says 0%; carrying over the logged months’ rate says 10.8%; weighting says 9.84% (0.09). Ignoring the gap overstates add-ons sold per offer by about 11% (waiver 0.49 against 0.44; weighting gives 0.443). In the test, the take-only elasticity (-0.70) misses the bookings lost to the price: <strong>per offer the waiver’s elasticity is -0.85 (truth -0.85), and a 10% higher waiver costs about 1.5% of bookings.</strong> Lee bounds contain the truth for the waiver and roadside assistance but not for liability cover, whose test estimate is noisy: bounds do not include sampling error. One month of full logging pins the abandonment slope to a standard error of 0.32, four months to 0.16.</p>
+<p><strong>What to log from now on:</strong> the price shown for every add-on, the class seen, abandonment at each screen and the time spent on it. That turns bounds into estimates.</p>
+</section>
+<section id="extrapolation-to-the-universe" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="extrapolation-to-the-universe">4. Extrapolation to the universe</h2>
+<p><strong>Diagnosis.</strong> Neighbouring offers look alike; the sample is 95% airport; the test covered prices from 0.90 to 1.10 of today’s.</p>
+<p><strong>Bootstrap measures uncertainty; it does not create information.</strong> The standard error of the waiver take rate is 0.0008 resampling offers one by one, 0.002 resampling store-weeks and 0.012 resampling whole stores (Cameron, Gelbach and Miller, 2008). Over 200 redrawn worlds, the offer-level interval covers the world’s own take rate 97.5% of the time but the process mean (a store not yet open, a year not yet seen) only 16%; store clusters reach 75%, still short with 24 stores. For the A/B elasticity the choice barely matters (83% to 85% against the process, 88% to 90% against each world), because the price was randomised per customer.</p>
+<p><strong>Reweighting.</strong> The assumed universe has 60% of offers at airports and 40% downtown; its true elasticity is -0.75 against -0.70 for the sample (downtown -0.84, airport -0.70). Raking (-0.69, 0.11) and multilevel regression with post-stratification (Gelman and Little, 1997; -0.69) do not move toward it: 5% of offers downtown are too few to measure the downtown response. Reweighting cannot recover a group the sample barely contains.</p>
+<p><strong>Outside the tested range the model’s form decides.</strong> At 54% above today’s price the true take is 0.333: the logit says 0.329, a straight line 0.323, a quadratic 0.262, and gradient boosting 0.436, flat at the last tested price. Test before moving a price outside what was tried.</p>
+<p><strong>Synthetic data have three uses and one limit.</strong> They test methods against a known truth, stand in for data that cannot be shared, and simulate scenarios. They only repeat what the generator assumes, which is why every assumption here is written down and each section says which one carries its result.</p>
+</section>
+<section id="business-uses-with-the-data-problems-handled" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="business-uses-with-the-data-problems-handled">5. Business uses, with the data problems handled</h2>
+<p><strong>Claims priced into the waiver.</strong> A Poisson model of claims per rental day and a gamma model of cost per claim put the expected claim cost of a waiver buyer within 3% of the truth for economy, compact and midsize cars (luxury 13% high, SUV 11% low, on few claims).</p>
+<p><strong>Profit per offer</strong> counts the base rate’s margin (assumed 30%), the add-ons, the claims the waiver covers and the bookings lost to abandonment. Prices may move between 80% and 130% of today’s.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Policy</th>
+<th>Waiver price</th>
+<th>True profit per offer</th>
+<th>Bookings per offer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Today’s price</td>
+<td>1.00</td>
+<td>US$ 100.41</td>
+<td>88.4%</td>
+</tr>
+<tr class="even">
+<td>Add-on revenue rule (top of the revenue curve)</td>
+<td>1.30</td>
+<td>US$ 97.83</td>
+<td>83.4%</td>
+</tr>
+<tr class="odd">
+<td>Estimated profit optimum</td>
+<td>1.00</td>
+<td>US$ 100.41</td>
+<td>88.4%</td>
+</tr>
+<tr class="even">
+<td>True optimum, for comparison</td>
+<td>0.95</td>
+<td>US$ 100.47</td>
+<td>89.1%</td>
+</tr>
+</tbody>
+</table>
+<p>In this world today’s waiver price is already close to the best; pushing it to the top of the add-on revenue curve loses US$ 2.58 per offer and 5.6% of bookings, because the base rate’s margin leaves with every abandoned booking.</p>
+<p><strong>A price per traveller group</strong> (long lead time against short lead or corporate code), chosen on July to September and judged on October to December by inverse propensity weighting on the randomised prices, is worth nothing here: the truth puts it US$ 0.25 below today’s price, and the weighted estimate, with a standard error near US$ 3, cannot tell them apart. The groups use lead time and corporate code only; the price they imply differs by 1% between airport and downtown and by less than 0.5% across regions.</p>
+<p><strong>Forecast of the take rate.</strong> One to eight weeks ahead, gradient boosting with the bookings already on hand for the target week misses the weekly waiver take rate by 4% to 6%, against 8% to 15% for the last eight weeks and 10% to 16% for last year rescaled.</p>
+<p><strong>A surge nobody announced.</strong> Bookings on hand 14 days before pickup, against the same weekday’s recent pace adjusted by last year’s shape (window queries in DuckDB), raised the alarm on 5 April 2024, ten days before the spring surge began, with no false alarm in two years. A forecast from last year’s bookings missed by 21% during the surge and by 23% a year later, when it expected the surge to repeat, against 10% on other days.</p>
+<p><strong>Test length.</strong> At the test’s traffic (342 bookings a day), detecting a change of 0.20 in elasticity takes about 210 days, not three weeks. A switchback by store and week, needed when the base rate is tested because the fleet is shared (Bojinov, Simchi-Levi and Zhao, 2023), has a design effect of about 2 and takes twice as long.</p>
+</section>
+<section id="limits" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limits">Limits</h2>
+<p>The world is synthetic, and the case shows whether methods recover what the simulator put in, not what a real market would show. Abandonment depends only on the add-on prices relative to the rate, so the missing offers are missing at random given price; if abandonment also depended on taste for cover, only the bounds would hold. Buying the waiver does not change the chance of a claim (no adverse selection or moral hazard). The base-rate margin, the universe mix and the price limits are choices, stated as such. Store sizes are synthetic, not taken from airport passenger counts. The class choice is modelled but not estimated here; the counter-metric enters through abandonment.</p>
+</section>
+<section id="applied-to-your-business" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="applied-to-your-business">Applied to your business</h2>
+<p>For a rental company, an airline, a hotel group or a retailer selling extended warranties, the same steps run on your own data: which variation you already have, what a store or route can be told apart on, what the unlogged part of the funnel hides, what to log next, how long a test must run, and which price earns more once claims and lost bookings are counted. It starts with the <a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.</p>
+</section>
+<section id="code" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/rental-ancillary-pricing">github.com/rhozon/rental-ancillary-pricing</a>
+</p>
+<p>With Python 3.11 or later and Node 18 or later:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> anc.world data                       <span class="co"># the synthetic world, about 4 seconds</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_sections data 200        <span class="co"># sections 1 to 5; 200 redrawn worlds take about 12 minutes</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.export_app data</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span>                                      <span class="co"># Python, and the page's JavaScript against it</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The suite has <strong>65 tests</strong>: the generator and its public calibration; each estimator on a world where its answer is known (discontinuity, two-stage least squares, CUPED, Lee bounds, weighting); pooling and priors; the bootstrap, raking and post-stratification; claim models, policies, off-policy values, the forecast and the pace alarm; and the page’s JavaScript against Python. CI runs them on every push.</p>
+</section>
+<section id="references" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Data: TSA checkpoint travel numbers; US Bureau of Labor Statistics, CPI-U car and truck rental (CUUR0000SETA04); US Energy Information Administration, regular gasoline retail price, via FRED (GASREGW); NOAA National Centers for Environmental Information, GHCN-Daily. All US federal statistics in the public domain.</p>
+<ul>
+<li>Bojinov, I., Simchi-Levi, D. and Zhao, J. (2023). Design and Analysis of Switchback Experiments. <em>Management Science</em>, 69(7), 3759-3777. <a href="https://doi.org/10.1287/mnsc.2022.4583">doi:10.1287/mnsc.2022.4583</a></li>
+<li>Calonico, S., Cattaneo, M. D. and Titiunik, R. (2014). Robust Nonparametric Confidence Intervals for Regression-Discontinuity Designs. <em>Econometrica</em>, 82(6), 2295-2326. <a href="https://doi.org/10.3982/ECTA11757">doi:10.3982/ECTA11757</a></li>
+<li>Cameron, A. C., Gelbach, J. B. and Miller, D. L. (2008). Bootstrap-Based Improvements for Inference with Clustered Errors. <em>Review of Economics and Statistics</em>, 90(3), 414-427. <a href="https://doi.org/10.1162/rest.90.3.414">doi:10.1162/rest.90.3.414</a></li>
+<li>Deng, A., Xu, Y., Kohavi, R. and Walker, T. (2013). Improving the sensitivity of online controlled experiments by utilizing pre-experiment data. <em>Proceedings of the Sixth ACM International Conference on Web Search and Data Mining</em>, 123-132. <a href="https://doi.org/10.1145/2433396.2433413">doi:10.1145/2433396.2433413</a></li>
+<li>DerSimonian, R. and Laird, N. (1986). Meta-analysis in clinical trials. <em>Controlled Clinical Trials</em>, 7(3), 177-188. <a href="https://doi.org/10.1016/0197-2456(86)90046-2">doi:10.1016/0197-2456(86)90046-2</a></li>
+<li>Efron, B. and Tibshirani, R. J. (1994). An Introduction to the Bootstrap. <em>Chapman and Hall/CRC</em>. <a href="https://doi.org/10.1201/9780429246593">doi:10.1201/9780429246593</a></li>
+<li>Ellison, G. (2005). A Model of Add-On Pricing. <em>Quarterly Journal of Economics</em>, 120(2), 585-637. <a href="https://doi.org/10.1162/0033553053970151">doi:10.1162/0033553053970151</a></li>
+<li>Gabaix, X. and Laibson, D. (2006). Shrouded Attributes, Consumer Myopia, and Information Suppression in Competitive Markets. <em>Quarterly Journal of Economics</em>, 121(2), 505-540. <a href="https://doi.org/10.1162/qjec.2006.121.2.505">doi:10.1162/qjec.2006.121.2.505</a></li>
+<li>Gelman, A. and Little, T. C. (1997). Poststratification into many categories using hierarchical logistic regression. <em>Survey Methodology</em>, 23(2), 127-135.</li>
+<li>Horvitz, D. G. and Thompson, D. J. (1952). A Generalization of Sampling Without Replacement from a Finite Universe. <em>Journal of the American Statistical Association</em>, 47(260), 663-685. <a href="https://doi.org/10.1080/01621459.1952.10483446">doi:10.1080/01621459.1952.10483446</a></li>
+<li>Lee, D. S. (2009). Training, Wages, and Sample Selection: Estimating Sharp Bounds on Treatment Effects. <em>Review of Economic Studies</em>, 76(3), 1071-1102. <a href="https://doi.org/10.1111/j.1467-937X.2009.00536.x">doi:10.1111/j.1467-937X.2009.00536.x</a></li>
+<li>Little, R. J. A. and Rubin, D. B. (2019). Statistical Analysis with Missing Data, Third Edition. <em>Wiley</em>. <a href="https://doi.org/10.1002/9781119482260">doi:10.1002/9781119482260</a></li>
+<li>Manski, C. F. (2003). Partial Identification of Probability Distributions. <em>Springer</em>. <a href="https://doi.org/10.1007/b97478">doi:10.1007/b97478</a></li>
+<li>Phillips, R. L. (2021). Pricing and Revenue Optimization, Second Edition. <em>Stanford University Press</em>. <a href="https://doi.org/10.1515/9781503614260">doi:10.1515/9781503614260</a></li>
+<li>Rubin, D. B. (1987). Multiple Imputation for Nonresponse in Surveys. <em>Wiley</em>. <a href="https://doi.org/10.1002/9780470316696">doi:10.1002/9780470316696</a></li>
+<li>Talluri, K. T. and van Ryzin, G. J. (2004). The Theory and Practice of Revenue Management. <em>Springer</em>. <a href="https://doi.org/10.1007/b139000">doi:10.1007/b139000</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrician &amp; Data Scientist · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

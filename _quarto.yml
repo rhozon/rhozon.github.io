@@ -33,6 +33,7 @@ project:
     - portfolio/crop-insurance-impact.qmd
     - portfolio/evolutionary-grain-pricing.qmd
     - portfolio/grain-berth-scheduling.qmd
+    - portfolio/rental-ancillary-pricing.qmd
     - teaching.qmd
     - oquant.qmd
     - contact.qmd
