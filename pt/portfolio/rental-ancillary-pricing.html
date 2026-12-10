@@ -225,7 +225,7 @@ Estudo de Caso 27 · No ar, 10 de dezembro de 2026
 <section id="preço-de-adicionais-de-locação-quando-o-preço-nunca-mudou" class="level1">
 <h1>Preço de Adicionais de Locação Quando o Preço Nunca Mudou</h1>
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Preço de adicionais · Regressão descontínua · Variáveis instrumentais · A/B com CUPED · Partilha entre grupos · Imputação múltipla · Limites de Lee · Bootstrap por cluster · MRP · Avaliação fora da política · DuckDB · Python · JavaScript · 65 testes
+Preço de adicionais · Regressão descontínua · Variáveis instrumentais · A/B com CUPED · Partilha entre grupos · Imputação múltipla · Limites de Lee · Bootstrap por cluster · MRP · Avaliação fora da política · DuckDB · Python · JavaScript · 68 testes
 </p>
 </section>
 </div>
@@ -234,7 +234,7 @@ Preço de adicionais · Regressão descontínua · Variáveis instrumentais · A
 </div>
 <section id="a-pergunta-de-negócio" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="a-pergunta-de-negócio">A pergunta de negócio</h2>
-<p>Uma locadora vende a diária num mercado em que ela se parece muito com os dois ou três grandes concorrentes, e ganha boa parte da margem no que vem depois: proteção do carro, proteção de terceiros, plano de combustível pré-pago, assistência na estrada, cadeirinha. A mesma estrutura aparece em bagagem e assento de companhia aérea, extras de hotel e garantia estendida. Os economistas chamam isso de preço de adicionais: o preço principal é disputado para baixo e a margem migra para os extras (Ellison, 2005; Gabaix e Laibson, 2006).</p>
+<p>Uma locadora vende a diária num mercado em que ela se parece muito com os concorrentes, e ganha boa parte da margem no que vem depois: proteção do carro, proteção de terceiros, plano de combustível pré-pago, assistência na estrada, cadeirinha. A mesma estrutura aparece em bagagem e assento de companhia aérea, extras de hotel e garantia estendida. Os economistas chamam isso de preço de adicionais: o preço principal é disputado para baixo e a margem migra para os extras (Ellison, 2005; Gabaix e Laibson, 2006).</p>
 <p>O preço dos adicionais não muda há anos, então a empresa não sabe o que aconteceria se mudasse. A base foi feita para relatório financeiro: reservas concluídas, não as ofertas que o cliente viu e largou. O aluguel dura dias, as vendas se concentram nos grandes aeroportos e as lojas pequenas vendem poucas dezenas de adicionais por mês. As perguntas são as de qualquer time de preço com dados assim. Qual a resposta ao preço de cada adicional se o preço nunca mudou? Dá para ter preço por loja? O que as ofertas não registradas escondem? Uma amostra pequena e torta fala pelo negócio inteiro, e por preços nunca testados? E, resolvido isso, qual preço, para quem, e como ver um choque de demanda chegando?</p>
 <p>O caso se organiza pelos quatro problemas de dados: <strong>dados repetidos e constantes</strong>; <strong>poucos dados</strong>; <strong>dados faltantes</strong>; e <strong>extrapolação para o universo</strong>. Cada um tem diagnóstico, solução e placar contra a verdade.</p>
 </section>
@@ -243,7 +243,7 @@ Preço de adicionais · Regressão descontínua · Variáveis instrumentais · A
 <p>Sessenta lojas (40 em aeroportos, 20 em bairros) em 12 regiões, cinco classes de carro, de janeiro de 2023 a dezembro de 2025, cerca de um milhão de buscas. A busca leva à escolha da classe contra uma opção de fora ancorada na diária de mercado, depois à tela de adicionais, onde o cliente pode desistir; a reserva pode levar cada adicional, e o aluguel pode terminar em sinistro.</p>
 <ul>
 <li><strong>Preços.</strong> A diária segue o índice de preços ao consumidor do BLS para aluguel de carros e caminhões e sobe 12% e 25% quando a ocupação prevista passa de 70% e 85%. Os adicionais têm preço fixo por loja e classe até julho de 2025, quando um teste A/B por usuário move cada um em -10%, -5%, +5% ou +10%.</li>
-<li><strong>Clientes.</strong> Negócio ou lazer, nunca observado; antecedência, dia da semana, duração e código corporativo dão pistas. Quem viaja a lazer é cerca de duas vezes mais sensível a preço. Dias cheios trazem clientes mais dispostos a comprar proteção.</li>
+<li><strong>Clientes.</strong> Negócio ou lazer, nunca observado; antecedência, dia da semana, duração e código corporativo dão pistas. Quem viaja a lazer é cerca de duas vezes mais sensível a preço nas duas proteções, e de um quarto a um terço mais no plano de combustível e na assistência. Dias cheios trazem clientes mais dispostos a comprar proteção.</li>
 <li><strong>Adesão.</strong> Curva logística no log de um índice de preço: para as proteções, o preço do adicional sobre a diária; para o plano de combustível, o preço sobre um tanque cheio; para a assistência, o preço em dólares.</li>
 <li><strong>Funil faltante.</strong> Antes de março de 2025 só ficavam as reservas concluídas. A desistência sobe com o total dos adicionais em relação à diária.</li>
 <li><strong>Um choque que ninguém anunciou.</strong> Seis semanas na primavera de 2024 com 50% mais demanda e mais disposição a pagar.</li>
@@ -255,16 +255,16 @@ Preço de adicionais · Regressão descontínua · Variáveis instrumentais · A
 <section id="experimente" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
 <p>Escolha um adicional e compare os métodos com a verdade; escolha uma loja e veja a estimativa dela contra a estimativa com partilha; veja o que ignorar, ponderar e limitar as ofertas faltantes dão; veja o bootstrap alargar conforme a unidade sorteada cresce; mova o preço da proteção e leia lucro, reservas e sinistros; informe o tráfego e o efeito que quer detectar e veja a duração do teste; e ajuste o alarme do monitor de ritmo de reservas.</p>
-<link rel="stylesheet" href="../../assets/case27/sim.css?v=1">
-<div id="rap-app" data-src="../../assets/case27/data.json?v=1"></div>
+<link rel="stylesheet" href="../../assets/case27/sim.css?v=2">
+<div id="rap-app" data-src="../../assets/case27/data.json?v=2"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="../../assets/case27/core.js?v=1"></script>
-<script src="../../assets/case27/sim.js?v=1"></script>
+<script src="../../assets/case27/core.js?v=2"></script>
+<script src="../../assets/case27/sim.js?v=2"></script>
 </section>
 <section id="dados-repetidos-e-constantes-um-preço-que-nunca-mudou" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="dados-repetidos-e-constantes-um-preço-que-nunca-mudou">1. Dados repetidos e constantes: um preço que nunca mudou</h2>
 <p><strong>Diagnóstico.</strong> Antes do teste há 368.241 ofertas reservadas, mas só 300 preços da proteção do carro, um por loja e classe. Mais linhas não trazem informação sobre preço. O que se mexe é a razão entre a proteção e a diária, de 0,26 a 0,37 entre os percentis 10 e 90, porque a diária se mexe.</p>
-<p><strong>Soluções, em ordem.</strong> Linhas iguais viram contagens (um modelo binomial por célula dá o mesmo resultado que o logit linha a linha). A razão traz variação, mas a diária sobe nos dias cheios, quando o cliente está mais disposto a comprar proteção, então a regressão simples é confundida. Três fontes de variação que não vêm do cliente: os degraus de ocupação da regra da diária (regressão descontínua difusa com kernel triangular, Calonico, Cattaneo e Titiunik, 2014), o índice de preço de aluguel como instrumento da diária (erros agrupados por mês, porque o índice muda uma vez por mês) e o teste A/B, com CUPED (Deng et al., 2013) e ajuste por covariáveis.</p>
+<p><strong>Soluções, em ordem.</strong> Linhas iguais viram contagens: as 368.241 linhas viram 891 valores da razão, e um modelo binomial sobre eles dá a mesma inclinação e o mesmo erro padrão do logit linha a linha, até a quarta casa. A razão traz variação, mas a diária sobe nos dias cheios, quando o cliente está mais disposto a comprar proteção, então a regressão simples é confundida. Três fontes de variação que não vêm do cliente: os degraus de ocupação da regra da diária (regressão descontínua difusa: ajustes lineares locais com kernel triangular e banda fixa, erros agrupados por loja, sem correção de viés; Imbens e Lemieux, 2008), o índice de preço de aluguel como instrumento da diária (erros agrupados por mês, porque o índice muda uma vez por mês) e o teste A/B, com CUPED (Deng et al., 2013) e ajuste por covariáveis.</p>
 <p><strong>Placar (proteção do carro; verdade cerca de -0,70).</strong></p>
 <table class="caption-top table">
 <colgroup>
@@ -287,38 +287,43 @@ Preço de adicionais · Regressão descontínua · Variáveis instrumentais · A
 </tr>
 <tr class="even">
 <td>Descontinuidade nos degraus de ocupação</td>
-<td>-0,75 (0,09)</td>
-<td>-0,69</td>
+<td>-0,72 (0,09)</td>
+<td>-0,71</td>
 </tr>
 <tr class="odd">
+<td>Mesma, com controles do cliente</td>
+<td>-0,67 (0,09)</td>
+<td>-0,71</td>
+</tr>
+<tr class="even">
 <td>Instrumento: índice de preço de aluguel</td>
 <td>-0,33 (0,27)</td>
 <td>-0,69</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Mesmo instrumento, sem a primavera de 2024</td>
 <td>-0,73 (0,06)</td>
-<td>-0,69</td>
+<td>-0,72</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Instrumento: diária das outras lojas da região</td>
 <td>-1,53 (0,23)</td>
 <td>-0,69</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Teste A/B, seis meses</td>
 <td>-0,70 (0,08)</td>
 <td>-0,70</td>
 </tr>
 </tbody>
 </table>
-<p>A regressão simples dobra a resposta. A descontinuidade e o teste A/B acertam. O índice de preço só funciona tirando o choque não anunciado da primavera de 2024: ele coincidiu com o índice mais baixo, e o instrumento pegou demanda. A diária das outras lojas falha porque as lojas de uma região dividem a mesma demanda. A mistura de clientes também muda um pouco nos degraus (cerca de dois pontos a mais de código corporativo acima de cada degrau), e a descontinuidade convive com isso. Um controle negativo diz o mesmo: com o preço do adicional parado, a adesão ainda sobe com o log da diária (0,64 na proteção do carro, 0,03 na cadeirinha). CUPED e covariáveis tiram só 4% da variância, porque uma adesão sim/não é difícil de prever com o que está registrado.</p>
+<p>A regressão simples dobra a resposta. O teste A/B acerta. A descontinuidade chega perto, mas em parte por sorte: a mistura de clientes muda nos degraus (cerca de dois pontos a mais de código corporativo acima de cada degrau), e cerca de 16% do salto na adesão ali vem dessa mudança, não do preço (5% no degrau de 70%, 25% no de 85%). Tirando essa parte, a descontinuidade diz cerca de -0,58. Controlando código corporativo, antecedência e duração, dá -0,67; o resto da mistura, negócio contra lazer, não é observado. O índice de preço só funciona tirando o choque não anunciado da primavera de 2024: ele coincidiu com o índice mais baixo, e o instrumento pegou demanda. A janela retirada foi escolhida sabendo quando o choque aconteceu; na prática, o alarme de ritmo de reservas da seção 5 o aponta pelos dados dez dias antes do início. A diária das outras lojas falha porque as lojas de uma região dividem a mesma demanda. Um controle negativo mostra a confusão: a assistência é cobrada em dólares, então a diária não entra no preço dela, e mesmo assim a adesão sobe com o log da diária (0,18, erro padrão 0,006). Na proteção do carro a mesma inclinação (0,64) mistura essa demanda com um efeito real de preço, porque a diária faz parte do preço dela. CUPED tira 2% da variância, e CUPED com covariáveis 4%, porque uma adesão sim/não é difícil de prever com o que está registrado.</p>
 </section>
 <section id="poucos-dados" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="poucos-dados">2. Poucos dados</h2>
 <p><strong>Diagnóstico.</strong> Dezoito das 60 lojas fazem menos de 50 reservas por mês. No teste de seis meses, a elasticidade de uma loja tem erro padrão mediano de 0,71; a diferença real entre lojas tem desvio de 0,16.</p>
 <p><strong>Soluções.</strong> Partilha em dois níveis (lojas dentro de grupos, grupos em torno da média, variâncias por DerSimonian e Laird, 1986), com grupos por região ou por tipo e tamanho de loja; priors de fora dos dados, com teste de quanto cada um mexe no resultado; a taxa da loja encolhida para o grupo como variável de modelo; e um logit curto contra gradient boosting com todas as variáveis.</p>
-<p><strong>Placar.</strong> Estimar cada loja sozinha erra a verdade em 0,93 em média (1,38 nas lojas pequenas); um número só para todas erra 0,17, por região 0,20, por tipo e tamanho 0,20 (0,21 nas pequenas). Um prior apertado em -0,5 ou em -1,5 piora; um frouxo em -0,7 não muda nada. O boosting prevê a adesão um pouco melhor fora do tempo (perda log 0,657 contra 0,666), mas a resposta ao preço que ele embute (-0,74, contra -1,23 do logit curto) depende dos controles que recebe, e só o experimento valida. Séries públicas (passageiros nos controles de aeroporto e clima no aeroporto) cortam o erro da previsão semanal de reservas de 13,2% para 11,9%, mais nas lojas grandes; as pequenas ficam perto de 30%, o piso do próprio acaso. <strong>Com este teste os dados não separam uma loja da outra: preço por loja seria ruído.</strong></p>
+<p><strong>Placar.</strong> Estimar cada loja sozinha erra a verdade em 0,93 em média (1,38 nas lojas pequenas); um número só para todas erra 0,17, por região 0,20, por tipo e tamanho 0,20 (0,21 nas pequenas). Um prior apertado em -0,5 ou em -1,5 piora; um frouxo em -0,7 não muda nada. O boosting prevê a adesão um pouco melhor fora do tempo (perda log 0,657 contra 0,666), mas a resposta ao preço que ele embute (-0,74, contra -1,23 do logit curto) depende dos controles que recebe, e só o experimento valida. Séries públicas conhecidas na hora da previsão (passageiros nos controles de aeroporto no mesmo dia da semana um ano antes, e quantas vezes a loja teve mau tempo naquele mês) cortam o erro da previsão semanal de reservas de 13,2% para 12,5%, mais nas lojas grandes; as pequenas ficam perto de 30%, o piso do próprio acaso. O movimento e o clima do próprio dia cortariam mais, mas só são conhecidos depois. <strong>Com este teste os dados não separam uma loja da outra: preço por loja seria ruído.</strong></p>
 </section>
 <section id="dados-faltantes" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="dados-faltantes">3. Dados faltantes</h2>
@@ -330,14 +335,14 @@ Preço de adicionais · Regressão descontínua · Variáveis instrumentais · A
 <section id="extrapolação-para-o-universo" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="extrapolação-para-o-universo">4. Extrapolação para o universo</h2>
 <p><strong>Diagnóstico.</strong> Ofertas vizinhas se parecem; a amostra é 95% aeroporto; o teste cobriu preços de 0,90 a 1,10 do atual.</p>
-<p><strong>Bootstrap mede incerteza, não cria informação.</strong> O erro padrão da adesão à proteção é 0,0008 sorteando ofertas uma a uma, 0,002 sorteando loja e semana e 0,012 sorteando lojas inteiras (Cameron, Gelbach e Miller, 2008). Em 200 mundos refeitos, o intervalo por oferta cobre a adesão do próprio mundo 97,5% das vezes, mas a média do processo (uma loja ainda não aberta, um ano ainda não visto) só 16%; por loja chega a 75%, ainda curto com 24 lojas. Na elasticidade do A/B a escolha quase não importa (83% a 85% contra o processo, 88% a 90% contra cada mundo), porque o preço foi sorteado por cliente.</p>
+<p><strong>Bootstrap mede incerteza, não cria informação.</strong> O erro padrão da adesão à proteção é 0,0008 sorteando ofertas uma a uma, 0,002 sorteando loja e semana e 0,012 sorteando lojas inteiras (Cameron, Gelbach e Miller, 2008). Em 200 mundos refeitos, o intervalo por oferta cobre a adesão do próprio mundo 97,5% das vezes, mas a média do processo (uma loja ainda não aberta, um ano ainda não visto) só 16%; por loja chega a 75%, ainda curto com 24 lojas. Na elasticidade do A/B a escolha quase não importa, porque o preço foi sorteado por cliente, mas as três ficam abaixo de 95%: 83% a 85% contra o processo e 88% a 90% contra cada mundo. A variação da estimativa entre mundos é cerca de 15% maior do que o erro padrão diz; a causa não foi isolada, então leia esses intervalos como um pouco estreitos demais.</p>
 <p><strong>Reponderar.</strong> O universo suposto tem 60% das ofertas em aeroporto e 40% no bairro; a elasticidade verdadeira dele é -0,75, contra -0,70 da amostra (bairro -0,84, aeroporto -0,70). A reponderação (-0,69, erro padrão 0,11) e a regressão multinível com pós-estratificação (Gelman e Little, 1997; -0,69) não se aproximam: 5% de ofertas no bairro são poucas para medir a resposta do bairro. Reponderar não recupera um grupo que a amostra quase não tem.</p>
 <p><strong>Fora da faixa testada, a forma do modelo decide.</strong> Com preço 54% acima do atual, a adesão verdadeira é 0,333: o logit diz 0,329, a reta 0,323, a quadrática 0,262, e o gradient boosting 0,436, parado no último preço testado. Teste antes de levar um preço para fora do que foi tentado.</p>
 <p><strong>Dado sintético tem três usos e um limite.</strong> Testa métodos contra uma verdade conhecida, substitui dados que não podem ser compartilhados e simula cenários. Só repete o que o gerador supõe, por isso cada hipótese aqui está escrita e cada seção diz qual delas sustenta o resultado.</p>
 </section>
 <section id="usos-do-negócio-com-os-problemas-de-dados-tratados" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="usos-do-negócio-com-os-problemas-de-dados-tratados">5. Usos do negócio, com os problemas de dados tratados</h2>
-<p><strong>Sinistro no preço da proteção.</strong> Um modelo Poisson de sinistros por dia de aluguel e um modelo gama do custo por sinistro deixam o custo esperado de quem compra a proteção a até 3% da verdade em econômico, compacto e médio (luxo 13% acima, SUV 11% abaixo, com poucos sinistros).</p>
+<p><strong>Sinistro no preço da proteção.</strong> Um modelo Poisson de sinistros por dia de aluguel e um modelo gama do custo por sinistro deixam o custo esperado de sinistro por reserva a até 3% da verdade em econômico, compacto e médio (luxo 13% acima, SUV 11% abaixo, com poucos sinistros).</p>
 <p><strong>Lucro por oferta</strong> soma a margem da diária (suposta em 30%), os adicionais, os sinistros que a proteção cobre e as reservas perdidas por desistência. O preço pode ir de 80% a 130% do atual.</p>
 <table class="caption-top table">
 <colgroup>
@@ -385,11 +390,12 @@ Preço de adicionais · Regressão descontínua · Variáveis instrumentais · A
 <p><strong>Um preço por grupo de viajante</strong> (antecedência longa contra em cima da hora ou código corporativo), escolhido em julho a setembro e julgado em outubro a dezembro por ponderação pela probabilidade de cada preço sorteado, não vale nada aqui: pela verdade fica US$ 0,25 abaixo do preço atual, e a estimativa ponderada, com erro padrão perto de US$ 3, não distingue as duas. Os grupos usam só antecedência e código corporativo; o preço que eles implicam difere 1% entre aeroporto e bairro e menos de 0,5% entre regiões.</p>
 <p><strong>Previsão da adesão.</strong> De uma a oito semanas à frente, gradient boosting com as reservas já feitas para a semana-alvo erra a adesão semanal à proteção em 4% a 6%, contra 8% a 15% da média das últimas oito semanas e 10% a 16% do ano anterior reescalado.</p>
 <p><strong>Um choque que ninguém anunciou.</strong> As reservas na mão 14 dias antes da retirada, contra o ritmo recente do mesmo dia da semana ajustado pelo formato do ano anterior (consultas de janela no DuckDB), dispararam o alarme em 5 de abril de 2024, dez dias antes do início do choque da primavera, sem nenhum alarme falso em dois anos. A previsão feita com as reservas do ano anterior errou 21% durante o choque e 23% um ano depois, quando esperava que ele se repetisse, contra 10% nos outros dias.</p>
-<p><strong>Duração do teste.</strong> Com o tráfego do teste (342 reservas por dia), detectar uma mudança de 0,20 na elasticidade leva cerca de 210 dias, não três semanas. Um switchback por loja e semana, necessário quando se testa a diária porque a frota é compartilhada (Bojinov, Simchi-Levi e Zhao, 2023), tem efeito de desenho de cerca de 2 e leva o dobro.</p>
+<p><strong>Duração do teste.</strong> Com o tráfego do teste (342 reservas por dia), detectar uma mudança de 0,20 na elasticidade leva cerca de 210 dias, não três semanas. Um switchback por loja e semana, necessário quando se testa a diária porque a frota é compartilhada (Bojinov, Simchi-Levi e Zhao, 2023), compara semanas dentro de cada loja, então as diferenças permanentes entre lojas saem; o que sobra (correlação de 0,004 dentro da loja e semana) dá efeito de desenho de cerca de 1,16, uns 16% a mais de dias. O efeito que o preço de uma semana deixa na seguinte não foi modelado aqui e aumentaria esse número.</p>
 </section>
 <section id="limites" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="limites">Limites</h2>
-<p>O mundo é sintético, e o caso mostra se os métodos recuperam o que o simulador pôs, não o que um mercado real mostraria. A desistência depende só do preço dos adicionais em relação à diária, então as ofertas faltantes faltam ao acaso dado o preço; se a desistência também dependesse do gosto por proteção, só os limites valeriam. Comprar a proteção não muda a chance de sinistro (sem seleção adversa nem risco moral). A margem da diária, a mistura do universo e os limites de preço são escolhas, ditas como tal. O tamanho das lojas é sintético, não vem de contagens de passageiros. A escolha da classe é simulada, mas não estimada aqui; a contramétrica entra pela desistência.</p>
+<p>O mundo é sintético, e o caso mostra se os métodos recuperam o que o simulador pôs, não o que um mercado real mostraria. A desistência depende só do preço dos adicionais em relação à diária, então as ofertas faltantes faltam ao acaso dado o preço; se a desistência também dependesse do gosto por proteção, só os limites valeriam. Comprar a proteção não muda a chance de sinistro (sem seleção adversa nem risco moral). A margem da diária, a mistura do universo e os limites de preço são escolhas, ditas como tal. O tamanho das lojas é sintético, não vem de contagens de passageiros. A escolha da classe é um logit simples, simulado mas não estimado aqui; a contramétrica entra pela desistência.</p>
+<p>Partes do plano original ficaram de fora ou foram simplificadas, e os resultados acima não as cobrem: sensibilidade a preço crescendo com a antecedência; sinistro dependente de loja e clima, calibrado com dados de acidentes por estado; teste de que a adesão depende só da razão, por trimestre, loja e adicional; a descontinuidade com correção de viés e banda automática; um logit bayesiano hierárquico (uma partilha empírica das estimativas por loja faz esse papel); grupos de lojas por atributos externos (os grupos usam volume de reservas); um modelo conjunto da escolha da classe e do adicional; quanto mais registro estreitaria os limites (só o erro padrão da inclinação aparece); 500 mundos refeitos na cobertura (rodaram 200); comparação do sintético com dados reais e uma rodada de sensibilidade por hipótese; floresta causal ou DR-learner, e auditoria dos grupos contra idade, gênero ou renda (dois grupos fixos, auditados por tipo de loja e região); backtest da previsão em janelas móveis (um corte só); e coerência de preço entre canais de venda. Os valores fora da política também usam linhas do teste em que os outros adicionais foram sorteados, enquanto o valor verdadeiro os mantém no preço atual; a diferença é pequena.</p>
 </section>
 <section id="aplicado-ao-seu-negócio" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="aplicado-ao-seu-negócio">Aplicado ao seu negócio</h2>
@@ -406,14 +412,13 @@ Preço de adicionais · Regressão descontínua · Variáveis instrumentais · A
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_sections data 200        <span class="co"># seções 1 a 5; 200 mundos refeitos levam cerca de 12 minutos</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.export_app data</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span>                                      <span class="co"># Python, e o JavaScript da página contra ele</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
-<p>A suíte tem <strong>65 testes</strong>: o gerador e sua calibração pública; cada estimador num mundo em que a resposta é conhecida (descontinuidade, mínimos quadrados em dois estágios, CUPED, limites de Lee, ponderação); a partilha e os priors; o bootstrap, a reponderação e a pós-estratificação; os modelos de sinistro, as políticas, os valores fora da política, a previsão e o alarme de ritmo; e o JavaScript da página contra o Python. A CI roda todos a cada push.</p>
+<p>A suíte tem <strong>68 testes</strong>: o gerador e sua calibração pública; cada estimador num mundo em que a resposta é conhecida (descontinuidade, mínimos quadrados em dois estágios, CUPED, limites de Lee, ponderação); a partilha e os priors; o bootstrap, a reponderação e a pós-estratificação; os modelos de sinistro, as políticas, os valores fora da política, a previsão e o alarme de ritmo; e o JavaScript da página contra o Python. A CI roda todos a cada push.</p>
 </section>
 <section id="referências" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="referências">Referências</h2>
 <p>Dados: TSA checkpoint travel numbers; US Bureau of Labor Statistics, CPI-U car and truck rental (CUUR0000SETA04); US Energy Information Administration, regular gasoline retail price, via FRED (GASREGW); NOAA National Centers for Environmental Information, GHCN-Daily. Todas estatísticas federais dos EUA em domínio público.</p>
 <ul>
 <li>Bojinov, I., Simchi-Levi, D. and Zhao, J. (2023). Design and Analysis of Switchback Experiments. <em>Management Science</em>, 69(7), 3759-3777. <a href="https://doi.org/10.1287/mnsc.2022.4583">doi:10.1287/mnsc.2022.4583</a></li>
-<li>Calonico, S., Cattaneo, M. D. and Titiunik, R. (2014). Robust Nonparametric Confidence Intervals for Regression-Discontinuity Designs. <em>Econometrica</em>, 82(6), 2295-2326. <a href="https://doi.org/10.3982/ECTA11757">doi:10.3982/ECTA11757</a></li>
 <li>Cameron, A. C., Gelbach, J. B. and Miller, D. L. (2008). Bootstrap-Based Improvements for Inference with Clustered Errors. <em>Review of Economics and Statistics</em>, 90(3), 414-427. <a href="https://doi.org/10.1162/rest.90.3.414">doi:10.1162/rest.90.3.414</a></li>
 <li>Deng, A., Xu, Y., Kohavi, R. and Walker, T. (2013). Improving the sensitivity of online controlled experiments by utilizing pre-experiment data. <em>Proceedings of the Sixth ACM International Conference on Web Search and Data Mining</em>, 123-132. <a href="https://doi.org/10.1145/2433396.2433413">doi:10.1145/2433396.2433413</a></li>
 <li>DerSimonian, R. and Laird, N. (1986). Meta-analysis in clinical trials. <em>Controlled Clinical Trials</em>, 7(3), 177-188. <a href="https://doi.org/10.1016/0197-2456(86)90046-2">doi:10.1016/0197-2456(86)90046-2</a></li>
@@ -422,6 +427,7 @@ Preço de adicionais · Regressão descontínua · Variáveis instrumentais · A
 <li>Gabaix, X. and Laibson, D. (2006). Shrouded Attributes, Consumer Myopia, and Information Suppression in Competitive Markets. <em>Quarterly Journal of Economics</em>, 121(2), 505-540. <a href="https://doi.org/10.1162/qjec.2006.121.2.505">doi:10.1162/qjec.2006.121.2.505</a></li>
 <li>Gelman, A. and Little, T. C. (1997). Poststratification into many categories using hierarchical logistic regression. <em>Survey Methodology</em>, 23(2), 127-135.</li>
 <li>Horvitz, D. G. and Thompson, D. J. (1952). A Generalization of Sampling Without Replacement from a Finite Universe. <em>Journal of the American Statistical Association</em>, 47(260), 663-685. <a href="https://doi.org/10.1080/01621459.1952.10483446">doi:10.1080/01621459.1952.10483446</a></li>
+<li>Imbens, G. W. and Lemieux, T. (2008). Regression discontinuity designs: A guide to practice. <em>Journal of Econometrics</em>, 142(2), 615-635. <a href="https://doi.org/10.1016/j.jeconom.2007.05.001">doi:10.1016/j.jeconom.2007.05.001</a></li>
 <li>Lee, D. S. (2009). Training, Wages, and Sample Selection: Estimating Sharp Bounds on Treatment Effects. <em>Review of Economic Studies</em>, 76(3), 1071-1102. <a href="https://doi.org/10.1111/j.1467-937X.2009.00536.x">doi:10.1111/j.1467-937X.2009.00536.x</a></li>
 <li>Little, R. J. A. and Rubin, D. B. (2019). Statistical Analysis with Missing Data, Third Edition. <em>Wiley</em>. <a href="https://doi.org/10.1002/9781119482260">doi:10.1002/9781119482260</a></li>
 <li>Manski, C. F. (2003). Partial Identification of Probability Distributions. <em>Springer</em>. <a href="https://doi.org/10.1007/b97478">doi:10.1007/b97478</a></li>

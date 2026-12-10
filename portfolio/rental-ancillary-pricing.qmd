@@ -10,7 +10,7 @@ toc: false
 # Pricing Car-Rental Add-ons When Prices Never Moved
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Add-on pricing · Regression discontinuity · Instrumental variables · A/B with CUPED · Partial pooling · Multiple imputation · Lee bounds · Cluster bootstrap · MRP · Off-policy evaluation · DuckDB · Python · JavaScript · 65 tests
+Add-on pricing · Regression discontinuity · Instrumental variables · A/B with CUPED · Partial pooling · Multiple imputation · Lee bounds · Cluster bootstrap · MRP · Off-policy evaluation · DuckDB · Python · JavaScript · 68 tests
 </p>
 :::
 
@@ -24,7 +24,7 @@ simulator's truth, not an elasticity of the real market.
 ::: {.rh-section}
 ## The business question
 
-A car-rental company sells the base rate in a market where it looks much like its two or three large
+A car-rental company sells the base rate in a market where it looks much like its
 competitors, and earns a good part of its margin on what comes after: the damage waiver, liability cover,
 a prepaid fuel plan, roadside assistance, a child seat. The same structure appears in airline bags and
 seats, hotel extras and extended warranties. Economists call it add-on pricing: the headline price is
@@ -55,7 +55,7 @@ a rental may end in a damage claim.
   12% and 25% when forecast utilisation passes 70% and 85%. Add-on prices are fixed per store and class
   until July 2025, when a user-level A/B test moves each one by -10%, -5%, +5% or +10%.
 * **Customers.** Business or leisure, never observed; lead time, day of week, length and a corporate code
-  hint at it. Leisure customers are about twice as price sensitive. Busy days bring customers keener on
+  hint at it. Leisure customers are about twice as price sensitive on the two protections and a quarter to a third more on fuel and roadside assistance. Busy days bring customers keener on
   cover.
 * **Take.** A logistic curve in the log of a price index: for the damage waiver and liability the add-on
   price over the daily rate, for the fuel plan the price over a full tank, for roadside assistance the
@@ -82,11 +82,11 @@ traffic and the effect you want to detect and get the length of the test; and se
 booking-pace monitor.
 
 ```{=html}
-<link rel="stylesheet" href="../assets/case27/sim.css?v=1">
-<div id="rap-app" data-src="../assets/case27/data.json?v=1"></div>
+<link rel="stylesheet" href="../assets/case27/sim.css?v=2">
+<div id="rap-app" data-src="../assets/case27/data.json?v=2"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="../assets/case27/core.js?v=1"></script>
-<script src="../assets/case27/sim.js?v=1"></script>
+<script src="../assets/case27/core.js?v=2"></script>
+<script src="../assets/case27/sim.js?v=2"></script>
 ```
 :::
 
@@ -97,11 +97,12 @@ booking-pace monitor.
 store and class. More rows add no information about price. What does move is the ratio of the waiver to
 the daily rate, from 0.26 to 0.37 between the 10th and 90th percentiles, because the rate moves.
 
-**Fixes, in order.** Identical rows become counts (a binomial model on cells gives the same answer as the
-row-level logit). The ratio carries variation, but the rate rises on busy days, when customers are keener
+**Fixes, in order.** Identical rows become counts: the 368,241 rows collapse into 891 values of the ratio, and a binomial
+model on them gives the row-level logit's slope and standard error to four decimals. The ratio carries variation, but the rate rises on busy days, when customers are keener
 on cover, so a plain regression is confounded. Three sources of variation that do not come from the
-customer: the utilisation steps of the rate rule (a fuzzy regression discontinuity with a triangular
-kernel, Calonico, Cattaneo and Titiunik, 2014), the rental price index as an instrument for the rate
+customer: the utilisation steps of the rate rule (a fuzzy regression discontinuity: local linear
+fits with a triangular kernel and a fixed bandwidth, standard errors clustered by store, no bias
+correction; Imbens and Lemieux, 2008), the rental price index as an instrument for the rate
 (standard errors clustered by month, since the index moves once a month), and the A/B test, with CUPED
 (Deng et al., 2013) and covariate adjustment.
 
@@ -110,20 +111,26 @@ kernel, Calonico, Cattaneo and Titiunik, 2014), the rental price index as an ins
 | Method | Estimate (std. error) | Truth on its sample |
 |---|---|---|
 | Naive regression on history | -1.30 (0.02) | -0.69 |
-| Discontinuity at the utilisation steps | -0.75 (0.09) | -0.69 |
+| Discontinuity at the utilisation steps | -0.72 (0.09) | -0.71 |
+| Same, with customer controls | -0.67 (0.09) | -0.71 |
 | Instrument: rental price index | -0.33 (0.27) | -0.69 |
-| Same, without spring 2024 | -0.73 (0.06) | -0.69 |
+| Same, without spring 2024 | -0.73 (0.06) | -0.72 |
 | Instrument: other stores' rates in the region | -1.53 (0.23) | -0.69 |
 | A/B test, six months | -0.70 (0.08) | -0.70 |
 
-The naive slope doubles the response. The discontinuity and the A/B test land on the truth. The price
-index works only once the unannounced spring-2024 surge is left out: it coincided with the lowest index,
-so the instrument picked up demand. Other stores' rates fail because stores in a region share the same
-demand. The customer mix also shifts a little at the steps (corporate codes up about two points above
-each step), which the discontinuity has to live with. A negative control says the same: with the add-on
-price fixed, take still rises with the log rate (0.64 for the waiver, 0.03 for the child seat). CUPED and
-covariates remove only 4% of the variance here, because a yes-or-no take is hard to predict from what is
-logged.
+The naive slope doubles the response. The A/B test lands on the truth. The discontinuity lands close,
+but partly by luck: the customer mix shifts at the steps (corporate codes up about two points above each
+step), and about 16% of the jump in take there is that shift, not the price (5% at the 70% step, 25% at
+85%). Take it out and the discontinuity says about -0.58. Controlling for corporate code, lead time and
+length gives -0.67; the rest of the mix, business against leisure, is not observed. The price index
+works only once the unannounced spring-2024 surge is left out: it coincided with the lowest index, so the
+instrument picked up demand. The window left out was set knowing when the surge happened; in practice
+the booking-pace alarm of section 5 flags it from the data ten days before it starts. Other stores'
+rates fail because stores in a region share the same demand. A negative control shows the confounding:
+roadside assistance is priced in dollars, so the rate is not in its price, yet its take still rises with
+the log rate (0.18, standard error 0.006). For the waiver the same slope (0.64) mixes that demand with a
+real price effect, since the rate is part of its price. CUPED removes 2% of the variance and CUPED with
+covariates 4%, because a yes-or-no take is hard to predict from what is logged.
 :::
 
 ::: {.rh-section}
@@ -142,9 +149,10 @@ pooling to one number misses by 0.17, by region 0.20, by kind and size 0.20 (0.2
 tight prior at -0.5 or at -1.5 makes it worse; a loose one at -0.7 changes nothing. Boosting predicts take
 slightly better out of time (log loss 0.657 against 0.666), but its implied price response (-0.74, against
 -1.23 for the short logit) depends on which controls it gets, so only the experiment can validate it.
-Public series (airport checkpoint throughput and airport weather) cut the weekly booking forecast error from
-13.2% to 11.9%, mostly at large stores; small stores stay near 30%, the floor set by their own
-randomness. **With this test the data cannot tell stores apart: a price per store would be noise.**
+Public series known when the forecast is made (checkpoint traffic on the same weekday a year earlier, and
+how often each store had bad weather in that month) cut the weekly booking forecast error from 13.2% to
+12.5%, mostly at large stores; small stores stay near 30%, the floor set by their own randomness.
+Same-day traffic and weather would cut it more, but they are only known after the fact. **With this test the data cannot tell stores apart: a price per store would be noise.**
 :::
 
 ::: {.rh-section}
@@ -185,8 +193,10 @@ rate is 0.0008 resampling offers one by one, 0.002 resampling store-weeks and 0.
 stores (Cameron, Gelbach and Miller, 2008). Over 200 redrawn worlds, the offer-level interval covers the
 world's own take rate 97.5% of the time but the process mean (a store not yet open, a year not yet seen)
 only 16%; store clusters reach 75%, still short with 24 stores. For the A/B elasticity the choice barely
-matters (83% to 85% against the process, 88% to 90% against each world), because the price was
-randomised per customer.
+matters, because the price was randomised per customer, but all three fall short of 95%: 83% to 85%
+against the process and 88% to 90% against each world. The spread of the estimate across worlds is about
+15% wider than its standard error says; the cause was not isolated, so read those intervals as somewhat
+too narrow.
 
 **Reweighting.** The assumed universe has 60% of offers at airports and 40% downtown; its true elasticity
 is -0.75 against -0.70 for the sample (downtown -0.84, airport -0.70). Raking (-0.69, 0.11) and
@@ -207,7 +217,7 @@ is why every assumption here is written down and each section says which one car
 ## 5. Business uses, with the data problems handled
 
 **Claims priced into the waiver.** A Poisson model of claims per rental day and a gamma model of cost per
-claim put the expected claim cost of a waiver buyer within 3% of the truth for economy, compact and
+claim put the expected claim cost per booking within 3% of the truth for economy, compact and
 midsize cars (luxury 13% high, SUV 11% low, on few claims).
 
 **Profit per offer** counts the base rate's margin (assumed 30%), the add-ons, the claims the waiver
@@ -242,8 +252,10 @@ on other days.
 
 **Test length.** At the test's traffic (342 bookings a day), detecting a change of 0.20 in elasticity
 takes about 210 days, not three weeks. A switchback by store and week, needed when the base rate is
-tested because the fleet is shared (Bojinov, Simchi-Levi and Zhao, 2023), has a design effect of about 2
-and takes twice as long.
+tested because the fleet is shared (Bojinov, Simchi-Levi and Zhao, 2023), compares store-weeks within each
+store, so permanent store differences drop out; what is left (a correlation of 0.004 within a
+store-week) gives a design effect of about 1.16, some 16% more days. Carryover from one week's price to
+the next is not modelled here and would add to it.
 :::
 
 ::: {.rh-section}
@@ -255,7 +267,20 @@ missing offers are missing at random given price; if abandonment also depended o
 the bounds would hold. Buying the waiver does not change the chance of a claim (no adverse selection or
 moral hazard). The base-rate margin, the universe mix and the price limits are choices, stated as such.
 Store sizes are synthetic, not taken from airport passenger counts. The class choice is
-modelled but not estimated here; the counter-metric enters through abandonment.
+a plain logit, simulated but not estimated here; the counter-metric enters through abandonment.
+
+Parts of the original plan were left out or simplified, and the results above do not cover them: price
+sensitivity rising with lead time; claims that depend on store and weather, calibrated to state
+accident data; a test of whether take depends on the ratio alone, by quarter, store and add-on; the
+bias-corrected discontinuity with automatic bandwidth; a hierarchical Bayesian logit (an empirical-Bayes
+pooling of store estimates stands in); store groups from outside attributes (groups use booking volume);
+a joint model of class and add-on choice; how much more logging narrows the bounds (only the slope's
+standard error is shown); 500 redrawn worlds for coverage (200 were run); checks of the synthetic data
+against real data and a sensitivity run per assumption; a causal forest or DR-learner, and an audit of
+groups against age, gender or income (two fixed groups, audited by store kind and region); a rolling
+backtest of the forecast (one split); and price consistency across sales channels. The off-policy
+values also use test rows where the other add-ons were randomised too, while the true value holds them
+at today's prices; the difference is small.
 :::
 
 ::: {.rh-section}
@@ -287,7 +312,7 @@ python -m scripts.export_app data
 pytest -v                                      # Python, and the page's JavaScript against it
 ```
 
-The suite has **65 tests**: the generator and its public calibration; each estimator on a world where
+The suite has **68 tests**: the generator and its public calibration; each estimator on a world where
 its answer is known (discontinuity, two-stage least squares, CUPED, Lee bounds, weighting); pooling and
 priors; the bootstrap, raking and post-stratification; claim models, policies, off-policy values, the
 forecast and the pace alarm; and the page's JavaScript against Python. CI runs them on every push.
@@ -302,7 +327,6 @@ Data: TSA checkpoint travel numbers; US Bureau of Labor Statistics, CPI-U car an
 the public domain.
 
 - Bojinov, I., Simchi-Levi, D. and Zhao, J. (2023). Design and Analysis of Switchback Experiments. *Management Science*, 69(7), 3759-3777. [doi:10.1287/mnsc.2022.4583](https://doi.org/10.1287/mnsc.2022.4583)
-- Calonico, S., Cattaneo, M. D. and Titiunik, R. (2014). Robust Nonparametric Confidence Intervals for Regression-Discontinuity Designs. *Econometrica*, 82(6), 2295-2326. [doi:10.3982/ECTA11757](https://doi.org/10.3982/ECTA11757)
 - Cameron, A. C., Gelbach, J. B. and Miller, D. L. (2008). Bootstrap-Based Improvements for Inference with Clustered Errors. *Review of Economics and Statistics*, 90(3), 414-427. [doi:10.1162/rest.90.3.414](https://doi.org/10.1162/rest.90.3.414)
 - Deng, A., Xu, Y., Kohavi, R. and Walker, T. (2013). Improving the sensitivity of online controlled experiments by utilizing pre-experiment data. *Proceedings of the Sixth ACM International Conference on Web Search and Data Mining*, 123-132. [doi:10.1145/2433396.2433413](https://doi.org/10.1145/2433396.2433413)
 - DerSimonian, R. and Laird, N. (1986). Meta-analysis in clinical trials. *Controlled Clinical Trials*, 7(3), 177-188. [doi:10.1016/0197-2456(86)90046-2](https://doi.org/10.1016/0197-2456(86)90046-2)
@@ -311,6 +335,7 @@ the public domain.
 - Gabaix, X. and Laibson, D. (2006). Shrouded Attributes, Consumer Myopia, and Information Suppression in Competitive Markets. *Quarterly Journal of Economics*, 121(2), 505-540. [doi:10.1162/qjec.2006.121.2.505](https://doi.org/10.1162/qjec.2006.121.2.505)
 - Gelman, A. and Little, T. C. (1997). Poststratification into many categories using hierarchical logistic regression. *Survey Methodology*, 23(2), 127-135.
 - Horvitz, D. G. and Thompson, D. J. (1952). A Generalization of Sampling Without Replacement from a Finite Universe. *Journal of the American Statistical Association*, 47(260), 663-685. [doi:10.1080/01621459.1952.10483446](https://doi.org/10.1080/01621459.1952.10483446)
+- Imbens, G. W. and Lemieux, T. (2008). Regression discontinuity designs: A guide to practice. *Journal of Econometrics*, 142(2), 615-635. [doi:10.1016/j.jeconom.2007.05.001](https://doi.org/10.1016/j.jeconom.2007.05.001)
 - Lee, D. S. (2009). Training, Wages, and Sample Selection: Estimating Sharp Bounds on Treatment Effects. *Review of Economic Studies*, 76(3), 1071-1102. [doi:10.1111/j.1467-937X.2009.00536.x](https://doi.org/10.1111/j.1467-937X.2009.00536.x)
 - Little, R. J. A. and Rubin, D. B. (2019). Statistical Analysis with Missing Data, Third Edition. *Wiley*. [doi:10.1002/9781119482260](https://doi.org/10.1002/9781119482260)
 - Manski, C. F. (2003). Partial Identification of Probability Distributions. *Springer*. [doi:10.1007/b97478](https://doi.org/10.1007/b97478)
