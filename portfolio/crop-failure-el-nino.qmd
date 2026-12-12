@@ -1,0 +1,429 @@
+---
+title: ""
+pagetitle: "Who Sees a Crop Failure First? Econometrics, Climate Models, Prices and the Official Survey in a Super El Niño — Case Study"
+description: "Ten ways of forecasting crop failure in Brazil, scored on the same states, harvests and issue dates: last harvest, El Niño econometrics, analog years, a linear inverse model, climate models, observed weather, world prices and the official survey. In December the best guide is last harvest; from February on, the official number read with its own past errors. With the odds for the 2026/27 harvest on record and an app that runs in the browser."
+toc: false
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Case Study 28 · Live, 12 December 2026</div>
+# Who Sees a Crop Failure First? Brazil's Harvest in a Super El Niño
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Crop failure · El Niño · Panel econometrics · Analog years · Linear inverse model · NMME climate models · Forecast calibration · Bayesian model averaging · Local projections · Cost-loss value · Python · JavaScript · 62 tests
+</p>
+:::
+
+::: {.rh-section}
+## The business question
+
+On 10 December 2026 NOAA kept its El Niño Advisory in force and gave more than 81% odds of a strong to very
+strong event through January to March 2027, with one chance in four of a historic peak. In Brazil, soybeans
+are in the ground, coffee is filling and second-crop corn goes in from January on. Traders, insurers,
+lenders, co-operatives and input suppliers face the same question: **what is the chance that this harvest
+fails, who can tell them first, and is it worth paying for protection before the answer is clear?**
+
+Several professions answer it, each with its own method. Economists estimate how yields reacted to past El
+Niños and simulate a supply shock. Meteorologists look for analog years, push the ocean forward with a
+statistical model or run climate models. Markets put a price on it. IBGE, the Brazilian statistics office,
+goes to the field and publishes a number every month. This case makes all of them forecast the same thing,
+on the same days, and counts who was right.
+:::
+
+::: {.rh-section}
+## The short answer
+
+* **In December the best guide is last harvest, not the ocean.** The official number for the harvest just
+  finished cuts the historical average's error score by 15% (12% over the longer 1995-2025 sample). The gain
+  sits in sugarcane, cotton and corn. El Niño econometrics, analog years, climate models and prices do not beat
+  the average, and add nothing to last harvest's number.
+* **From February on, the best forecaster is the official number read with its own past errors.** Taken at
+  face value, IBGE's February figure is worth no more than the historical average as a failure alarm. With the
+  size of its past misses attached, it cuts the average's error score by 31%, and by 39% at mid-season.
+  Against last harvest's number the cuts are 19% and 29%.
+* **A very strong El Niño shows up in one crop, and mostly in one region.** In the four harvests that followed
+  one, corn failed in 57% of state harvests against 30% otherwise (p = 0.01, or 0.07 after correcting for six
+  crops). The Northeast drives it: 88% against 34% there, 42% against 29% elsewhere, which chance can explain.
+  Wheat points the same way, but three episodes cannot separate it from chance. Soybeans, coffee, cotton and
+  cane show no such jump.
+* **World prices do not see Brazilian failures coming, and no method reliably forecast those prices better
+  than "no change".**
+* **The 2026/27 odds are recorded** in the repository, with the date, and will be checked against the final
+  numbers. If they are wrong, they stay there.
+:::
+
+::: {.rh-section}
+## What others have done, and the gap
+
+Each method has its literature. Anderson et al. (2024) give the odds of a bad maize or wheat harvest before
+planting, Brazil included, from El Niño forecasts built on analogs. Potgieter et al. (2022) compare analog
+years with a climate model for Australian wheat, and Iizumi et al. (2021) compare climate indices with
+forecast rain and temperature worldwide. Peng et al. (2018) set a climate model beside the official US
+estimate, month by month. For Brazil the El Niño signal is weak and uneven: Mello et al. (2026) find a median
+absolute correlation of about 0.17 for soybeans and nothing that survives a correction for multiple tests,
+and two studies of corn in Rio Grande do Sul reach opposite conclusions (Berlato et al., 2005; Matzenauer et
+al., 2018).
+
+We did not find a study that scores econometrics, the meteorologists' methods, prices, the official estimate
+and the historical average on one ruler and on the same dates for the chance of crop failure in Brazil.
+Correcting the official estimate is not our idea: Haselmann Arakawa (2019) did it for soybeans in Mato Grosso
+with Conab and IBGE data. What this case adds is more crops and states, every month, and a contest with the
+other forecasters. The search covered OpenAlex, Crossref and other open indexes, read mostly abstracts, and
+left out Scopus, Web of Science and the Brazilian thesis catalogues, so a study we missed may exist.
+:::
+
+::: {.rh-section}
+## The ruler
+
+**What counts as failure.** A state's yield more than 10% below its own trend. The trend uses only survey
+years already published when the crop was planted, so a forecast for 2016 does not know 2015. Six crops
+(soybeans, corn, wheat, coffee, cotton, sugarcane), the states with at least 2% of each crop's area, yields
+since 1974, harvests judged from 1983 to 2025.
+
+**When they speak.** On the 20th of every month, from September to the end of the harvest. Each input carries
+its publication delay, and the code stops with an error if a forecaster asks for a number not yet published.
+
+**Who speaks.**
+
+| Forecaster | What it uses |
+|---|---|
+| Historical average | How often and by how much each state missed its trend. The benchmark |
+| Last harvest | The latest official number for the harvest just finished, against this year's trend line |
+| El Niño econometrics | State panel with separate slopes for El Niño, La Niña and very strong El Niño |
+| Analog years | The eight past seasons whose oceans looked most like this one (Van den Dool, 1994) |
+| Linear inverse model | Five ocean indices pushed forward to January, then to yield (Penland and Sardeshmukh, 1995) |
+| Observed weather | Rain and temperature already fallen in two critical windows per crop |
+| Weather + climate models | The same, plus three NMME climate models for the rest of the window (Kirtman et al., 2014) |
+| Price | World benchmark price since planting and over three months |
+| IBGE as published | The official monthly estimate, taken at face value |
+| IBGE + past errors | The same number, with the average bias and the spread of its past misses |
+| IBGE re-estimated | The same number passed through a regression that may also shrink it, as weather services do with their models (Gneiting et al., 2005) |
+| Combinations | Equal weights, and weights learned from past scores (Raftery et al., 2005) |
+
+Every forecaster that needs a regression uses the same one, shrunk toward the historical average and tuned
+inside the training years, so only the information differs. Coffee alternates heavy and light years, so there
+every regression, the historical average included, also knows the last harvest. Each forecast is a full
+distribution, not a single number.
+
+**How they are scored.** The Brier score for the chance of failure, as a gain over the historical average: 1
+is perfect, 0 ties, negative loses (Gneiting and Raftery, 2007). Training always stops two harvests earlier.
+The monthly official series starts in September 2006, so comparisons that involve it use 2013-2025: 13 harvests and 611 state harvests. Intervals
+(90%) resample whole harvests, because states in the same year are not independent.
+:::
+
+::: {.rh-section}
+## 1. Does a very strong El Niño break the harvest?
+
+Four harvests followed a very strong event, with Niño 3.4 at about 2 °C or more from November to January: 1983,
+1998, 2016 and 2024 (for wheat, three with enough history: 1997, 2015 and 2023). Share of states whose harvest failed, averaged over years:
+
+| Crop | Very strong El Niño | Other years | p | p, six crops |
+|---|---|---|---|---|
+| Corn | 57% | 30% | 0.01 | 0.07 |
+| Wheat | 60% | 38% | 0.12 | 0.36 |
+| Soybeans | 31% | 24% | 0.26 | 0.46 |
+| Coffee | 34% | 31% | 0.37 | 0.46 |
+| Cotton | 39% | 35% | 0.39 | 0.46 |
+| Sugarcane | 7% | 22% | 0.91 | 0.91 |
+
+With a harsher line, 15% below trend, corn stands out more: 53% against 23%, p = 0.003 and 0.02 after the
+correction for six crops (Benjamini and Hochberg, 1995). The p-values are one-sided and shuffle whole
+years. Four episodes are still four episodes.
+
+**Where the corn result comes from.** In the four Northeastern states of the sample (Bahia, Ceará, Maranhão and
+Piauí) corn failed in 88% of the state harvests after a very strong El Niño, against 34% in other years. In the
+rest of the country the figures are 42% and 29%, and chance explains the gap (p = 0.17). Weighting each state by
+its area gives 46% against 27% (p = 0.09), and adding the weaker events of 1992 and 2010 gives 45% against 31%
+(p = 0.07). These cuts were made after seeing the main table. It is a warning for the Northeast, and a much weaker
+one for the large producers of the Center-West and the South.
+
+National averages hide opposite regions: in corn, yields tend to rise with El Niño in Paraná and fall in
+Piauí, Ceará and Maranhão (rank correlations of +0.25, -0.37, -0.31 and -0.23), the same north and south divide that Nóia Júnior and
+Sentelhas (2019) find in simulated yields. With 43 harvests, only Piauí and Ceará stand clear of chance.
+:::
+
+::: {.rh-section}
+## 2. Who knows first?
+
+Gain over the historical average, six crops together, 2013-2025:
+
+| Forecaster | 20 December (wheat: 20 May) | 20 February | Mid-season |
+|---|---|---|---|
+| **IBGE + past errors** | wheat only | **0.31** (0.26 to 0.36) | **0.39** (0.34 to 0.45) |
+| IBGE re-estimated | wheat only | 0.26 (0.21 to 0.31) | 0.33 (0.27 to 0.39) |
+| IBGE as published | wheat only | -0.01 (-0.11 to 0.09) | 0.11 (0.02 to 0.20) |
+| **Last harvest** | **0.15** (0.12 to 0.18) | 0.15 (0.12 to 0.17) | 0.15 (0.12 to 0.17) |
+| Combination, learned weights | 0.11 (0.10 to 0.12) | 0.13 (0.12 to 0.15) | 0.19 (0.16 to 0.22) |
+| Weather + climate models | 0.00 (-0.02 to 0.01) | 0.02 (-0.02 to 0.06) | 0.05 (0.03 to 0.08) |
+| Observed weather | 0.00 (-0.02 to 0.01) | 0.01 (-0.01 to 0.03) | 0.03 (0.00 to 0.06) |
+| El Niño econometrics | 0.00 (-0.02 to 0.02) | -0.01 (-0.03 to 0.01) | 0.00 (-0.03 to 0.02) |
+| Linear inverse model | -0.01 (-0.03 to 0.01) | -0.01 (-0.03 to 0.01) | -0.01 (-0.02 to 0.01) |
+| Analog years | -0.01 (-0.02 to 0.00) | -0.01 (-0.02 to 0.00) | -0.02 (-0.02 to -0.01) |
+| Price | -0.01 (-0.02 to 0.00) | -0.01 (-0.04 to 0.01) | 0.00 (-0.02 to 0.01) |
+
+Mid-season is March for soybeans, September for wheat and April for the rest. Over the longer 1995-2025 sample,
+where most years have no monthly official number, December tells the same story: last harvest gains 0.12 and
+every climate or price method sits between -0.02 and 0.00.
+
+**What last harvest knows.** A state that has left its trend line tends to stay off it for a few years. In
+sugarcane the same plants are cut for several seasons; in any crop, a trend that stops two harvests back takes
+time to follow. In December last harvest's number gains 0.45 in sugarcane, 0.32 in cotton and 0.15 in corn, and
+next to nothing in soybeans (0.03) and wheat (0.02). Part of this says that the historical average is an easy
+benchmark in those three crops. With its past errors attached instead of a regression, the same number gains
+0.13.
+
+**Does anything add to it?** We gave last harvest's number to every other forecaster and scored them again. In
+December and in February none of them gains on the six crops together. At mid-season the weather already observed
+adds 0.06 (0.01 to 0.11), from soybeans and sugarcane.
+
+**Where the climate models help.** In soybeans, rain observed so far plus the climate models' view of the next
+weeks gains 0.18 in February and 0.22 in March. In February it also adds to the official number (weight 0.33,
+interval 0.04 to 0.61); by April, with the field survey mature, it adds nothing. That is for 2013-2025. Over
+1995-2025 the same forecaster gains 0.01 in February and 0.09 in March, so the February gain is recent and
+still unproven. In sugarcane the gain over the average is about 0.10 from January to March, in both samples, but
+last harvest's number gains 0.44 there. In the other crops it is small or within noise. The models' own rain forecasts agree with this: over soybean areas they follow
+the rain of the month in which they are issued (correlations of 0.18 to 0.50 by state) and almost nothing one
+month later (-0.13 to 0.21).
+
+**Why the combination loses.** Averaging forecasters is a good habit when several of them know something. Here
+two do, one at a time, and the others mostly repeat the historical average, so mixing them in dilutes the best.
+
+**What did not change the leader at mid-season:** trends over 10 or 20 years, only states with 5% or more of the
+area, models that learn only from harvests since 2002, two other ways of entering the weather, futures in place
+of benchmark prices, NOAA's relative El Niño index, and leaving out the climate model whose temperature series
+jumps after 2022 (CFSv2). Last harvest keeps a gain of 0.09 to 0.16 in all of them. What is fragile is the climate
+models' small gain in the long sample: it disappears when the models learn only from harvests since 2002, and its
+interval touches zero in four other checks.
+:::
+
+::: {.rh-section}
+## 3. The number everyone has, read properly
+
+IBGE's estimate ranks states well and hides its doubt. Official numbers elsewhere have their own habits: US
+revisions of corn and soybeans tend to repeat their direction (Isengildina et al., 2006). In February it shows only 35% of the soybean failures
+as failures; in March 58%, in April 74%. For corn and coffee there is also the opposite problem: in February it raises
+the alarm in 28% and 30% of the harvests that turned out fine.
+
+The fix takes a spreadsheet: collect the estimate published in the same month of past years, subtract the
+final yield, and attach the average bias, and each state's spread, to today's number.
+
+| Crop, month | As published | With past errors |
+|---|---|---|
+| Soybeans, February | 0.10 | 0.27 |
+| Soybeans, March | 0.36 | 0.46 |
+| Corn, April | -0.04 | 0.30 |
+| Wheat, September | -0.22 | 0.27 |
+| Coffee, April | -0.24 | 0.31 |
+| Cotton, April | 0.38 | 0.53 |
+| Sugarcane, April | 0.54 | 0.60 |
+
+This simplest version was not in the original design. It was added after the first results, to find out how
+much of the regression's gain was just honesty about uncertainty. At mid-season the answer was all of it: the
+regression, which also lets the data shrink the number, does 10% worse than the plain version (interval 2% to
+18%), with at most 17 harvests to learn from. Later in the season it does better in corn and wheat. Last harvest
+also joined afterwards, when a review of the method asked for a harder benchmark than the historical average.
+:::
+
+::: {.rh-section}
+## 4. The 2026/27 harvest, on record
+
+Issued on 12 December 2026 with what was published by then (chance of a yield more than 10% below trend, lowest and
+highest state):
+
+| Crop, harvest 2027 | Historical average | Last harvest | Combination | El Niño econometrics | Same, relative index |
+|---|---|---|---|---|---|
+| Soybeans | 17% to 44% | 15% to 41% | 17% to 45% | 21% to 53% | 17% to 45% |
+| Corn | 28% to 46% | 22% to 46% | 32% to 55% | 55% to 95% | 29% to 76% |
+| Coffee | 25% to 79% | same as the average | 20% to 76% | 1% to 84% | 5% to 82% |
+| Cotton | 29% to 46% | 15% to 45% | 19% to 45% | 29% to 46% | 29% to 46% |
+| Sugarcane | 16% to 31% | 2% to 16% | 5% to 17% | 11% to 30% | 16% to 31% |
+
+**How to read it.** The two signals disagree on corn. Last harvest, the best guide in past Decembers, lowers the
+odds in most states; the El Niño econometrics raises them everywhere. The combination, with weights learned from
+past scores, ends up above the average in ten of the twelve states, most of all in Piauí (55% against 40%),
+Goiás (43% against 31%) and Maranhão (44% against 34%). In past Decembers it gained 0.08 over the average in corn
+(0.05 to 0.09), so treat it as a warning, not as a verdict. For cotton and sugarcane a good last harvest lowers
+the odds.
+
+**The econometric column is an extrapolation.** Measured by the traditional index, this El Niño is outside the
+sample: +2.7 °C on average from September to November, against a previous maximum of 2.3 since 1975. NOAA's
+relative index, which removes the warming of the whole tropics (L'Heureux et al., 2024), puts it at 2.15,
+just inside the record of 2.22. The same regression, fed the second index, cuts the corn odds in Mato Grosso
+from 88% to 54%. In its favour: in the three very strong El Niños it was tested on (1998, 2016 and 2024) the
+econometric model said 49% for corn on average, the historical average 32%, and 58% of the state harvests
+failed. In coffee, in the same harvests, it did worse than the average.
+
+**Wheat 2026**, almost all harvested, is recorded as of 20 November, with IBGE's October number. As published, it shows no failure in
+any of the five states. With past errors the chance is 33% in Rio Grande do Sul, 31% in Paraná, 22% in São
+Paulo, 19% in Santa Catarina and near zero in Minas Gerais. The re-estimated version, slightly better for
+wheat at this point of the season, says 52% in Rio Grande do Sul and 20% in Paraná.
+
+**Dates.** IBGE released its first estimate for 2027 on 13 November 2026 (346.6 million tonnes of grain, 2.6%
+less than in 2026), so this is not ahead of the first official word. That estimate is not in the monthly table
+used here, which turns to the new harvest in February. The final yearly survey for wheat 2026 comes out in
+September 2027, and for the 2027 harvest in September 2028. IBGE's November figures were not out on the day of
+writing, so last harvest's number is the October one. Each recorded file says which month of each source it read.
+:::
+
+::: {.rh-section}
+## 5. From the harvest to the price
+
+The econometrician's supply shock has two steps. First, from the ocean to the field: with Niño 3.4 at +2.5 °C,
+Brazil's corn yield comes out 17% below trend (80% range: 30% to 5% below) and wheat 19% below (38% below to
+3% above), against 2% for soybeans. Then, from the field to the price: when IBGE cut its estimate of Brazil's output by 1%, the world
+price of that commodity was 0.17% higher three months later (standard error 0.15) and 0.45% higher after six
+(0.32), over about 850 monthly revisions in 21 years, estimated by local projections (Jordà, 2005). **Zero is inside both intervals.** With the official estimate as the news,
+the data do not prove that world prices react. This is one average answer for six commodities; crop by crop the
+signs disagree, and for corn alone it is negative. The market may have priced the failure in before: the official
+number is not the only source it reads.
+
+The literature is split too: Keppenne (1995) saw an El Niño signal in soybean futures, Letson and McCullough
+(2001) could not attribute it to El Niño, and the gains that Ubilava (2018) and Kitsios et al. (2022) report are
+in tropical products and Asian vegetable oils.
+
+The same three ideas were also asked to forecast the six prices directly, one, three and six months ahead, from
+1995 to 2026. None of the 54 combinations of method, price and horizon reliably beats a random walk; on average they
+lose by 0.4% to 4%.
+
+The simulator below chains both steps with their uncertainty. At +2.5 °C, the corn shock alone moves the price by
+about +3% in three months (80% range: -1% to +10%); add the usual movement of the market and the range goes
+from -11% to +23%. The shock is small next to the noise.
+:::
+
+::: {.rh-section}
+## 6. Is it worth acting?
+
+Protection costs something: an option, an insurance premium, a smaller credit line. The rule is to act when the
+chance of failure exceeds the cost of protection divided by the loss it avoids. Value 1 is a perfect forecast,
+0 is the best fixed rule for each crop (always or never protect), and negative is worse than having no forecast
+(Richardson, 2000). Six crops, mid-season, 2013-2025:
+
+| Cost / loss avoided | 0.10 | 0.20 | 0.30 | 0.50 | 0.80 |
+|---|---|---|---|---|---|
+| IBGE + past errors | 0.24 | 0.45 | 0.45 | 0.40 | 0.19 |
+| IBGE as published | -0.50 | 0.21 | 0.38 | 0.39 | -0.37 |
+| Last harvest | 0.15 | 0.20 | 0.14 | 0.07 | -0.02 |
+| Combination, learned weights | 0.01 | 0.14 | 0.20 | 0.18 | 0.00 |
+| Weather + climate models | 0.02 | 0.03 | -0.06 | 0.05 | 0.01 |
+| El Niño econometrics | -0.02 | -0.06 | -0.20 | -0.01 | -0.01 |
+| Historical average | 0.01 | -0.07 | -0.15 | -0.01 | 0.00 |
+
+When the cost is close to the usual frequency of failure, the published number already does much of the job. When
+protection is cheap or expensive, taking it at face value is worse than ignoring it, because read that way it
+becomes 0% or 100%, with no room for doubt. That is where the error history pays. Crop by crop there are
+exceptions: even with its past errors the official number is worse than the fixed rule in sugarcane when
+protection costs 70% of the loss or more, and in corn and coffee when it costs 10% or less.
+:::
+
+::: {.rh-section}
+## Limits
+
+**Few harvests.** The official number is scored on 13 harvests and the very strong El Niño on three or four.
+**The official forecaster plays at home:** the final yield comes from the same institute, so part of its
+advantage may be a shared view of the field, not foresight. **The failure line** (10%) and the trend window (15
+years) are choices, with alternatives in the repository. **Weather series** are used as they stand today,
+not as first published. **The IBGE monthly table** behaves like a record kept in real time: from 38% to 53% of the
+estimates change from one month to the next, and the December figure equals the final survey in only 9% to 47% of
+the cases, depending on the year. Small later corrections to a past month cannot be ruled out. Its release dates
+were checked from 2017 on; before that, the same delay is assumed. **States** were picked by their average area in
+2000-2025, which nobody knew in 1995. **The combination** was set up before the simplest official version existed and does not
+include it. **Prices** are world benchmarks, not farm prices, and the World Bank file available on the issue
+date ended in October, so the price forecaster is missing from the 2027 record.
+
+Parts of the original plan changed. Observed rain and temperature come from NOAA's PREC/L and GHCN-CAMS
+instead of CHIRPS. Three climate models were usable, through their ensemble means; the spread of each ensemble
+was not. Futures are only a robustness check. First- and second-crop corn have eight scored
+harvests and stay out of the conclusions; arabica and robusta coffee could not be scored apart. An early pilot
+suggested a clear wheat signal in very strong El Niños and two forecastable prices; in the full evaluation the
+wheat gap is still there but cannot be told from chance, and the price result is gone. This is not investment advice.
+:::
+
+::: {.rh-section}
+## Applied to your business
+
+A trading desk, a co-operative, an insurer or a rural lender already receives estimates: official, private,
+from its own agronomists. The same steps run on them: how wrong each source was by month and region, which one
+adds something to the others, what chance of failure today's number implies, and at what cost protection pays.
+It starts with the <a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.
+:::
+
+::: {.rh-section}
+## Try it
+
+Five tabs. See who gains over the historical average, month by month; open the recorded odds by state; set the
+strength of the El Niño and follow the shock to the price; go back to a past harvest and see what each
+forecaster said before you reveal the result; and enter your cost of protection to see whose forecast pays.
+
+```{=html}
+<link rel="stylesheet" href="../assets/case28/sim.css?v=1">
+<div id="cfx-app" data-src="../assets/case28/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case28/core.js?v=1"></script>
+<script src="../assets/case28/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## Code
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/crop-failure-el-nino">github.com/rhozon/crop-failure-el-nino</a>
+</p>
+```
+
+With Python 3.11 or later and Node 18 or later:
+
+```bash
+pip install -e ".[dev,data]"
+python tools/fetch_data.py data                       # IBGE, NOAA and NMME, about 1 GB read
+python tools/build_climate.py data centroids.parquet  # averages by state and crop
+python scripts/backtest.py data prices.xlsx bt.parquet
+python scripts/evaluate.py bt.parquet results
+pytest -v                                             # no download needed
+```
+
+The suite has **62 tests**: trends and failures that use only published years; a look-ahead guard that raises
+when a forecaster reads the future; forecasts that must not move when every unpublished number is replaced by
+garbage; the regression, the scores and the combination on made-up data with a
+known answer; the official number and its past errors; the price reaction; and the page's JavaScript against
+Python. CI runs them on every push.
+:::
+
+::: {.rh-section}
+## References
+
+Data: IBGE, Produção Agrícola Municipal and Levantamento Sistemático da Produção Agrícola (SIDRA tables 1612,
+1613 and 6588); NOAA Physical Sciences Laboratory, ocean indices, PREC/L and GHCN-CAMS; NOAA Climate Prediction
+Center, relative Oceanic Niño Index and ENSO Diagnostic Discussion of 10 December 2026; North American
+Multi-Model Ensemble (CESM1, CCSM4 and CFSv2), read from the Columbia University CCSR archive; World Bank
+Commodity Price Data (CC BY 4.0). We thank the NMME program partners (NOAA, NSF, NASA and DOE) and the modeling
+centers for making the forecasts available.
+
+- Anderson, W., Shukla, S., Verdin, J., Hoell, A., Justice, C., Barker, B., Slinski, K., Lenssen, N., Lou, J., Cook, B. I. and McNally, A. (2024). Preseason maize and wheat yield forecasts for early warning of crop failure. *Nature Communications*, 15, 7262. [doi:10.1038/s41467-024-51555-8](https://doi.org/10.1038/s41467-024-51555-8)
+- Benjamini, Y. and Hochberg, Y. (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. *Journal of the Royal Statistical Society: Series B*, 57(1), 289-300. [doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
+- Berlato, M. A., Farenzena, H. and Fontana, D. C. (2005). Associação entre El Niño Oscilação Sul e a produtividade do milho no Estado do Rio Grande do Sul. *Pesquisa Agropecuária Brasileira*, 40(5), 423-432. [doi:10.1590/s0100-204x2005000500001](https://doi.org/10.1590/s0100-204x2005000500001)
+- Chen, M., Xie, P., Janowiak, J. E. and Arkin, P. A. (2002). Global Land Precipitation: A 50-yr Monthly Analysis Based on Gauge Observations. *Journal of Hydrometeorology*, 3(3), 249-266. [doi:10.1175/1525-7541(2002)003<0249:GLPAYM>2.0.CO;2](https://doi.org/10.1175/1525-7541%282002%29003%3C0249%3AGLPAYM%3E2.0.CO%3B2)
+- Fan, Y. and van den Dool, H. (2008). A global monthly land surface air temperature analysis for 1948-present. *Journal of Geophysical Research: Atmospheres*, 113(D1). [doi:10.1029/2007JD008470](https://doi.org/10.1029/2007JD008470)
+- Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. *Journal of the American Statistical Association*, 102(477), 359-378. [doi:10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437)
+- Gneiting, T., Raftery, A. E., Westveld, A. H. and Goldman, T. (2005). Calibrated Probabilistic Forecasting Using Ensemble Model Output Statistics and Minimum CRPS Estimation. *Monthly Weather Review*, 133(5), 1098-1118. [doi:10.1175/MWR2904.1](https://doi.org/10.1175/MWR2904.1)
+- Haselmann Arakawa, H. (2019). Probabilistic Forecasting of Agricultural Yield. PhD dissertation, *University of Virginia*. [doi:10.18130/v3-dgcb-5c81](https://doi.org/10.18130/v3-dgcb-5c81)
+- Iizumi, T., Takaya, Y., Kim, W., Nakaegawa, T. and Maeda, S. (2021). Global Within-Season Yield Anomaly Prediction for Major Crops Derived Using Seasonal Forecasts of Large-Scale Climate Indices and Regional Temperature and Precipitation. *Weather and Forecasting*, 36(1), 285-299. [doi:10.1175/waf-d-20-0097.1](https://doi.org/10.1175/waf-d-20-0097.1)
+- Isengildina, O., Irwin, S. H. and Good, D. L. (2006). Are Revisions to USDA Crop Production Forecasts Smoothed? *American Journal of Agricultural Economics*, 88(4), 1091-1104. [doi:10.1111/j.1467-8276.2006.00918.x](https://doi.org/10.1111/j.1467-8276.2006.00918.x)
+- Jordà, Ò. (2005). Estimation and Inference of Impulse Responses by Local Projections. *American Economic Review*, 95(1), 161-182. [doi:10.1257/0002828053828518](https://doi.org/10.1257/0002828053828518)
+- Keppenne, C. L. (1995). An ENSO Signal in Soybean Futures Prices. *Journal of Climate*, 8(6), 1685-1689. [doi:10.1175/1520-0442(1995)008<1685:AESISF>2.0.CO;2](https://doi.org/10.1175/1520-0442%281995%29008%3C1685%3AAESISF%3E2.0.CO%3B2)
+- Kirtman, B. P., Min, D., Infanti, J. M. et al. (2014). The North American Multimodel Ensemble: Phase-1 Seasonal-to-Interannual Prediction; Phase-2 toward Developing Intraseasonal Prediction. *Bulletin of the American Meteorological Society*, 95(4), 585-601. [doi:10.1175/BAMS-D-12-00050.1](https://doi.org/10.1175/BAMS-D-12-00050.1)
+- Kitsios, V., De Mello, L. and Matear, R. (2022). Forecasting commodity returns by exploiting climate model forecasts of the El Niño Southern Oscillation. *Environmental Data Science*, 1, e7. [doi:10.1017/eds.2022.6](https://doi.org/10.1017/eds.2022.6)
+- Letson, D. and McCullough, B. D. (2001). ENSO and Soybean Prices: Correlation without Causality. *Journal of Agricultural and Applied Economics*, 33(3), 513-521. [doi:10.1017/s1074070800020976](https://doi.org/10.1017/s1074070800020976)
+- L'Heureux, M. L., Tippett, M. K., Wheeler, M. C. et al. (2024). A Relative Sea Surface Temperature Index for Classifying ENSO Events in a Changing Climate. *Journal of Climate*, 37(4), 1197-1211. [doi:10.1175/JCLI-D-23-0406.1](https://doi.org/10.1175/JCLI-D-23-0406.1)
+- Matzenauer, R., Radin, B. and Cargnelutti Filho, A. (2018). Rendimento de grãos de soja e de milho, no Rio Grande do Sul, não difere entre eventos El Niño Oscilação Sul. *Agrometeoros*, 26(1). [doi:10.31062/agrom.v26i1.26376](https://doi.org/10.31062/agrom.v26i1.26376)
+- Mello, F. D. da C., Kumar, P. and Nascimento, E. G. S. (2026). Weak and heterogeneous ENSO teleconnections to Brazilian soybean yields: a municipal-to-national assessment. *Theoretical and Applied Climatology*, 157(5), 322. [doi:10.1007/s00704-026-06266-z](https://doi.org/10.1007/s00704-026-06266-z)
+- Nóia Júnior, R. de S. and Sentelhas, P. C. (2019). Soybean-maize off-season double crop system in Brazil as affected by El Niño Southern Oscillation phases. *Agricultural Systems*, 173, 254-267. [doi:10.1016/j.agsy.2019.03.012](https://doi.org/10.1016/j.agsy.2019.03.012)
+- Peng, B., Guan, K., Pan, M. and Li, Y. (2018). Benefits of Seasonal Climate Prediction and Satellite Data for Forecasting U.S. Maize Yield. *Geophysical Research Letters*, 45(18), 9662-9671. [doi:10.1029/2018GL079291](https://doi.org/10.1029/2018GL079291)
+- Penland, C. and Sardeshmukh, P. D. (1995). The Optimal Growth of Tropical Sea Surface Temperature Anomalies. *Journal of Climate*, 8(8), 1999-2024. [doi:10.1175/1520-0442(1995)008<1999:TOGOTS>2.0.CO;2](https://doi.org/10.1175/1520-0442%281995%29008%3C1999%3ATOGOTS%3E2.0.CO%3B2)
+- Potgieter, A. B., Schepen, A., Brider, J. and Hammer, G. L. (2022). Lead time and skill of Australian wheat yield forecasts based on ENSO-analogue or GCM-derived seasonal climate forecasts: A comparative analysis. *Agricultural and Forest Meteorology*, 324, 109116. [doi:10.1016/j.agrformet.2022.109116](https://doi.org/10.1016/j.agrformet.2022.109116)
+- Raftery, A. E., Gneiting, T., Balabdaoui, F. and Polakowski, M. (2005). Using Bayesian Model Averaging to Calibrate Forecast Ensembles. *Monthly Weather Review*, 133(5), 1155-1174. [doi:10.1175/MWR2906.1](https://doi.org/10.1175/MWR2906.1)
+- Richardson, D. S. (2000). Skill and relative economic value of the ECMWF ensemble prediction system. *Quarterly Journal of the Royal Meteorological Society*, 126(563), 649-667. [doi:10.1002/qj.49712656313](https://doi.org/10.1002/qj.49712656313)
+- Ubilava, D. (2018). The Role of El Niño Southern Oscillation in Commodity Price Movement and Predictability. *American Journal of Agricultural Economics*, 100(1), 239-263. [doi:10.1093/ajae/aax060](https://doi.org/10.1093/ajae/aax060)
+- Van den Dool, H. M. (1994). Searching for analogues, how long must we wait? *Tellus A*, 46(3), 314-324. [doi:10.1034/j.1600-0870.1994.t01-2-00006.x](https://doi.org/10.1034/j.1600-0870.1994.t01-2-00006.x)
+:::

@@ -34,6 +34,7 @@ project:
     - portfolio/evolutionary-grain-pricing.qmd
     - portfolio/grain-berth-scheduling.qmd
     - portfolio/rental-ancillary-pricing.qmd
+    - portfolio/crop-failure-el-nino.qmd
     - teaching.qmd
     - oquant.qmd
     - contact.qmd

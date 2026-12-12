@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Ten ways of forecasting crop failure in Brazil, scored on the same states, harvests and issue dates: last harvest, El Niño econometrics, analog years, a linear inverse model, climate models, observed weather, world prices and the official survey. In December the best guide is last harvest; from February on, the official number read with its own past errors. With the odds for the 2026/27 harvest on record and an app that runs in the browser.">
+
+<title>Who Sees a Crop Failure First? Econometrics, Climate Models, Prices and the Official Survey in a Super El Niño — Case Study – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../styles.css">
+<meta property="og:title" content="Who Sees a Crop Failure First? Econometrics, Climate Models, Prices and the Official Survey in a Super El Niño — Case Study">
+<meta property="og:description" content="Ten ways of forecasting crop failure in Brazil, scored on the same states, harvests and issue dates: last harvest, El Niño econometrics, analog years, a linear inverse model, climate models, observed weather, world prices and the official survey. In December the best guide is last harvest; from February on, the official number read with its own past errors. With the odds for the 2026/27 harvest on record and an app that runs in the browser.">
+<meta property="og:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Who Sees a Crop Failure First? Econometrics, Climate Models, Prices and the Official Survey in a Super El Niño — Case Study">
+<meta name="twitter:description" content="Ten ways of forecasting crop failure in Brazil, scored on the same states, harvests and issue dates: last harvest, El Niño econometrics, analog years, a linear inverse model, climate models, observed weather, world prices and the official survey. In December the best guide is last harvest; from February on, the official number read with its own past errors. With the odds for the 2026/27 harvest on record and an app that runs in the browser.">
+<meta name="twitter:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../experience.html"> 
+<span class="menu-text">Experience</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../portfolio/index.html"> 
+<span class="menu-text">Portfolio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../oquant.html"> 
+<span class="menu-text">Consulting</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../cv.html"> 
+<span class="menu-text">Full CV</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../pt/index.html"> 
+<span class="menu-text">PT</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Case Study 28 · Live, 12 December 2026
+</div>
+<section id="who-sees-a-crop-failure-first-brazils-harvest-in-a-super-el-niño" class="level1">
+<h1>Who Sees a Crop Failure First? Brazil’s Harvest in a Super El Niño</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Crop failure · El Niño · Panel econometrics · Analog years · Linear inverse model · NMME climate models · Forecast calibration · Bayesian model averaging · Local projections · Cost-loss value · Python · JavaScript · 62 tests
+</p>
+</section>
+</div>
+<section id="the-business-question" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-business-question">The business question</h2>
+<p>On 10 December 2026 NOAA kept its El Niño Advisory in force and gave more than 81% odds of a strong to very strong event through January to March 2027, with one chance in four of a historic peak. In Brazil, soybeans are in the ground, coffee is filling and second-crop corn goes in from January on. Traders, insurers, lenders, co-operatives and input suppliers face the same question: <strong>what is the chance that this harvest fails, who can tell them first, and is it worth paying for protection before the answer is clear?</strong></p>
+<p>Several professions answer it, each with its own method. Economists estimate how yields reacted to past El Niños and simulate a supply shock. Meteorologists look for analog years, push the ocean forward with a statistical model or run climate models. Markets put a price on it. IBGE, the Brazilian statistics office, goes to the field and publishes a number every month. This case makes all of them forecast the same thing, on the same days, and counts who was right.</p>
+</section>
+<section id="the-short-answer" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-short-answer">The short answer</h2>
+<ul>
+<li><strong>In December the best guide is last harvest, not the ocean.</strong> The official number for the harvest just finished cuts the historical average’s error score by 15% (12% over the longer 1995-2025 sample). The gain sits in sugarcane, cotton and corn. El Niño econometrics, analog years, climate models and prices do not beat the average, and add nothing to last harvest’s number.</li>
+<li><strong>From February on, the best forecaster is the official number read with its own past errors.</strong> Taken at face value, IBGE’s February figure is worth no more than the historical average as a failure alarm. With the size of its past misses attached, it cuts the average’s error score by 31%, and by 39% at mid-season. Against last harvest’s number the cuts are 19% and 29%.</li>
+<li><strong>A very strong El Niño shows up in one crop, and mostly in one region.</strong> In the four harvests that followed one, corn failed in 57% of state harvests against 30% otherwise (p = 0.01, or 0.07 after correcting for six crops). The Northeast drives it: 88% against 34% there, 42% against 29% elsewhere, which chance can explain. Wheat points the same way, but three episodes cannot separate it from chance. Soybeans, coffee, cotton and cane show no such jump.</li>
+<li><strong>World prices do not see Brazilian failures coming, and no method reliably forecast those prices better than “no change”.</strong></li>
+<li><strong>The 2026/27 odds are recorded</strong> in the repository, with the date, and will be checked against the final numbers. If they are wrong, they stay there.</li>
+</ul>
+</section>
+<section id="what-others-have-done-and-the-gap" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="what-others-have-done-and-the-gap">What others have done, and the gap</h2>
+<p>Each method has its literature. Anderson et al.&nbsp;(2024) give the odds of a bad maize or wheat harvest before planting, Brazil included, from El Niño forecasts built on analogs. Potgieter et al.&nbsp;(2022) compare analog years with a climate model for Australian wheat, and Iizumi et al.&nbsp;(2021) compare climate indices with forecast rain and temperature worldwide. Peng et al.&nbsp;(2018) set a climate model beside the official US estimate, month by month. For Brazil the El Niño signal is weak and uneven: Mello et al.&nbsp;(2026) find a median absolute correlation of about 0.17 for soybeans and nothing that survives a correction for multiple tests, and two studies of corn in Rio Grande do Sul reach opposite conclusions (Berlato et al., 2005; Matzenauer et al., 2018).</p>
+<p>We did not find a study that scores econometrics, the meteorologists’ methods, prices, the official estimate and the historical average on one ruler and on the same dates for the chance of crop failure in Brazil. Correcting the official estimate is not our idea: Haselmann Arakawa (2019) did it for soybeans in Mato Grosso with Conab and IBGE data. What this case adds is more crops and states, every month, and a contest with the other forecasters. The search covered OpenAlex, Crossref and other open indexes, read mostly abstracts, and left out Scopus, Web of Science and the Brazilian thesis catalogues, so a study we missed may exist.</p>
+</section>
+<section id="the-ruler" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-ruler">The ruler</h2>
+<p><strong>What counts as failure.</strong> A state’s yield more than 10% below its own trend. The trend uses only survey years already published when the crop was planted, so a forecast for 2016 does not know 2015. Six crops (soybeans, corn, wheat, coffee, cotton, sugarcane), the states with at least 2% of each crop’s area, yields since 1974, harvests judged from 1983 to 2025.</p>
+<p><strong>When they speak.</strong> On the 20th of every month, from September to the end of the harvest. Each input carries its publication delay, and the code stops with an error if a forecaster asks for a number not yet published.</p>
+<p><strong>Who speaks.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Forecaster</th>
+<th>What it uses</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Historical average</td>
+<td>How often and by how much each state missed its trend. The benchmark</td>
+</tr>
+<tr class="even">
+<td>Last harvest</td>
+<td>The latest official number for the harvest just finished, against this year’s trend line</td>
+</tr>
+<tr class="odd">
+<td>El Niño econometrics</td>
+<td>State panel with separate slopes for El Niño, La Niña and very strong El Niño</td>
+</tr>
+<tr class="even">
+<td>Analog years</td>
+<td>The eight past seasons whose oceans looked most like this one (Van den Dool, 1994)</td>
+</tr>
+<tr class="odd">
+<td>Linear inverse model</td>
+<td>Five ocean indices pushed forward to January, then to yield (Penland and Sardeshmukh, 1995)</td>
+</tr>
+<tr class="even">
+<td>Observed weather</td>
+<td>Rain and temperature already fallen in two critical windows per crop</td>
+</tr>
+<tr class="odd">
+<td>Weather + climate models</td>
+<td>The same, plus three NMME climate models for the rest of the window (Kirtman et al., 2014)</td>
+</tr>
+<tr class="even">
+<td>Price</td>
+<td>World benchmark price since planting and over three months</td>
+</tr>
+<tr class="odd">
+<td>IBGE as published</td>
+<td>The official monthly estimate, taken at face value</td>
+</tr>
+<tr class="even">
+<td>IBGE + past errors</td>
+<td>The same number, with the average bias and the spread of its past misses</td>
+</tr>
+<tr class="odd">
+<td>IBGE re-estimated</td>
+<td>The same number passed through a regression that may also shrink it, as weather services do with their models (Gneiting et al., 2005)</td>
+</tr>
+<tr class="even">
+<td>Combinations</td>
+<td>Equal weights, and weights learned from past scores (Raftery et al., 2005)</td>
+</tr>
+</tbody>
+</table>
+<p>Every forecaster that needs a regression uses the same one, shrunk toward the historical average and tuned inside the training years, so only the information differs. Coffee alternates heavy and light years, so there every regression, the historical average included, also knows the last harvest. Each forecast is a full distribution, not a single number.</p>
+<p><strong>How they are scored.</strong> The Brier score for the chance of failure, as a gain over the historical average: 1 is perfect, 0 ties, negative loses (Gneiting and Raftery, 2007). Training always stops two harvests earlier. The monthly official series starts in September 2006, so comparisons that involve it use 2013-2025: 13 harvests and 611 state harvests. Intervals (90%) resample whole harvests, because states in the same year are not independent.</p>
+</section>
+<section id="does-a-very-strong-el-niño-break-the-harvest" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="does-a-very-strong-el-niño-break-the-harvest">1. Does a very strong El Niño break the harvest?</h2>
+<p>Four harvests followed a very strong event, with Niño 3.4 at about 2 °C or more from November to January: 1983, 1998, 2016 and 2024 (for wheat, three with enough history: 1997, 2015 and 2023). Share of states whose harvest failed, averaged over years:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Crop</th>
+<th>Very strong El Niño</th>
+<th>Other years</th>
+<th>p</th>
+<th>p, six crops</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Corn</td>
+<td>57%</td>
+<td>30%</td>
+<td>0.01</td>
+<td>0.07</td>
+</tr>
+<tr class="even">
+<td>Wheat</td>
+<td>60%</td>
+<td>38%</td>
+<td>0.12</td>
+<td>0.36</td>
+</tr>
+<tr class="odd">
+<td>Soybeans</td>
+<td>31%</td>
+<td>24%</td>
+<td>0.26</td>
+<td>0.46</td>
+</tr>
+<tr class="even">
+<td>Coffee</td>
+<td>34%</td>
+<td>31%</td>
+<td>0.37</td>
+<td>0.46</td>
+</tr>
+<tr class="odd">
+<td>Cotton</td>
+<td>39%</td>
+<td>35%</td>
+<td>0.39</td>
+<td>0.46</td>
+</tr>
+<tr class="even">
+<td>Sugarcane</td>
+<td>7%</td>
+<td>22%</td>
+<td>0.91</td>
+<td>0.91</td>
+</tr>
+</tbody>
+</table>
+<p>With a harsher line, 15% below trend, corn stands out more: 53% against 23%, p = 0.003 and 0.02 after the correction for six crops (Benjamini and Hochberg, 1995). The p-values are one-sided and shuffle whole years. Four episodes are still four episodes.</p>
+<p><strong>Where the corn result comes from.</strong> In the four Northeastern states of the sample (Bahia, Ceará, Maranhão and Piauí) corn failed in 88% of the state harvests after a very strong El Niño, against 34% in other years. In the rest of the country the figures are 42% and 29%, and chance explains the gap (p = 0.17). Weighting each state by its area gives 46% against 27% (p = 0.09), and adding the weaker events of 1992 and 2010 gives 45% against 31% (p = 0.07). These cuts were made after seeing the main table. It is a warning for the Northeast, and a much weaker one for the large producers of the Center-West and the South.</p>
+<p>National averages hide opposite regions: in corn, yields tend to rise with El Niño in Paraná and fall in Piauí, Ceará and Maranhão (rank correlations of +0.25, -0.37, -0.31 and -0.23), the same north and south divide that Nóia Júnior and Sentelhas (2019) find in simulated yields. With 43 harvests, only Piauí and Ceará stand clear of chance.</p>
+</section>
+<section id="who-knows-first" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="who-knows-first">2. Who knows first?</h2>
+<p>Gain over the historical average, six crops together, 2013-2025:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Forecaster</th>
+<th>20 December (wheat: 20 May)</th>
+<th>20 February</th>
+<th>Mid-season</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>IBGE + past errors</strong></td>
+<td>wheat only</td>
+<td><strong>0.31</strong> (0.26 to 0.36)</td>
+<td><strong>0.39</strong> (0.34 to 0.45)</td>
+</tr>
+<tr class="even">
+<td>IBGE re-estimated</td>
+<td>wheat only</td>
+<td>0.26 (0.21 to 0.31)</td>
+<td>0.33 (0.27 to 0.39)</td>
+</tr>
+<tr class="odd">
+<td>IBGE as published</td>
+<td>wheat only</td>
+<td>-0.01 (-0.11 to 0.09)</td>
+<td>0.11 (0.02 to 0.20)</td>
+</tr>
+<tr class="even">
+<td><strong>Last harvest</strong></td>
+<td><strong>0.15</strong> (0.12 to 0.18)</td>
+<td>0.15 (0.12 to 0.17)</td>
+<td>0.15 (0.12 to 0.17)</td>
+</tr>
+<tr class="odd">
+<td>Combination, learned weights</td>
+<td>0.11 (0.10 to 0.12)</td>
+<td>0.13 (0.12 to 0.15)</td>
+<td>0.19 (0.16 to 0.22)</td>
+</tr>
+<tr class="even">
+<td>Weather + climate models</td>
+<td>0.00 (-0.02 to 0.01)</td>
+<td>0.02 (-0.02 to 0.06)</td>
+<td>0.05 (0.03 to 0.08)</td>
+</tr>
+<tr class="odd">
+<td>Observed weather</td>
+<td>0.00 (-0.02 to 0.01)</td>
+<td>0.01 (-0.01 to 0.03)</td>
+<td>0.03 (0.00 to 0.06)</td>
+</tr>
+<tr class="even">
+<td>El Niño econometrics</td>
+<td>0.00 (-0.02 to 0.02)</td>
+<td>-0.01 (-0.03 to 0.01)</td>
+<td>0.00 (-0.03 to 0.02)</td>
+</tr>
+<tr class="odd">
+<td>Linear inverse model</td>
+<td>-0.01 (-0.03 to 0.01)</td>
+<td>-0.01 (-0.03 to 0.01)</td>
+<td>-0.01 (-0.02 to 0.01)</td>
+</tr>
+<tr class="even">
+<td>Analog years</td>
+<td>-0.01 (-0.02 to 0.00)</td>
+<td>-0.01 (-0.02 to 0.00)</td>
+<td>-0.02 (-0.02 to -0.01)</td>
+</tr>
+<tr class="odd">
+<td>Price</td>
+<td>-0.01 (-0.02 to 0.00)</td>
+<td>-0.01 (-0.04 to 0.01)</td>
+<td>0.00 (-0.02 to 0.01)</td>
+</tr>
+</tbody>
+</table>
+<p>Mid-season is March for soybeans, September for wheat and April for the rest. Over the longer 1995-2025 sample, where most years have no monthly official number, December tells the same story: last harvest gains 0.12 and every climate or price method sits between -0.02 and 0.00.</p>
+<p><strong>What last harvest knows.</strong> A state that has left its trend line tends to stay off it for a few years. In sugarcane the same plants are cut for several seasons; in any crop, a trend that stops two harvests back takes time to follow. In December last harvest’s number gains 0.45 in sugarcane, 0.32 in cotton and 0.15 in corn, and next to nothing in soybeans (0.03) and wheat (0.02). Part of this says that the historical average is an easy benchmark in those three crops. With its past errors attached instead of a regression, the same number gains 0.13.</p>
+<p><strong>Does anything add to it?</strong> We gave last harvest’s number to every other forecaster and scored them again. In December and in February none of them gains on the six crops together. At mid-season the weather already observed adds 0.06 (0.01 to 0.11), from soybeans and sugarcane.</p>
+<p><strong>Where the climate models help.</strong> In soybeans, rain observed so far plus the climate models’ view of the next weeks gains 0.18 in February and 0.22 in March. In February it also adds to the official number (weight 0.33, interval 0.04 to 0.61); by April, with the field survey mature, it adds nothing. That is for 2013-2025. Over 1995-2025 the same forecaster gains 0.01 in February and 0.09 in March, so the February gain is recent and still unproven. In sugarcane the gain over the average is about 0.10 from January to March, in both samples, but last harvest’s number gains 0.44 there. In the other crops it is small or within noise. The models’ own rain forecasts agree with this: over soybean areas they follow the rain of the month in which they are issued (correlations of 0.18 to 0.50 by state) and almost nothing one month later (-0.13 to 0.21).</p>
+<p><strong>Why the combination loses.</strong> Averaging forecasters is a good habit when several of them know something. Here two do, one at a time, and the others mostly repeat the historical average, so mixing them in dilutes the best.</p>
+<p><strong>What did not change the leader at mid-season:</strong> trends over 10 or 20 years, only states with 5% or more of the area, models that learn only from harvests since 2002, two other ways of entering the weather, futures in place of benchmark prices, NOAA’s relative El Niño index, and leaving out the climate model whose temperature series jumps after 2022 (CFSv2). Last harvest keeps a gain of 0.09 to 0.16 in all of them. What is fragile is the climate models’ small gain in the long sample: it disappears when the models learn only from harvests since 2002, and its interval touches zero in four other checks.</p>
+</section>
+<section id="the-number-everyone-has-read-properly" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-number-everyone-has-read-properly">3. The number everyone has, read properly</h2>
+<p>IBGE’s estimate ranks states well and hides its doubt. Official numbers elsewhere have their own habits: US revisions of corn and soybeans tend to repeat their direction (Isengildina et al., 2006). In February it shows only 35% of the soybean failures as failures; in March 58%, in April 74%. For corn and coffee there is also the opposite problem: in February it raises the alarm in 28% and 30% of the harvests that turned out fine.</p>
+<p>The fix takes a spreadsheet: collect the estimate published in the same month of past years, subtract the final yield, and attach the average bias, and each state’s spread, to today’s number.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Crop, month</th>
+<th>As published</th>
+<th>With past errors</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Soybeans, February</td>
+<td>0.10</td>
+<td>0.27</td>
+</tr>
+<tr class="even">
+<td>Soybeans, March</td>
+<td>0.36</td>
+<td>0.46</td>
+</tr>
+<tr class="odd">
+<td>Corn, April</td>
+<td>-0.04</td>
+<td>0.30</td>
+</tr>
+<tr class="even">
+<td>Wheat, September</td>
+<td>-0.22</td>
+<td>0.27</td>
+</tr>
+<tr class="odd">
+<td>Coffee, April</td>
+<td>-0.24</td>
+<td>0.31</td>
+</tr>
+<tr class="even">
+<td>Cotton, April</td>
+<td>0.38</td>
+<td>0.53</td>
+</tr>
+<tr class="odd">
+<td>Sugarcane, April</td>
+<td>0.54</td>
+<td>0.60</td>
+</tr>
+</tbody>
+</table>
+<p>This simplest version was not in the original design. It was added after the first results, to find out how much of the regression’s gain was just honesty about uncertainty. At mid-season the answer was all of it: the regression, which also lets the data shrink the number, does 10% worse than the plain version (interval 2% to 18%), with at most 17 harvests to learn from. Later in the season it does better in corn and wheat. Last harvest also joined afterwards, when a review of the method asked for a harder benchmark than the historical average.</p>
+</section>
+<section id="the-202627-harvest-on-record" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-202627-harvest-on-record">4. The 2026/27 harvest, on record</h2>
+<p>Issued on 12 December 2026 with what was published by then (chance of a yield more than 10% below trend, lowest and highest state):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Crop, harvest 2027</th>
+<th>Historical average</th>
+<th>Last harvest</th>
+<th>Combination</th>
+<th>El Niño econometrics</th>
+<th>Same, relative index</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Soybeans</td>
+<td>17% to 44%</td>
+<td>15% to 41%</td>
+<td>17% to 45%</td>
+<td>21% to 53%</td>
+<td>17% to 45%</td>
+</tr>
+<tr class="even">
+<td>Corn</td>
+<td>28% to 46%</td>
+<td>22% to 46%</td>
+<td>32% to 55%</td>
+<td>55% to 95%</td>
+<td>29% to 76%</td>
+</tr>
+<tr class="odd">
+<td>Coffee</td>
+<td>25% to 79%</td>
+<td>same as the average</td>
+<td>20% to 76%</td>
+<td>1% to 84%</td>
+<td>5% to 82%</td>
+</tr>
+<tr class="even">
+<td>Cotton</td>
+<td>29% to 46%</td>
+<td>15% to 45%</td>
+<td>19% to 45%</td>
+<td>29% to 46%</td>
+<td>29% to 46%</td>
+</tr>
+<tr class="odd">
+<td>Sugarcane</td>
+<td>16% to 31%</td>
+<td>2% to 16%</td>
+<td>5% to 17%</td>
+<td>11% to 30%</td>
+<td>16% to 31%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to read it.</strong> The two signals disagree on corn. Last harvest, the best guide in past Decembers, lowers the odds in most states; the El Niño econometrics raises them everywhere. The combination, with weights learned from past scores, ends up above the average in ten of the twelve states, most of all in Piauí (55% against 40%), Goiás (43% against 31%) and Maranhão (44% against 34%). In past Decembers it gained 0.08 over the average in corn (0.05 to 0.09), so treat it as a warning, not as a verdict. For cotton and sugarcane a good last harvest lowers the odds.</p>
+<p><strong>The econometric column is an extrapolation.</strong> Measured by the traditional index, this El Niño is outside the sample: +2.7 °C on average from September to November, against a previous maximum of 2.3 since 1975. NOAA’s relative index, which removes the warming of the whole tropics (L’Heureux et al., 2024), puts it at 2.15, just inside the record of 2.22. The same regression, fed the second index, cuts the corn odds in Mato Grosso from 88% to 54%. In its favour: in the three very strong El Niños it was tested on (1998, 2016 and 2024) the econometric model said 49% for corn on average, the historical average 32%, and 58% of the state harvests failed. In coffee, in the same harvests, it did worse than the average.</p>
+<p><strong>Wheat 2026</strong>, almost all harvested, is recorded as of 20 November, with IBGE’s October number. As published, it shows no failure in any of the five states. With past errors the chance is 33% in Rio Grande do Sul, 31% in Paraná, 22% in São Paulo, 19% in Santa Catarina and near zero in Minas Gerais. The re-estimated version, slightly better for wheat at this point of the season, says 52% in Rio Grande do Sul and 20% in Paraná.</p>
+<p><strong>Dates.</strong> IBGE released its first estimate for 2027 on 13 November 2026 (346.6 million tonnes of grain, 2.6% less than in 2026), so this is not ahead of the first official word. That estimate is not in the monthly table used here, which turns to the new harvest in February. The final yearly survey for wheat 2026 comes out in September 2027, and for the 2027 harvest in September 2028. IBGE’s November figures were not out on the day of writing, so last harvest’s number is the October one. Each recorded file says which month of each source it read.</p>
+</section>
+<section id="from-the-harvest-to-the-price" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="from-the-harvest-to-the-price">5. From the harvest to the price</h2>
+<p>The econometrician’s supply shock has two steps. First, from the ocean to the field: with Niño 3.4 at +2.5 °C, Brazil’s corn yield comes out 17% below trend (80% range: 30% to 5% below) and wheat 19% below (38% below to 3% above), against 2% for soybeans. Then, from the field to the price: when IBGE cut its estimate of Brazil’s output by 1%, the world price of that commodity was 0.17% higher three months later (standard error 0.15) and 0.45% higher after six (0.32), over about 850 monthly revisions in 21 years, estimated by local projections (Jordà, 2005). <strong>Zero is inside both intervals.</strong> With the official estimate as the news, the data do not prove that world prices react. This is one average answer for six commodities; crop by crop the signs disagree, and for corn alone it is negative. The market may have priced the failure in before: the official number is not the only source it reads.</p>
+<p>The literature is split too: Keppenne (1995) saw an El Niño signal in soybean futures, Letson and McCullough (2001) could not attribute it to El Niño, and the gains that Ubilava (2018) and Kitsios et al.&nbsp;(2022) report are in tropical products and Asian vegetable oils.</p>
+<p>The same three ideas were also asked to forecast the six prices directly, one, three and six months ahead, from 1995 to 2026. None of the 54 combinations of method, price and horizon reliably beats a random walk; on average they lose by 0.4% to 4%.</p>
+<p>The simulator below chains both steps with their uncertainty. At +2.5 °C, the corn shock alone moves the price by about +3% in three months (80% range: -1% to +10%); add the usual movement of the market and the range goes from -11% to +23%. The shock is small next to the noise.</p>
+</section>
+<section id="is-it-worth-acting" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="is-it-worth-acting">6. Is it worth acting?</h2>
+<p>Protection costs something: an option, an insurance premium, a smaller credit line. The rule is to act when the chance of failure exceeds the cost of protection divided by the loss it avoids. Value 1 is a perfect forecast, 0 is the best fixed rule for each crop (always or never protect), and negative is worse than having no forecast (Richardson, 2000). Six crops, mid-season, 2013-2025:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Cost / loss avoided</th>
+<th>0.10</th>
+<th>0.20</th>
+<th>0.30</th>
+<th>0.50</th>
+<th>0.80</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>IBGE + past errors</td>
+<td>0.24</td>
+<td>0.45</td>
+<td>0.45</td>
+<td>0.40</td>
+<td>0.19</td>
+</tr>
+<tr class="even">
+<td>IBGE as published</td>
+<td>-0.50</td>
+<td>0.21</td>
+<td>0.38</td>
+<td>0.39</td>
+<td>-0.37</td>
+</tr>
+<tr class="odd">
+<td>Last harvest</td>
+<td>0.15</td>
+<td>0.20</td>
+<td>0.14</td>
+<td>0.07</td>
+<td>-0.02</td>
+</tr>
+<tr class="even">
+<td>Combination, learned weights</td>
+<td>0.01</td>
+<td>0.14</td>
+<td>0.20</td>
+<td>0.18</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<td>Weather + climate models</td>
+<td>0.02</td>
+<td>0.03</td>
+<td>-0.06</td>
+<td>0.05</td>
+<td>0.01</td>
+</tr>
+<tr class="even">
+<td>El Niño econometrics</td>
+<td>-0.02</td>
+<td>-0.06</td>
+<td>-0.20</td>
+<td>-0.01</td>
+<td>-0.01</td>
+</tr>
+<tr class="odd">
+<td>Historical average</td>
+<td>0.01</td>
+<td>-0.07</td>
+<td>-0.15</td>
+<td>-0.01</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table>
+<p>When the cost is close to the usual frequency of failure, the published number already does much of the job. When protection is cheap or expensive, taking it at face value is worse than ignoring it, because read that way it becomes 0% or 100%, with no room for doubt. That is where the error history pays. Crop by crop there are exceptions: even with its past errors the official number is worse than the fixed rule in sugarcane when protection costs 70% of the loss or more, and in corn and coffee when it costs 10% or less.</p>
+</section>
+<section id="limits" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limits">Limits</h2>
+<p><strong>Few harvests.</strong> The official number is scored on 13 harvests and the very strong El Niño on three or four. <strong>The official forecaster plays at home:</strong> the final yield comes from the same institute, so part of its advantage may be a shared view of the field, not foresight. <strong>The failure line</strong> (10%) and the trend window (15 years) are choices, with alternatives in the repository. <strong>Weather series</strong> are used as they stand today, not as first published. <strong>The IBGE monthly table</strong> behaves like a record kept in real time: from 38% to 53% of the estimates change from one month to the next, and the December figure equals the final survey in only 9% to 47% of the cases, depending on the year. Small later corrections to a past month cannot be ruled out. Its release dates were checked from 2017 on; before that, the same delay is assumed. <strong>States</strong> were picked by their average area in 2000-2025, which nobody knew in 1995. <strong>The combination</strong> was set up before the simplest official version existed and does not include it. <strong>Prices</strong> are world benchmarks, not farm prices, and the World Bank file available on the issue date ended in October, so the price forecaster is missing from the 2027 record.</p>
+<p>Parts of the original plan changed. Observed rain and temperature come from NOAA’s PREC/L and GHCN-CAMS instead of CHIRPS. Three climate models were usable, through their ensemble means; the spread of each ensemble was not. Futures are only a robustness check. First- and second-crop corn have eight scored harvests and stay out of the conclusions; arabica and robusta coffee could not be scored apart. An early pilot suggested a clear wheat signal in very strong El Niños and two forecastable prices; in the full evaluation the wheat gap is still there but cannot be told from chance, and the price result is gone. This is not investment advice.</p>
+</section>
+<section id="applied-to-your-business" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="applied-to-your-business">Applied to your business</h2>
+<p>A trading desk, a co-operative, an insurer or a rural lender already receives estimates: official, private, from its own agronomists. The same steps run on them: how wrong each source was by month and region, which one adds something to the others, what chance of failure today’s number implies, and at what cost protection pays. It starts with the <a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.</p>
+</section>
+<section id="try-it" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="try-it">Try it</h2>
+<p>Five tabs. See who gains over the historical average, month by month; open the recorded odds by state; set the strength of the El Niño and follow the shock to the price; go back to a past harvest and see what each forecaster said before you reveal the result; and enter your cost of protection to see whose forecast pays.</p>
+<link rel="stylesheet" href="../assets/case28/sim.css?v=1">
+<div id="cfx-app" data-src="../assets/case28/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case28/core.js?v=1"></script>
+<script src="../assets/case28/sim.js?v=1"></script>
+</section>
+<section id="code" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/crop-failure-el-nino">github.com/rhozon/crop-failure-el-nino</a>
+</p>
+<p>With Python 3.11 or later and Node 18 or later:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev,data]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> tools/fetch_data.py data                       <span class="co"># IBGE, NOAA and NMME, about 1 GB read</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> tools/build_climate.py data centroids.parquet  <span class="co"># averages by state and crop</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/backtest.py data prices.xlsx bt.parquet</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/evaluate.py bt.parquet results</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span>                                             <span class="co"># no download needed</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The suite has <strong>62 tests</strong>: trends and failures that use only published years; a look-ahead guard that raises when a forecaster reads the future; forecasts that must not move when every unpublished number is replaced by garbage; the regression, the scores and the combination on made-up data with a known answer; the official number and its past errors; the price reaction; and the page’s JavaScript against Python. CI runs them on every push.</p>
+</section>
+<section id="references" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Data: IBGE, Produção Agrícola Municipal and Levantamento Sistemático da Produção Agrícola (SIDRA tables 1612, 1613 and 6588); NOAA Physical Sciences Laboratory, ocean indices, PREC/L and GHCN-CAMS; NOAA Climate Prediction Center, relative Oceanic Niño Index and ENSO Diagnostic Discussion of 10 December 2026; North American Multi-Model Ensemble (CESM1, CCSM4 and CFSv2), read from the Columbia University CCSR archive; World Bank Commodity Price Data (CC BY 4.0). We thank the NMME program partners (NOAA, NSF, NASA and DOE) and the modeling centers for making the forecasts available.</p>
+<ul>
+<li>Anderson, W., Shukla, S., Verdin, J., Hoell, A., Justice, C., Barker, B., Slinski, K., Lenssen, N., Lou, J., Cook, B. I. and McNally, A. (2024). Preseason maize and wheat yield forecasts for early warning of crop failure. <em>Nature Communications</em>, 15, 7262. <a href="https://doi.org/10.1038/s41467-024-51555-8">doi:10.1038/s41467-024-51555-8</a></li>
+<li>Benjamini, Y. and Hochberg, Y. (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. <em>Journal of the Royal Statistical Society: Series B</em>, 57(1), 289-300. <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">doi:10.1111/j.2517-6161.1995.tb02031.x</a></li>
+<li>Berlato, M. A., Farenzena, H. and Fontana, D. C. (2005). Associação entre El Niño Oscilação Sul e a produtividade do milho no Estado do Rio Grande do Sul. <em>Pesquisa Agropecuária Brasileira</em>, 40(5), 423-432. <a href="https://doi.org/10.1590/s0100-204x2005000500001">doi:10.1590/s0100-204x2005000500001</a></li>
+<li>Chen, M., Xie, P., Janowiak, J. E. and Arkin, P. A. (2002). Global Land Precipitation: A 50-yr Monthly Analysis Based on Gauge Observations. <em>Journal of Hydrometeorology</em>, 3(3), 249-266. <a href="https://doi.org/10.1175/1525-7541%282002%29003%3C0249%3AGLPAYM%3E2.0.CO%3B2">doi:10.1175/1525-7541(2002)003&lt;0249:GLPAYM&gt;2.0.CO;2</a></li>
+<li>Fan, Y. and van den Dool, H. (2008). A global monthly land surface air temperature analysis for 1948-present. <em>Journal of Geophysical Research: Atmospheres</em>, 113(D1). <a href="https://doi.org/10.1029/2007JD008470">doi:10.1029/2007JD008470</a></li>
+<li>Gneiting, T. and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. <em>Journal of the American Statistical Association</em>, 102(477), 359-378. <a href="https://doi.org/10.1198/016214506000001437">doi:10.1198/016214506000001437</a></li>
+<li>Gneiting, T., Raftery, A. E., Westveld, A. H. and Goldman, T. (2005). Calibrated Probabilistic Forecasting Using Ensemble Model Output Statistics and Minimum CRPS Estimation. <em>Monthly Weather Review</em>, 133(5), 1098-1118. <a href="https://doi.org/10.1175/MWR2904.1">doi:10.1175/MWR2904.1</a></li>
+<li>Haselmann Arakawa, H. (2019). Probabilistic Forecasting of Agricultural Yield. PhD dissertation, <em>University of Virginia</em>. <a href="https://doi.org/10.18130/v3-dgcb-5c81">doi:10.18130/v3-dgcb-5c81</a></li>
+<li>Iizumi, T., Takaya, Y., Kim, W., Nakaegawa, T. and Maeda, S. (2021). Global Within-Season Yield Anomaly Prediction for Major Crops Derived Using Seasonal Forecasts of Large-Scale Climate Indices and Regional Temperature and Precipitation. <em>Weather and Forecasting</em>, 36(1), 285-299. <a href="https://doi.org/10.1175/waf-d-20-0097.1">doi:10.1175/waf-d-20-0097.1</a></li>
+<li>Isengildina, O., Irwin, S. H. and Good, D. L. (2006). Are Revisions to USDA Crop Production Forecasts Smoothed? <em>American Journal of Agricultural Economics</em>, 88(4), 1091-1104. <a href="https://doi.org/10.1111/j.1467-8276.2006.00918.x">doi:10.1111/j.1467-8276.2006.00918.x</a></li>
+<li>Jordà, Ò. (2005). Estimation and Inference of Impulse Responses by Local Projections. <em>American Economic Review</em>, 95(1), 161-182. <a href="https://doi.org/10.1257/0002828053828518">doi:10.1257/0002828053828518</a></li>
+<li>Keppenne, C. L. (1995). An ENSO Signal in Soybean Futures Prices. <em>Journal of Climate</em>, 8(6), 1685-1689. <a href="https://doi.org/10.1175/1520-0442%281995%29008%3C1685%3AAESISF%3E2.0.CO%3B2">doi:10.1175/1520-0442(1995)008&lt;1685:AESISF&gt;2.0.CO;2</a></li>
+<li>Kirtman, B. P., Min, D., Infanti, J. M. et al.&nbsp;(2014). The North American Multimodel Ensemble: Phase-1 Seasonal-to-Interannual Prediction; Phase-2 toward Developing Intraseasonal Prediction. <em>Bulletin of the American Meteorological Society</em>, 95(4), 585-601. <a href="https://doi.org/10.1175/BAMS-D-12-00050.1">doi:10.1175/BAMS-D-12-00050.1</a></li>
+<li>Kitsios, V., De Mello, L. and Matear, R. (2022). Forecasting commodity returns by exploiting climate model forecasts of the El Niño Southern Oscillation. <em>Environmental Data Science</em>, 1, e7. <a href="https://doi.org/10.1017/eds.2022.6">doi:10.1017/eds.2022.6</a></li>
+<li>Letson, D. and McCullough, B. D. (2001). ENSO and Soybean Prices: Correlation without Causality. <em>Journal of Agricultural and Applied Economics</em>, 33(3), 513-521. <a href="https://doi.org/10.1017/s1074070800020976">doi:10.1017/s1074070800020976</a></li>
+<li>L’Heureux, M. L., Tippett, M. K., Wheeler, M. C. et al.&nbsp;(2024). A Relative Sea Surface Temperature Index for Classifying ENSO Events in a Changing Climate. <em>Journal of Climate</em>, 37(4), 1197-1211. <a href="https://doi.org/10.1175/JCLI-D-23-0406.1">doi:10.1175/JCLI-D-23-0406.1</a></li>
+<li>Matzenauer, R., Radin, B. and Cargnelutti Filho, A. (2018). Rendimento de grãos de soja e de milho, no Rio Grande do Sul, não difere entre eventos El Niño Oscilação Sul. <em>Agrometeoros</em>, 26(1). <a href="https://doi.org/10.31062/agrom.v26i1.26376">doi:10.31062/agrom.v26i1.26376</a></li>
+<li>Mello, F. D. da C., Kumar, P. and Nascimento, E. G. S. (2026). Weak and heterogeneous ENSO teleconnections to Brazilian soybean yields: a municipal-to-national assessment. <em>Theoretical and Applied Climatology</em>, 157(5), 322. <a href="https://doi.org/10.1007/s00704-026-06266-z">doi:10.1007/s00704-026-06266-z</a></li>
+<li>Nóia Júnior, R. de S. and Sentelhas, P. C. (2019). Soybean-maize off-season double crop system in Brazil as affected by El Niño Southern Oscillation phases. <em>Agricultural Systems</em>, 173, 254-267. <a href="https://doi.org/10.1016/j.agsy.2019.03.012">doi:10.1016/j.agsy.2019.03.012</a></li>
+<li>Peng, B., Guan, K., Pan, M. and Li, Y. (2018). Benefits of Seasonal Climate Prediction and Satellite Data for Forecasting U.S. Maize Yield. <em>Geophysical Research Letters</em>, 45(18), 9662-9671. <a href="https://doi.org/10.1029/2018GL079291">doi:10.1029/2018GL079291</a></li>
+<li>Penland, C. and Sardeshmukh, P. D. (1995). The Optimal Growth of Tropical Sea Surface Temperature Anomalies. <em>Journal of Climate</em>, 8(8), 1999-2024. <a href="https://doi.org/10.1175/1520-0442%281995%29008%3C1999%3ATOGOTS%3E2.0.CO%3B2">doi:10.1175/1520-0442(1995)008&lt;1999:TOGOTS&gt;2.0.CO;2</a></li>
+<li>Potgieter, A. B., Schepen, A., Brider, J. and Hammer, G. L. (2022). Lead time and skill of Australian wheat yield forecasts based on ENSO-analogue or GCM-derived seasonal climate forecasts: A comparative analysis. <em>Agricultural and Forest Meteorology</em>, 324, 109116. <a href="https://doi.org/10.1016/j.agrformet.2022.109116">doi:10.1016/j.agrformet.2022.109116</a></li>
+<li>Raftery, A. E., Gneiting, T., Balabdaoui, F. and Polakowski, M. (2005). Using Bayesian Model Averaging to Calibrate Forecast Ensembles. <em>Monthly Weather Review</em>, 133(5), 1155-1174. <a href="https://doi.org/10.1175/MWR2906.1">doi:10.1175/MWR2906.1</a></li>
+<li>Richardson, D. S. (2000). Skill and relative economic value of the ECMWF ensemble prediction system. <em>Quarterly Journal of the Royal Meteorological Society</em>, 126(563), 649-667. <a href="https://doi.org/10.1002/qj.49712656313">doi:10.1002/qj.49712656313</a></li>
+<li>Ubilava, D. (2018). The Role of El Niño Southern Oscillation in Commodity Price Movement and Predictability. <em>American Journal of Agricultural Economics</em>, 100(1), 239-263. <a href="https://doi.org/10.1093/ajae/aax060">doi:10.1093/ajae/aax060</a></li>
+<li>Van den Dool, H. M. (1994). Searching for analogues, how long must we wait? <em>Tellus A</em>, 46(3), 314-324. <a href="https://doi.org/10.1034/j.1600-0870.1994.t01-2-00006.x">doi:10.1034/j.1600-0870.1994.t01-2-00006.x</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrician &amp; Data Scientist · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

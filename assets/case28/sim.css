@@ -1,0 +1,48 @@
+#cfx-app { max-width: 100%; overflow-x: hidden; margin: 1rem 0 2rem; }
+#cfx-app .cfx-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1rem; }
+#cfx-app .cfx-tabs button { font: 500 .85rem 'Source Sans 3', sans-serif; padding: .45rem .8rem; border: 1px solid #1d5fb0;
+  background: transparent; color: #1d5fb0; border-radius: 999px; cursor: pointer; }
+#cfx-app .cfx-tabs button.on { background: #1d5fb0; color: #fff; }
+#cfx-app .cfx-ctls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem 1rem; margin-bottom: .8rem; }
+#cfx-app .cfx-ctl { display: flex; flex-direction: column; font-size: .82rem; gap: .2rem; min-width: 0; }
+#cfx-app .cfx-ctl span { font-weight: 600; }
+#cfx-app .cfx-ctl select, #cfx-app .cfx-ctl input { width: 100%; }
+#cfx-app .cfx-btns { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .8rem; align-items: center; }
+#cfx-app .cfx-btns button { font: 500 .85rem 'Source Sans 3', sans-serif; padding: .4rem .8rem; border: 1px solid #475569;
+  background: transparent; color: inherit; border-radius: 6px; cursor: pointer; }
+#cfx-app .cfx-btns button.main { background: #1d5fb0; border-color: #1d5fb0; color: #fff; }
+#cfx-app .cfx-btns input[type=range] { flex: 1 1 160px; min-width: 0; }
+#cfx-app .cfx-clock { font: 600 .9rem 'IBM Plex Mono', monospace; }
+#cfx-app .cfx-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .6rem; margin: .6rem 0 1rem; }
+#cfx-app .cfx-card { border: 1px solid rgba(127,127,127,.3); border-radius: 8px; padding: .55rem .7rem; min-width: 0; }
+#cfx-app .cfx-card-l { font-size: .75rem; opacity: .8; }
+#cfx-app .cfx-card-v { font: 600 1.05rem 'IBM Plex Mono', monospace; overflow-wrap: anywhere; }
+#cfx-app .cfx-card-s { font-size: .75rem; opacity: .8; }
+#cfx-app .cfx-stage { width: 100%; display: block; border: 1px solid rgba(127,127,127,.3); border-radius: 8px; }
+#cfx-app .cfx-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .78rem; margin: .4rem 0; }
+#cfx-app .cfx-legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .3rem; vertical-align: -1px; }
+#cfx-app .cfx-legend i.hollow { background: transparent !important; border: 2px solid; }
+#cfx-app .cfx-legend i.sq { border-radius: 2px; }
+#cfx-app .cfx-chart { position: relative; height: 320px; margin: .5rem 0 1rem; }
+#cfx-app .cfx-note { font-size: .82rem; opacity: .85; }
+#cfx-app .cfx-say { font-size: .9rem; border-left: 3px solid #1d5fb0; padding: .3rem .7rem; margin: .4rem 0 .9rem; }
+#cfx-app h4 { font-size: .9rem; margin: .9rem 0 .3rem; }
+#cfx-app .cfx-table { width: 100%; border-collapse: collapse; font-size: .8rem; display: block; overflow-x: auto; margin-bottom: .6rem; }
+#cfx-app .cfx-table th, #cfx-app .cfx-table td { padding: .3rem .45rem; border-bottom: 1px solid rgba(127,127,127,.25); text-align: right; white-space: nowrap; }
+#cfx-app .cfx-table th { font-weight: 600; white-space: normal; vertical-align: bottom; }
+#cfx-app .cfx-table th:first-child, #cfx-app .cfx-table td:first-child { text-align: left; }
+#cfx-app .cfx-table tr.sel td { background: rgba(29,78,216,.08); }
+@media (max-width: 760px) { #cfx-app .cfx-chart { height: 280px; } }
+#cfx-app .cfx-note { font-size: .82rem; opacity: .85; margin: .3rem 0 .6rem; }
+#cfx-app .cfx-ctl input[type=checkbox] { width: auto; align-self: flex-start; }
+#cfx-app .cfx-check { display: flex; align-items: center; gap: .35rem; font-size: .82rem; }
+#cfx-app .cfx-toggles { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: 0 0 .6rem; font-size: .82rem; }
+#cfx-app .cfx-toggles i, #cfx-app .cfx-table td i { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; }
+#cfx-app .cfx-table td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
+#cfx-app .cfx-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+#cfx-app .cfx-map { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; max-width: 420px; }
+#cfx-app .cfx-tile { aspect-ratio: 1; border: 1px solid transparent; border-radius: 5px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .72rem; line-height: 1.15; cursor: pointer; }
+#cfx-app .cfx-tile.off { background: transparent; border: 1px dashed rgba(127,127,127,.35); color: #8a8a8a; cursor: default; }
+#cfx-app .cfx-tile.off b { font-weight: 400; }
+#cfx-app .cfx-tile.sel { outline: 2px solid #191919; outline-offset: 1px; }
+@media (max-width: 760px) { #cfx-app .cfx-split { grid-template-columns: minmax(0, 1fr); } }

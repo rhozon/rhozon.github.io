@@ -1,0 +1,429 @@
+---
+title: ""
+pagetitle: "Quem Vê a Quebra de Safra Primeiro? Econometria, Modelos Climáticos, Preços e a Estimativa Oficial num Super El Niño — Estudo de Caso"
+description: "Dez jeitos de prever quebra de safra no Brasil, com nota nos mesmos estados, safras e datas: safra passada, econometria do El Niño, anos análogos, modelo linear inverso, modelos climáticos, tempo observado, preço mundial e a estimativa oficial. Em dezembro o melhor guia é a safra passada; de fevereiro em diante, o número oficial lido junto com os erros que ele já cometeu. Com as chances da safra 2026/27 gravadas com data e um app que roda no navegador."
+toc: false
+lang: pt-BR
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Estudo de Caso 28 · No ar, 12 de dezembro de 2026</div>
+# Quem Vê a Quebra de Safra Primeiro? A Colheita Brasileira num Super El Niño
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Quebra de safra · El Niño · Econometria de painel · Anos análogos · Modelo linear inverso · Modelos climáticos NMME · Calibração de previsões · Média bayesiana de modelos · Projeções locais · Valor custo-perda · Python · JavaScript · 62 testes
+</p>
+:::
+
+::: {.rh-section}
+## A pergunta de negócio
+
+Em 10 de dezembro de 2026 a NOAA manteve o alerta de El Niño e deu mais de 81% de chance de um evento forte a
+muito forte até janeiro a março de 2027, com uma chance em quatro de pico histórico. No Brasil, a soja está no
+campo, o café está enchendo o grão e o milho safrinha entra a partir de janeiro. Tradings, seguradoras,
+bancos, cooperativas e revendas de insumo têm a mesma dúvida: **qual a chance de esta safra quebrar, quem
+consegue avisar primeiro, e vale pagar por proteção antes de a resposta ficar clara?**
+
+Várias profissões respondem, cada uma com o seu método. Economistas estimam como a lavoura reagiu aos El Niños
+passados e simulam um choque de oferta. Meteorologistas procuram anos parecidos, empurram o oceano para a
+frente com um modelo estatístico ou rodam modelos climáticos. O mercado põe preço. O IBGE vai a campo e
+publica um número por mês. Este caso faz todos preverem a mesma coisa, nas mesmas datas, e conta quem acertou.
+:::
+
+::: {.rh-section}
+## A resposta curta
+
+* **Em dezembro o melhor guia é a safra passada, não o oceano.** O número oficial da safra que acabou de sair do
+  campo corta a nota de erro da média histórica em 15% (12% na amostra longa, de 1995 a 2025). O ganho está na
+  cana, no algodão e no milho. Econometria do El Niño, anos análogos, modelos climáticos e preço não ganham da
+  média, e não acrescentam nada à safra passada.
+* **De fevereiro em diante, o melhor previsor é o número oficial lido junto com os erros que ele já cometeu.**
+  Ao pé da letra, o número de fevereiro do IBGE vale tanto quanto a média histórica como alarme de quebra. Com
+  o tamanho dos erros passados ao lado, ele corta a nota de erro da média em 31%, e em 39% no meio da safra.
+  Contra a safra passada, os cortes são de 19% e 29%.
+* **O El Niño muito forte aparece numa cultura, e quase só numa região.** Nas quatro safras que seguiram um, o
+  milho quebrou em 57% dos casos (estado e safra), contra 30% nas demais (p de 0,01, ou 0,07 depois da correção
+  para seis culturas). Quem puxa é o Nordeste: 88% contra 34% lá, 42% contra 29% no resto do país, diferença que
+  o acaso explica. O trigo aponta para o mesmo lado, mas três episódios não bastam para separar isso do acaso.
+  Soja, café, algodão e cana não têm esse salto.
+* **O preço mundial não antecipa a quebra brasileira, e nenhum método previu esse preço de forma
+  confiável melhor do que "não muda nada".**
+* **As chances da safra 2026/27 estão gravadas** no repositório, com data, e serão conferidas com o número
+  final. Se errarem, ficam lá.
+:::
+
+::: {.rh-section}
+## O que já foi feito, e a lacuna
+
+Cada método tem a sua literatura. Anderson et al. (2024) dão a chance de safra ruim de milho e trigo antes do
+plantio, com o Brasil incluído, a partir de El Niño previsto por análogos. Potgieter et al. (2022) comparam
+anos análogos com modelo climático no trigo australiano, e Iizumi et al. (2021) comparam índices do clima com
+chuva e temperatura previstas no mundo todo. Peng et al. (2018) põem um modelo climático ao lado da estimativa
+oficial dos EUA, mês a mês. No Brasil o sinal do El Niño é fraco e desigual: Mello et al. (2026) encontram
+correlação absoluta mediana de cerca de 0,17 na soja e nada que sobreviva à correção para muitos testes, e
+dois estudos do milho gaúcho chegam a conclusões opostas (Berlato et al., 2005; Matzenauer et al., 2018).
+
+Não encontramos um trabalho que dê nota, na mesma régua e nas mesmas datas, à econometria, aos métodos da
+meteorologia, ao preço, à estimativa oficial e à média histórica para a chance de quebra de safra no Brasil.
+Corrigir a estimativa oficial não é ideia nossa: Haselmann Arakawa (2019) fez isso para a soja de Mato Grosso
+com dados da Conab e do IBGE. O que este caso acrescenta é mais culturas e estados, todo mês, e a disputa com
+os outros previsores. A busca passou por OpenAlex, Crossref e outros índices abertos, leu quase só resumos e
+deixou de fora Scopus, Web of Science e os catálogos brasileiros de teses; pode existir um trabalho que não
+vimos.
+:::
+
+::: {.rh-section}
+## A régua
+
+**O que conta como quebra.** Rendimento do estado mais de 10% abaixo da própria tendência. A tendência usa só
+anos já publicados na época do plantio: a previsão para 2016 não conhece 2015. Seis culturas (soja, milho,
+trigo, café, algodão e cana), os estados com pelo menos 2% da área de cada uma, rendimentos desde 1974, safras
+avaliadas de 1983 a 2025.
+
+**Quando cada um fala.** No dia 20 de cada mês, de setembro até o fim da colheita. Cada dado carrega o seu
+atraso de divulgação, e o código para com erro se um previsor pede um número que ainda não tinha saído.
+
+**Quem fala.**
+
+| Previsor | O que usa |
+|---|---|
+| Média histórica | Quantas vezes e por quanto cada estado ficou abaixo da tendência. É a referência |
+| Safra passada | O número oficial mais recente da safra que acabou, contra a linha de tendência deste ano |
+| Econometria do El Niño | Painel por estado, com resposta separada para El Niño, La Niña e El Niño muito forte |
+| Anos análogos | As oito safras passadas com o oceano mais parecido com o de agora (Van den Dool, 1994) |
+| Modelo linear inverso | Cinco índices do oceano empurrados até janeiro, e daí para a lavoura (Penland e Sardeshmukh, 1995) |
+| Tempo observado | Chuva e temperatura que já aconteceram em duas janelas críticas por cultura |
+| Tempo + modelos climáticos | O mesmo, mais três modelos do NMME para o resto da janela (Kirtman et al., 2014) |
+| Preço | Preço mundial desde o plantio e em três meses |
+| IBGE como publicado | A estimativa oficial do mês, ao pé da letra |
+| IBGE + histórico de erros | O mesmo número, com o viés médio e o tamanho dos erros passados |
+| IBGE reestimado | O mesmo número numa regressão que também pode encolhê-lo, como os serviços de meteorologia fazem com os seus modelos (Gneiting et al., 2005) |
+| Combinações | Pesos iguais, e pesos aprendidos com as notas passadas (Raftery et al., 2005) |
+
+Todo previsor que precisa de regressão usa a mesma, puxada para a média histórica e ajustada dentro dos anos de
+treino, então só a informação muda. O café alterna ano cheio e ano fraco, então nele toda regressão, inclusive a
+média histórica, também conhece a safra passada. Cada previsão é uma distribuição inteira, não um número só.
+
+**Como é a nota.** Escore de Brier da chance de quebra, como ganho sobre a média histórica: 1 é perfeito, 0
+empata, negativo perde (Gneiting e Raftery, 2007). O treino sempre para duas safras antes. A série mensal
+oficial começa em setembro de 2006, então as comparações que a incluem usam 2013 a 2025: 13 safras e 611 casos (estado e
+safra). Os intervalos (90%) são calculados sorteando safras inteiras, porque estados do mesmo ano não são
+independentes.
+:::
+
+::: {.rh-section}
+## 1. El Niño muito forte quebra a safra?
+
+Quatro safras seguiram um evento muito forte, com Niño 3.4 perto de 2 °C ou mais de novembro a janeiro: 1983,
+1998, 2016 e 2024 (no trigo, três com histórico suficiente: 1997, 2015 e 2023). Fatia dos estados com quebra, na média dos anos:
+
+| Cultura | El Niño muito forte | Outros anos | p | p, seis culturas |
+|---|---|---|---|---|
+| Milho | 57% | 30% | 0,01 | 0,07 |
+| Trigo | 60% | 38% | 0,12 | 0,36 |
+| Soja | 31% | 24% | 0,26 | 0,46 |
+| Café | 34% | 31% | 0,37 | 0,46 |
+| Algodão | 39% | 35% | 0,39 | 0,46 |
+| Cana | 7% | 22% | 0,91 | 0,91 |
+
+Com um corte mais duro, 15% abaixo da tendência, o milho se destaca mais: 53% contra 23%, p de 0,003, e de 0,02
+depois da correção para seis culturas (Benjamini e Hochberg, 1995). Os valores de p são de um lado só e vêm de
+embaralhar anos inteiros. E quatro episódios continuam sendo quatro episódios.
+
+**De onde vem o resultado do milho.** Nos quatro estados do Nordeste que entram na amostra (Bahia, Ceará, Maranhão
+e Piauí), o milho quebrou em 88% dos casos depois de um El Niño muito forte, contra 34% nos outros anos. No resto
+do país são 42% e 29%, e o acaso explica a diferença (p de 0,17). Com peso pela área de cada estado dá 46% contra
+27% (p de 0,09), e somando os eventos mais fracos de 1992 e 2010 dá 45% contra 31% (p de 0,07). Estes cortes foram
+feitos depois de ver a tabela principal. É um alerta para o Nordeste, e bem mais fraco para os grandes produtores
+do Centro-Oeste e do Sul.
+
+A média nacional esconde regiões opostas: no milho, o rendimento tende a subir com o El Niño no Paraná e a cair
+no Piauí, no Ceará e no Maranhão (correlações de postos de +0,25, -0,37, -0,31 e -0,23), a mesma divisão entre
+norte e sul que Nóia Júnior e Sentelhas (2019) encontram em rendimento simulado. Com 43 safras, só Piauí e
+Ceará se separam do acaso.
+:::
+
+::: {.rh-section}
+## 2. Quem sabe primeiro?
+
+Ganho sobre a média histórica, seis culturas juntas, 2013 a 2025:
+
+| Previsor | 20 de dezembro (trigo: 20 de maio) | 20 de fevereiro | Meio da safra |
+|---|---|---|---|
+| **IBGE + histórico de erros** | só no trigo | **0,31** (0,26 a 0,36) | **0,39** (0,34 a 0,45) |
+| IBGE reestimado | só no trigo | 0,26 (0,21 a 0,31) | 0,33 (0,27 a 0,39) |
+| IBGE como publicado | só no trigo | -0,01 (-0,11 a 0,09) | 0,11 (0,02 a 0,20) |
+| **Safra passada** | **0,15** (0,12 a 0,18) | 0,15 (0,12 a 0,17) | 0,15 (0,12 a 0,17) |
+| Combinação, pesos aprendidos | 0,11 (0,10 a 0,12) | 0,13 (0,12 a 0,15) | 0,19 (0,16 a 0,22) |
+| Tempo + modelos climáticos | 0,00 (-0,02 a 0,01) | 0,02 (-0,02 a 0,06) | 0,05 (0,03 a 0,08) |
+| Tempo observado | 0,00 (-0,02 a 0,01) | 0,01 (-0,01 a 0,03) | 0,03 (0,00 a 0,06) |
+| Econometria do El Niño | 0,00 (-0,02 a 0,02) | -0,01 (-0,03 a 0,01) | 0,00 (-0,03 a 0,02) |
+| Modelo linear inverso | -0,01 (-0,03 a 0,01) | -0,01 (-0,03 a 0,01) | -0,01 (-0,02 a 0,01) |
+| Anos análogos | -0,01 (-0,02 a 0,00) | -0,01 (-0,02 a 0,00) | -0,02 (-0,02 a -0,01) |
+| Preço | -0,01 (-0,02 a 0,00) | -0,01 (-0,04 a 0,01) | 0,00 (-0,02 a 0,01) |
+
+Meio da safra é março na soja, setembro no trigo e abril nas demais. Na amostra longa, de 1995 a 2025, em que a
+maior parte dos anos não tem número oficial mensal, dezembro conta a mesma história: a safra passada ganha 0,12 e
+cada método de clima ou de preço fica entre -0,02 e 0,00.
+
+**O que a safra passada sabe.** O estado que saiu da linha de tendência costuma ficar fora dela por alguns anos. Na
+cana, a mesma planta é cortada por várias safras; em qualquer cultura, uma tendência que para duas safras antes
+demora a acompanhar. Em dezembro a safra passada ganha 0,45 na cana, 0,32 no algodão e 0,15 no milho, e quase nada
+na soja (0,03) e no trigo (0,02). Parte disso diz que a média histórica é uma referência fácil nessas três
+culturas. Com o histórico de erros no lugar da regressão, o mesmo número ganha 0,13.
+
+**Alguém acrescenta algo a ela?** Demos o número da safra passada a todos os outros previsores e demos nota de
+novo. Em dezembro e em fevereiro nenhum ganha no conjunto das seis culturas. No meio da safra, o tempo que já
+aconteceu acrescenta 0,06 (0,01 a 0,11), por causa da soja e da cana.
+
+**Onde o modelo climático ajuda.** Na soja, a chuva que já caiu mais a visão dos modelos para as semanas
+seguintes ganha 0,18 em fevereiro e 0,22 em março. Em fevereiro ela ainda acrescenta ao número oficial (peso de
+0,33, intervalo de 0,04 a 0,61); em abril, com o levantamento de campo maduro, não acrescenta nada. Isso vale
+para 2013 a 2025. De 1995 a 2025 o mesmo previsor ganha 0,01 em fevereiro e 0,09 em março, então o ganho de
+fevereiro é recente e ainda não está provado. Na cana o ganho sobre a média fica perto de 0,10 de janeiro a março,
+nas duas amostras, mas ali a safra passada ganha 0,44. Nas outras culturas ele é pequeno ou se confunde com o ruído. A previsão de chuva dos próprios modelos
+combina com isso: nas áreas de soja ela acompanha a chuva do mês em que é emitida (correlação de 0,18 a 0,50,
+conforme o estado) e quase nada um mês depois (de -0,13 a 0,21).
+
+**Por que a combinação perde.** Tirar a média dos previsores é bom hábito quando vários sabem alguma coisa. Aqui
+dois sabem, um de cada vez, e os outros quase só repetem a média histórica; misturar dilui o melhor.
+
+**O que não mudou o primeiro lugar no meio da safra:** tendência de 10 ou 20 anos, só estados com 5% ou mais da
+área, modelos que só aprendem com safras desde 2002, duas outras formas de usar o tempo, futuros no lugar do
+preço de referência, o índice relativo de El Niño da NOAA e a retirada do modelo climático cuja série de
+temperatura dá um salto depois de 2022 (CFSv2). A safra passada mantém ganho de 0,09 a 0,16 em todos. Frágil é o
+ganho pequeno dos modelos climáticos na amostra longa: ele some quando os modelos só aprendem com safras desde
+2002, e o intervalo encosta no zero em outros quatro testes.
+:::
+
+::: {.rh-section}
+## 3. O número que todo mundo tem, lido do jeito certo
+
+A estimativa do IBGE ordena bem os estados e esconde a própria dúvida. Número oficial tem os seus hábitos: nos
+EUA, as revisões de milho e soja tendem a repetir a direção (Isengildina et al., 2006). Em fevereiro o IBGE
+mostra como quebra só 35% das quebras de soja; em março, 58%; em abril, 74%. No milho e no café há também o
+problema contrário: em fevereiro, alarme em 28% e 30% das safras que acabaram bem.
+
+O conserto cabe numa planilha: junte a estimativa publicada no mesmo mês dos anos passados, subtraia o
+rendimento final, e some ao número de hoje o viés médio e o tamanho de erro de cada estado.
+
+| Cultura, mês | Como publicado | Com o histórico de erros |
+|---|---|---|
+| Soja, fevereiro | 0,10 | 0,27 |
+| Soja, março | 0,36 | 0,46 |
+| Milho, abril | -0,04 | 0,30 |
+| Trigo, setembro | -0,22 | 0,27 |
+| Café, abril | -0,24 | 0,31 |
+| Algodão, abril | 0,38 | 0,53 |
+| Cana, abril | 0,54 | 0,60 |
+
+Esta versão mais simples não estava no desenho original. Entrou depois dos primeiros resultados, para saber
+quanto do ganho da regressão era só honestidade sobre a incerteza. No meio da safra, era todo: a regressão, que
+também deixa os dados encolherem o número, vai 10% pior que a versão simples (intervalo de 2% a 18%), com no
+máximo 17 safras para aprender. Mais tarde na safra ela vai melhor no milho e no trigo. A safra passada também
+entrou depois, quando uma revisão do método pediu uma referência mais difícil que a média histórica.
+:::
+
+::: {.rh-section}
+## 4. A safra 2026/27, gravada com data
+
+Emitida em 12 de dezembro de 2026 com o que já tinha sido publicado (chance de rendimento mais de 10% abaixo da
+tendência, menor e maior estado):
+
+| Cultura, safra 2027 | Média histórica | Safra passada | Combinação | Econometria do El Niño | A mesma, índice relativo |
+|---|---|---|---|---|---|
+| Soja | 17% a 44% | 15% a 41% | 17% a 45% | 21% a 53% | 17% a 45% |
+| Milho | 28% a 46% | 22% a 46% | 32% a 55% | 55% a 95% | 29% a 76% |
+| Café | 25% a 79% | igual à média | 20% a 76% | 1% a 84% | 5% a 82% |
+| Algodão | 29% a 46% | 15% a 45% | 19% a 45% | 29% a 46% | 29% a 46% |
+| Cana | 16% a 31% | 2% a 16% | 5% a 17% | 11% a 30% | 16% a 31% |
+
+**Como ler.** No milho os dois sinais discordam. A safra passada, melhor guia nos dezembros anteriores, baixa a
+chance na maioria dos estados; a econometria do El Niño sobe em todos. A combinação, com pesos aprendidos das notas
+passadas, fica acima da média em dez dos doze estados, mais no Piauí (55% contra 40%), em Goiás (43% contra 31%) e
+no Maranhão (44% contra 34%). Nos dezembros passados ela ganhou 0,08 da média no milho (0,05 a 0,09): trate como
+alerta, não como sentença. No algodão e na cana, uma safra passada boa baixa a chance.
+
+**A coluna da econometria é extrapolação.** Pelo índice tradicional, este El Niño está fora da amostra: +2,7 °C
+em média de setembro a novembro, contra um máximo anterior de 2,3 desde 1975. O índice relativo da NOAA, que
+desconta o aquecimento de todo o trópico (L'Heureux et al., 2024), dá 2,15, logo abaixo do recorde de 2,22. A
+mesma regressão, com o segundo índice, derruba a chance do milho em Mato Grosso de 88% para 54%. A favor dela:
+nos três El Niños muito fortes em que foi testada (1998, 2016 e 2024), a econometria disse 49% para o milho em
+média, a média histórica disse 32%, e 58% dos casos quebraram. No café, nas mesmas safras, ela foi pior que a
+média.
+
+**Trigo 2026**, quase todo colhido, está gravado com data de 20 de novembro e o número de outubro do IBGE. Como
+publicado, ele não mostra quebra em
+nenhum dos cinco estados. Com o histórico de erros, a chance é de 33% no Rio Grande do Sul, 31% no Paraná, 22%
+em São Paulo, 19% em Santa Catarina e perto de zero em Minas Gerais. A versão reestimada, um pouco melhor para o
+trigo nesta altura da safra, diz 52% no Rio Grande do Sul e 20% no Paraná.
+
+**Datas.** O IBGE divulgou a primeira estimativa para 2027 em 13 de novembro de 2026 (346,6 milhões de
+toneladas de grãos, 2,6% menos que em 2026), então isto não vem antes da primeira palavra oficial. Essa
+estimativa não está na tabela mensal usada aqui, que só passa para a safra nova em fevereiro. O número anual
+definitivo do trigo de 2026 sai em setembro de 2027, e o da safra 2027 em setembro de 2028. O número de novembro
+do IBGE ainda não tinha saído no dia da gravação, então o da safra passada é o de outubro. Cada arquivo gravado diz
+até que mês leu cada fonte.
+:::
+
+::: {.rh-section}
+## 5. Da lavoura ao preço
+
+O choque de oferta do economista tem dois passos. Primeiro, do oceano à lavoura: com Niño 3.4 em +2,5 °C, o
+rendimento do milho brasileiro fica 17% abaixo da tendência (faixa de 80%: de 30% a 5% abaixo) e o do trigo 19%
+abaixo (de 38% abaixo a 3% acima), contra 2% na soja. Depois, da lavoura ao preço: quando o IBGE cortou em 1% a produção estimada do
+Brasil, o preço mundial do produto estava 0,17% mais alto três meses depois (erro padrão de 0,15) e 0,45% mais
+alto depois de seis (0,32), em cerca de 850 revisões mensais de 21 anos, por projeções locais (Jordà, 2005). **O zero
+está dentro dos dois intervalos.** Com a estimativa oficial como notícia, os dados não provam que o preço mundial
+reage. Esta é uma resposta média de seis produtos; cultura por cultura os sinais discordam, e no milho sozinho
+ela é negativa. O mercado pode ter posto a quebra no preço antes: o número oficial não é a única fonte que ele lê.
+
+A literatura também se divide: Keppenne (1995) viu um sinal do El Niño nos futuros de soja, Letson e McCullough
+(2001) não conseguiram atribuí-lo ao El Niño, e os ganhos que Ubilava (2018) e Kitsios et al. (2022) relatam são
+em produtos tropicais e óleos vegetais da Ásia.
+
+As mesmas três ideias também tentaram prever os seis preços direto, um, três e seis meses à frente, de 1995 a
+2026. Nenhuma das 54 combinações de método, preço e prazo ganha do passeio aleatório de forma confiável; na média, perdem de 0,4% a
+4%.
+
+O simulador abaixo junta os dois passos com a incerteza de cada um. Em +2,5 °C, o choque do milho sozinho move o
+preço em cerca de +3% em três meses (faixa de 80%: de -1% a +10%); some a oscilação normal do mercado e a faixa
+vai de -11% a +23%. O choque é pequeno perto do ruído.
+:::
+
+::: {.rh-section}
+## 6. Vale a pena agir?
+
+Proteção custa: uma opção, um prêmio de seguro, um limite de crédito menor. A regra é agir quando a chance de
+quebra passa do custo da proteção dividido pela perda que ela evita. Valor 1 é previsão perfeita, 0 é a melhor
+regra fixa de cada cultura (sempre ou nunca proteger), e negativo é pior do que não ter previsão (Richardson,
+2000). Seis culturas, meio da safra, 2013 a 2025:
+
+| Custo / perda evitada | 0,10 | 0,20 | 0,30 | 0,50 | 0,80 |
+|---|---|---|---|---|---|
+| IBGE + histórico de erros | 0,24 | 0,45 | 0,45 | 0,40 | 0,19 |
+| IBGE como publicado | -0,50 | 0,21 | 0,38 | 0,39 | -0,37 |
+| Safra passada | 0,15 | 0,20 | 0,14 | 0,07 | -0,02 |
+| Combinação, pesos aprendidos | 0,01 | 0,14 | 0,20 | 0,18 | 0,00 |
+| Tempo + modelos climáticos | 0,02 | 0,03 | -0,06 | 0,05 | 0,01 |
+| Econometria do El Niño | -0,02 | -0,06 | -0,20 | -0,01 | -0,01 |
+| Média histórica | 0,01 | -0,07 | -0,15 | -0,01 | 0,00 |
+
+Quando o custo fica perto da frequência normal de quebra, o número publicado já faz boa parte do serviço. Quando a
+proteção é barata ou cara, seguir o número ao pé da letra é pior do que ignorá-lo, porque lido assim ele vira 0% ou
+100%, sem espaço para dúvida. É aí que o histórico de erros se paga. Cultura por cultura há exceções: mesmo com o
+histórico de erros, o número oficial é pior que a regra fixa na cana quando a proteção custa 70% da perda ou mais, e
+no milho e no café quando custa 10% ou menos.
+:::
+
+::: {.rh-section}
+## Limites
+
+**Poucas safras.** O número oficial tem nota em 13 safras, e o El Niño muito forte em três ou quatro. **O
+previsor oficial joga em casa:** o rendimento final vem do mesmo instituto, então parte da vantagem pode ser
+uma visão compartilhada do campo, e não antecipação. **O corte da quebra** (10%) e a janela da tendência (15 anos) são
+escolhas, com alternativas no repositório. **As séries de tempo** entram como estão hoje, não como saíram na
+época. **A tabela mensal do IBGE** se comporta como registro feito na hora: de 38% a 53% das estimativas mudam de um
+mês para o outro, e o número de dezembro é igual ao definitivo em só 9% a 47% dos casos, conforme o ano. Pequenas
+correções posteriores num mês passado não podem ser descartadas. As datas de divulgação foram conferidas de 2017 em
+diante; antes, o mesmo atraso é suposto. **Os estados** foram escolhidos pela área média de 2000 a 2025, que ninguém
+conhecia em 1995.
+**A combinação** foi montada antes de existir a versão oficial mais simples e não a inclui. **Os preços** são
+referências mundiais, não o preço ao produtor, e o arquivo do Banco Mundial disponível na data terminava em
+outubro, então o previsor de preço não aparece na gravação de 2027.
+
+Partes do plano original mudaram. Chuva e temperatura observadas vêm do PREC/L e do GHCN-CAMS da NOAA, no lugar
+do CHIRPS. Três modelos climáticos serviram, pela média do conjunto; a dispersão de cada conjunto não foi
+usada. Futuros entram só como teste de robustez. Milho de primeira e de segunda safra têm oito safras com nota
+e ficam fora das conclusões; café arábica e conilon não puderam ter nota separada. Um piloto inicial sugeria um
+sinal claro do trigo em El Niño muito forte e dois preços previsíveis; na avaliação completa a diferença do trigo
+continua lá, mas não se separa do acaso, e o resultado dos preços sumiu. Isto não é recomendação de investimento.
+:::
+
+::: {.rh-section}
+## Aplicado ao seu negócio
+
+Mesa de trading, cooperativa, seguradora e banco rural já recebem estimativas: oficiais, privadas, dos próprios
+agrônomos. Os mesmos passos rodam nelas: quanto cada fonte errou por mês e região, qual acrescenta algo às
+outras, que chance de quebra o número de hoje implica, e a que custo a proteção se paga. Começa com o
+<a href="../oquant.html#packages">Diagnóstico de Dados &amp; IA</a> e roda no seu ambiente.
+:::
+
+::: {.rh-section}
+## Experimente
+
+Cinco abas. Veja quem ganha da média histórica, mês a mês; abra as chances gravadas por estado; escolha a força
+do El Niño e siga o choque até o preço; volte a uma safra passada e leia o que cada previsor dizia antes de
+revelar o resultado; e informe o seu custo de proteção para ver qual previsão se paga.
+
+```{=html}
+<link rel="stylesheet" href="../../assets/case28/sim.css?v=1">
+<div id="cfx-app" data-src="../../assets/case28/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case28/core.js?v=1"></script>
+<script src="../../assets/case28/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## Código
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/crop-failure-el-nino">github.com/rhozon/crop-failure-el-nino</a>
+</p>
+```
+
+Com Python 3.11 ou mais novo e Node 18 ou mais novo:
+
+```bash
+pip install -e ".[dev,data]"
+python tools/fetch_data.py data                       # IBGE, NOAA e NMME, cerca de 1 GB lido
+python tools/build_climate.py data centroids.parquet  # médias por estado e cultura
+python scripts/backtest.py data prices.xlsx bt.parquet
+python scripts/evaluate.py bt.parquet results
+pytest -v                                             # não precisa baixar nada
+```
+
+São **62 testes**: tendência e quebra só com anos publicados; uma trava que dá erro quando um previsor lê o
+futuro; previsões que não podem mudar quando todo número ainda não publicado vira lixo; a regressão, as notas e a combinação em dados inventados com resposta conhecida; o número oficial e os
+seus erros passados; a reação do preço; e o JavaScript da página contra o Python. O CI roda todos a cada push.
+:::
+
+::: {.rh-section}
+## Referências
+
+Dados: IBGE, Produção Agrícola Municipal e Levantamento Sistemático da Produção Agrícola (tabelas SIDRA 1612,
+1613 e 6588); NOAA Physical Sciences Laboratory, índices do oceano, PREC/L e GHCN-CAMS; NOAA Climate Prediction
+Center, índice oceânico relativo do Niño e boletim ENSO de 10 de dezembro de 2026; North American Multi-Model
+Ensemble (CESM1, CCSM4 e CFSv2), lido no arquivo CCSR da Universidade Columbia; Banco Mundial, Commodity Price
+Data (CC BY 4.0). Agradecemos aos parceiros do programa NMME (NOAA, NSF, NASA e DOE) e aos centros de modelagem
+por tornarem as previsões públicas.
+
+- Anderson, W., Shukla, S., Verdin, J., Hoell, A., Justice, C., Barker, B., Slinski, K., Lenssen, N., Lou, J., Cook, B. I. e McNally, A. (2024). Preseason maize and wheat yield forecasts for early warning of crop failure. *Nature Communications*, 15, 7262. [doi:10.1038/s41467-024-51555-8](https://doi.org/10.1038/s41467-024-51555-8)
+- Benjamini, Y. e Hochberg, Y. (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. *Journal of the Royal Statistical Society: Series B*, 57(1), 289-300. [doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
+- Berlato, M. A., Farenzena, H. e Fontana, D. C. (2005). Associação entre El Niño Oscilação Sul e a produtividade do milho no Estado do Rio Grande do Sul. *Pesquisa Agropecuária Brasileira*, 40(5), 423-432. [doi:10.1590/s0100-204x2005000500001](https://doi.org/10.1590/s0100-204x2005000500001)
+- Chen, M., Xie, P., Janowiak, J. E. e Arkin, P. A. (2002). Global Land Precipitation: A 50-yr Monthly Analysis Based on Gauge Observations. *Journal of Hydrometeorology*, 3(3), 249-266. [doi:10.1175/1525-7541(2002)003<0249:GLPAYM>2.0.CO;2](https://doi.org/10.1175/1525-7541%282002%29003%3C0249%3AGLPAYM%3E2.0.CO%3B2)
+- Fan, Y. e van den Dool, H. (2008). A global monthly land surface air temperature analysis for 1948-present. *Journal of Geophysical Research: Atmospheres*, 113(D1). [doi:10.1029/2007JD008470](https://doi.org/10.1029/2007JD008470)
+- Gneiting, T. e Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. *Journal of the American Statistical Association*, 102(477), 359-378. [doi:10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437)
+- Gneiting, T., Raftery, A. E., Westveld, A. H. e Goldman, T. (2005). Calibrated Probabilistic Forecasting Using Ensemble Model Output Statistics and Minimum CRPS Estimation. *Monthly Weather Review*, 133(5), 1098-1118. [doi:10.1175/MWR2904.1](https://doi.org/10.1175/MWR2904.1)
+- Haselmann Arakawa, H. (2019). Probabilistic Forecasting of Agricultural Yield. Tese de doutorado, *University of Virginia*. [doi:10.18130/v3-dgcb-5c81](https://doi.org/10.18130/v3-dgcb-5c81)
+- Iizumi, T., Takaya, Y., Kim, W., Nakaegawa, T. e Maeda, S. (2021). Global Within-Season Yield Anomaly Prediction for Major Crops Derived Using Seasonal Forecasts of Large-Scale Climate Indices and Regional Temperature and Precipitation. *Weather and Forecasting*, 36(1), 285-299. [doi:10.1175/waf-d-20-0097.1](https://doi.org/10.1175/waf-d-20-0097.1)
+- Isengildina, O., Irwin, S. H. e Good, D. L. (2006). Are Revisions to USDA Crop Production Forecasts Smoothed? *American Journal of Agricultural Economics*, 88(4), 1091-1104. [doi:10.1111/j.1467-8276.2006.00918.x](https://doi.org/10.1111/j.1467-8276.2006.00918.x)
+- Jordà, Ò. (2005). Estimation and Inference of Impulse Responses by Local Projections. *American Economic Review*, 95(1), 161-182. [doi:10.1257/0002828053828518](https://doi.org/10.1257/0002828053828518)
+- Keppenne, C. L. (1995). An ENSO Signal in Soybean Futures Prices. *Journal of Climate*, 8(6), 1685-1689. [doi:10.1175/1520-0442(1995)008<1685:AESISF>2.0.CO;2](https://doi.org/10.1175/1520-0442%281995%29008%3C1685%3AAESISF%3E2.0.CO%3B2)
+- Kirtman, B. P., Min, D., Infanti, J. M. et al. (2014). The North American Multimodel Ensemble: Phase-1 Seasonal-to-Interannual Prediction; Phase-2 toward Developing Intraseasonal Prediction. *Bulletin of the American Meteorological Society*, 95(4), 585-601. [doi:10.1175/BAMS-D-12-00050.1](https://doi.org/10.1175/BAMS-D-12-00050.1)
+- Kitsios, V., De Mello, L. e Matear, R. (2022). Forecasting commodity returns by exploiting climate model forecasts of the El Niño Southern Oscillation. *Environmental Data Science*, 1, e7. [doi:10.1017/eds.2022.6](https://doi.org/10.1017/eds.2022.6)
+- Letson, D. e McCullough, B. D. (2001). ENSO and Soybean Prices: Correlation without Causality. *Journal of Agricultural and Applied Economics*, 33(3), 513-521. [doi:10.1017/s1074070800020976](https://doi.org/10.1017/s1074070800020976)
+- L'Heureux, M. L., Tippett, M. K., Wheeler, M. C. et al. (2024). A Relative Sea Surface Temperature Index for Classifying ENSO Events in a Changing Climate. *Journal of Climate*, 37(4), 1197-1211. [doi:10.1175/JCLI-D-23-0406.1](https://doi.org/10.1175/JCLI-D-23-0406.1)
+- Matzenauer, R., Radin, B. e Cargnelutti Filho, A. (2018). Rendimento de grãos de soja e de milho, no Rio Grande do Sul, não difere entre eventos El Niño Oscilação Sul. *Agrometeoros*, 26(1). [doi:10.31062/agrom.v26i1.26376](https://doi.org/10.31062/agrom.v26i1.26376)
+- Mello, F. D. da C., Kumar, P. e Nascimento, E. G. S. (2026). Weak and heterogeneous ENSO teleconnections to Brazilian soybean yields: a municipal-to-national assessment. *Theoretical and Applied Climatology*, 157(5), 322. [doi:10.1007/s00704-026-06266-z](https://doi.org/10.1007/s00704-026-06266-z)
+- Nóia Júnior, R. de S. e Sentelhas, P. C. (2019). Soybean-maize off-season double crop system in Brazil as affected by El Niño Southern Oscillation phases. *Agricultural Systems*, 173, 254-267. [doi:10.1016/j.agsy.2019.03.012](https://doi.org/10.1016/j.agsy.2019.03.012)
+- Peng, B., Guan, K., Pan, M. e Li, Y. (2018). Benefits of Seasonal Climate Prediction and Satellite Data for Forecasting U.S. Maize Yield. *Geophysical Research Letters*, 45(18), 9662-9671. [doi:10.1029/2018GL079291](https://doi.org/10.1029/2018GL079291)
+- Penland, C. e Sardeshmukh, P. D. (1995). The Optimal Growth of Tropical Sea Surface Temperature Anomalies. *Journal of Climate*, 8(8), 1999-2024. [doi:10.1175/1520-0442(1995)008<1999:TOGOTS>2.0.CO;2](https://doi.org/10.1175/1520-0442%281995%29008%3C1999%3ATOGOTS%3E2.0.CO%3B2)
+- Potgieter, A. B., Schepen, A., Brider, J. e Hammer, G. L. (2022). Lead time and skill of Australian wheat yield forecasts based on ENSO-analogue or GCM-derived seasonal climate forecasts: A comparative analysis. *Agricultural and Forest Meteorology*, 324, 109116. [doi:10.1016/j.agrformet.2022.109116](https://doi.org/10.1016/j.agrformet.2022.109116)
+- Raftery, A. E., Gneiting, T., Balabdaoui, F. e Polakowski, M. (2005). Using Bayesian Model Averaging to Calibrate Forecast Ensembles. *Monthly Weather Review*, 133(5), 1155-1174. [doi:10.1175/MWR2906.1](https://doi.org/10.1175/MWR2906.1)
+- Richardson, D. S. (2000). Skill and relative economic value of the ECMWF ensemble prediction system. *Quarterly Journal of the Royal Meteorological Society*, 126(563), 649-667. [doi:10.1002/qj.49712656313](https://doi.org/10.1002/qj.49712656313)
+- Ubilava, D. (2018). The Role of El Niño Southern Oscillation in Commodity Price Movement and Predictability. *American Journal of Agricultural Economics*, 100(1), 239-263. [doi:10.1093/ajae/aax060](https://doi.org/10.1093/ajae/aax060)
+- Van den Dool, H. M. (1994). Searching for analogues, how long must we wait? *Tellus A*, 46(3), 314-324. [doi:10.1034/j.1600-0870.1994.t01-2-00006.x](https://doi.org/10.1034/j.1600-0870.1994.t01-2-00006.x)
+:::
