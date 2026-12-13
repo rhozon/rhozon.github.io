@@ -1,0 +1,255 @@
+---
+title: ""
+pagetitle: "Vender o Último Quarto: Cancelamento, Overbooking e Preço Mínimo em Reservas Reais de Hotel — Estudo de Caso"
+description: "Quartos acabam, reservas são canceladas e grupos cancelam juntos. 119.390 reservas reais de dois hotéis repetidas pedido a pedido: a capacidade escondida nos dados, um modelo de cancelamento sem as colunas que entregam a resposta, até onde vender além da capacidade, o mínimo que uma noite deve render e o preço dos últimos quartos, com um app que roda no navegador."
+toc: false
+lang: pt-BR
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Estudo de Caso 29 · Dezembro de 2026</div>
+# Vender o Último Quarto
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Gestão de receita · Overbooking · Modelo de cancelamento · Preço mínimo em rede · EMSR-b · Programação dinâmica · Replay de pedidos reais · LightGBM · HiGHS · Python · JavaScript · 28 testes
+</p>
+:::
+
+::: {.rh-section}
+## A pergunta de negócio
+
+Quarto de hotel, carro de locadora e assento de avião têm o mesmo problema: o que não é vendido hoje se
+perde, e a quantidade é fixa. Faltam 30 dias e restam 10 quartos: o hotel aceita agora o hóspede que paga
+pouco ou espera por outro que paga mais? Se uma reserva em cada quatro cai, quantas aceitar além dos quartos que existem?
+E quanto custa errar, quando o hóspede chega e não há quarto?
+
+Este caso responde com reservas reais. Ele pega os pedidos que dois hotéis receberam, na ordem em que
+chegaram, e os repete sob seis regras. O desfecho de cada reserva é conhecido: quem veio, quem cancelou e
+quando, quem não apareceu.
+:::
+
+::: {.rh-section}
+## Os dados
+
+O arquivo público de Antonio, de Almeida e Nunes (2019): 119.390 reservas com chegada entre julho de 2015 e
+agosto de 2017, num hotel urbano e num resort em Portugal, com a data da reserva, o preço, o número de
+noites e a data do cancelamento, se houve. No hotel urbano 40,6% das reservas foram canceladas; no resort,
+27,0%. Metade dos cancelamentos vem mais de 50 dias antes da chegada, e cerca de 12% na última semana.
+
+**A capacidade não está no arquivo, mas aparece.** A ocupação sobe até um teto e para: 225 quartos no hotel
+urbano, 184 no resort. É isso que torna o replay possível.
+
+**As linhas repetidas são quartos de verdade.** Cerca de 32 mil linhas são idênticas a outra, e a tentação é
+apagá-las como erro. Elas vêm sobretudo de grupos e agências (80% no hotel urbano, 72% no resort). Sem
+elas o teto se desfaz: as noites a até 2% da capacidade caem de 127 para 27 no hotel urbano e de 194 para 51 no
+resort. Um grupo de 20 quartos são 20 linhas iguais.
+
+**Algumas colunas já sabem a resposta.** Nenhuma das 7.416 reservas com vaga de garagem foi cancelada,
+porque a vaga é registrada quando o hóspede chega. Portugal é o país de 62% das canceladas e de 28% das
+outras: o país verdadeiro é preenchido no check-in. Essas colunas descrevem o desfecho, então ficam fora
+do modelo.
+
+**O que falta.** O arquivo só tem reservas aceitas: não mostra os pedidos que o hotel recusou nem os preços
+vistos por quem não reservou. Os dados não dizem como a procura reage ao preço.
+:::
+
+::: {.rh-section}
+## Experimente
+
+Escolha uma noite e veja as reservas virarem hóspedes; defina a chance de vir, o custo de realocar um
+hóspede e o tamanho dos grupos, e receba o número de quartos a vender; veja o preço dos últimos quartos
+conforme a noite chega; e compare as seis regras nos pedidos reais.
+
+```{=html}
+<link rel="stylesheet" href="../../assets/case29/sim.css?v=1">
+<div id="lrm-app" data-src="../../assets/case29/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case29/core.js?v=1"></script>
+<script src="../../assets/case29/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## 1. Quem vem
+
+**Método.** Para cada reserva ainda de pé, a chance de ela terminar em estadia, a qualquer número de dias da
+chegada. Um modelo de gradient boosting é reajustado a cada trimestre só com chegadas já encerradas, e prevê
+as chegadas de janeiro a agosto de 2017. A comparação é uma tabela que cabe numa planilha: a taxa passada de
+comparecimento por hotel, dias até a chegada, segmento e tipo de depósito.
+
+| Modelo | Acerto ao ordenar (AUC) | Log loss |
+|---|---|---|
+| Tabela de taxas passadas | 0,80 | 0,246 |
+| Modelo, com o que se sabe na hora | 0,82 | 0,232 |
+| Mesmo modelo com as colunas do check-in | 0,90 | 0,193 |
+
+A última linha é o número mais bonito e não vale nada: no dia da decisão essas colunas ainda estão vazias.
+Ela exagera o quanto dá para prever um cancelamento.
+
+**Das reservas aos hóspedes.** O que importa para a noite é a soma. Uma semana antes, o hotel urbano tem em
+média 188 quartos reservados para a noite; 182 viram hóspedes, e o modelo prevê 176.
+
+| Hotel urbano, erro médio em quartos | 3 dias | 7 dias | 14 dias | 30 dias | 60 dias |
+|---|---|---|---|---|---|
+| Contar toda reserva como hóspede | 3,4 | 6,7 | 14,6 | 23,9 | 27,6 |
+| Taxa de comparecimento das últimas oito semanas | **2,2** | **3,1** | **5,2** | 9,3 | 9,7 |
+| Modelo | 2,6 | 5,9 | 7,1 | **6,6** | **6,4** |
+
+Perto da data, a regra simples ganha no hotel urbano. Das reservas ainda de pé uma semana antes,
+94% viraram hóspedes em 2017, contra 90% antes, e uma média de oito semanas percebe isso mais cedo que um modelo treinado com todo o passado. No resort o modelo ganha em
+todas as antecedências, de 1 a 90 dias.
+
+**Grupos cancelam juntos.** As surpresas de duas reservas do mesmo bloco têm correlação de 0,86. Se cada
+reserva fosse independente, uma faixa de 90% para os hóspedes da semana seguinte acertaria 90% das vezes; no
+hotel urbano ela acerta 52%. Deixar os blocos andarem juntos leva isso a 83%.
+:::
+
+::: {.rh-section}
+## 2. Até onde passar da capacidade
+
+A regra para mais uma reserva compara dois valores: a diária, se houver quarto, e o custo de realocar
+alguém, se não houver. O hotel continua vendendo enquanto o primeiro for maior em média (Rothstein, 1985;
+Phillips, 2021).
+
+**O que os dois hotéis faziam.** As reservas chegaram à capacidade em 105 das 243 noites no hotel urbano e em
+78 no resort, e passaram pouco dela: no máximo 234 quartos reservados para 225. Nessas noites, 501 e 223
+quartos acabaram vazios. Vender todos pela diária média somaria **1,0% à receita do hotel urbano e 0,6% à do resort**.
+Esse é o teto do que o overbooking poderia ter rendido nas noites que lotaram, antes de realocar qualquer hóspede.
+
+**Quartos mais escassos.** O arquivo não mostra recusas, então com a capacidade inteira quase não há o que
+decidir. Para ver as regras sob pressão, o replay oferece os mesmos pedidos a um hotel com 90%, 80% e 70% dos
+quartos.
+:::
+
+::: {.rh-section}
+## 3. O mínimo que uma noite deve render
+
+A partir de certo ponto a pergunta não é se há quarto, mas se este hóspede deve ficar com ele. Duas respostas
+clássicas, ambas alimentadas por uma previsão dos hóspedes que ainda virão, por data de chegada, número de
+noites e faixa de preço:
+
+* **EMSR-b** (Belobaba, 1989) guarda quartos de cada noite para as faixas mais caras.
+* **Rede de noites** (Talluri e van Ryzin, 1998): um programa linear, resolvido de novo a cada dia, dá a cada noite um
+  preço mínimo. Uma estadia de três noites é aceita se pagar mais que a soma dos três mínimos; assim, uma semana
+  barata só é recusada quando cruza uma noite que vai lotar.
+
+As duas usam a regra de overbooking da seção anterior. As decisões começam em julho de 2016 e as noites
+avaliadas vão de janeiro a agosto de 2017.
+
+**Ganho de receita contra parar na capacidade** (intervalos de 95% sorteiam semanas; realocar um hóspede
+custa a devolução mais uma diária média, € 119 no hotel urbano e € 104 no resort):
+
+| Quartos à venda | Vender sempre 10% a mais | Overbooking pelo modelo | + EMSR-b | + rede |
+|---|---|---|---|---|
+| Urbano, 100% | +0,4% | +0,4% | -0,6% | -1,0% (-1,5 a -0,6) |
+| Urbano, 90% | -1,0% | +1,5% | +3,3% | +3,2% (2,5 a 3,8) |
+| Urbano, 80% | -2,0% | +0,5% | +5,2% | **+6,0% (4,9 a 7,0)** |
+| Urbano, 70% | -2,2% | -0,8% | +6,9% | +8,3% (6,8 a 9,8) |
+| Resort, 100% | +0,7% | +0,7% | -0,2% | +0,1% (-0,3 a 0,6) |
+| Resort, 90% | -0,4% | +2,1% | +2,7% | +3,5% (2,7 a 4,2) |
+| Resort, 80% | -2,1% | +1,5% | +5,1% | **+6,7% (5,3 a 8,2)** |
+| Resort, 70% | -3,1% | +0,6% | +6,9% | +9,3% (7,4 a 11,4) |
+
+Quatro pontos se destacam.
+
+* **Escolher o hóspede vale mais que o overbooking.** Com 80% dos quartos, só os preços mínimos, sem nenhum
+  overbooking, já rendem 3,5% e 4,1%. Só o overbooking rende 0,5% (-0,4 a 1,5, sem diferença clara de zero) e 1,5%.
+* **Margem fixa é uma regra ruim.** Vender 10% a mais toda noite realoca 2.212 diárias no hotel urbano com 80% dos
+  quartos, e a perda chega a 19% se cada uma custar quatro diárias médias.
+* **Controlar tem preço quando não falta quarto.** Com todos os quartos à venda, a rede recusa 505 pedidos à espera
+  de hóspedes que não vêm, e perde 1,0% no hotel urbano.
+* **A rede supera o EMSR-b quando há poucos quartos.** A diferença é de 0,7% a
+  1,3% no hotel urbano e de 1,6% a 2,2% no resort, onde a estadia é mais longa, com 80% e 70% dos quartos; com 90% no hotel urbano, empatam.
+
+Com 80% dos quartos a rede alcança 96% da melhor receita possível no hotel urbano e 95% no resort. O melhor possível
+conhece todos os pedidos e cancelamentos de antemão, então nenhuma regra chega lá. Cinco ordens sorteadas dos
+pedidos dentro de cada dia mantêm o ganho entre 5,5% e 5,7% no hotel urbano e entre 6,5% e 6,8% no resort. Tratar
+as reservas como independentes muda a receita da rede em 0,1% ou menos com esse custo.
+:::
+
+::: {.rh-section}
+## 4. O preço dos últimos quartos
+
+As regras acima aceitam ou recusam um preço dado. Se é o hotel que põe o preço, o melhor é uma margem mais o
+valor de guardar o quarto (Gallego e van Ryzin, 1994). Ele sobe quando os quartos acabam e cai quando a noite
+se aproxima.
+
+O tamanho da margem depende de como a procura reage ao preço, e estes dados não dizem. A tabela é um
+**cenário**: 40 quartos, o ritmo de pedidos do hotel urbano em 2017 e o ganho de um preço que se move sobre o melhor
+preço único para o período inteiro.
+
+| Um preço 1% maior corta os pedidos em | Procura de 60% dos quartos | 100% | 140% |
+|---|---|---|---|
+| 1,2% | +0,1% | +2,1% | +3,1% |
+| 2,0% | +3,0% | +3,7% | +3,9% |
+| 3,0% | +3,9% | +3,8% | +3,7% |
+
+O ganho é de no máximo 4%, e isso contra o melhor preço único, já bem escolhido. Achar esse preço, com um
+experimento, vem primeiro.
+:::
+
+::: {.rh-section}
+## Limites
+
+* **Dois hotéis, oito meses.** Os intervalos cobrem a variação entre semanas, não entre hotéis ou anos.
+* **A escassez é simulada.** Com menos quartos, os pedidos são os que chegaram ao hotel inteiro. Quem é recusado não
+  volta nem muda de data, e a previsão também enxerga os pedidos recusados, o que exige um hotel que os registre.
+* **Faltam os pedidos que o hotel real recusou**, provavelmente nas noites mais cheias, então a procura nelas está
+  subestimada.
+* **O bloco é decidido quarto a quarto.** Um grupo real não aceitaria metade dos quartos.
+* **Reserva cancelada não paga nada**, e o hóspede realocado conta em cada noite sem quarto. Quase todas as
+  reservas marcadas como não reembolsáveis foram canceladas (99,8% no hotel urbano), o que é estranho para
+  quarto pago; a marcação ficou como está.
+* **A faixa usada pelas regras ficou larga demais para 2017.** Foi definida em agosto a dezembro de 2016, quando o
+  modelo errava mais; em 2017 cobre 95% ou mais em vez de 90%, o que deixa as regras um pouco cautelosas quando
+  realocar custa caro.
+* **As regras usam o modelo em todas as datas.** No hotel urbano, até duas semanas antes, a taxa das últimas oito semanas teria
+  sido melhor insumo. As regras não foram rodadas de novo com ela depois de ver isso.
+:::
+
+::: {.rh-section}
+## Aplicado ao seu negócio
+
+Quem aluga por dia o que possui toma as mesmas três decisões: a locadora com reserva que não aparece, a clínica
+com consulta perdida, a transportadora com espaço reservado. O trabalho começa com as suas reservas: qual é a
+capacidade real, que campos são preenchidos tarde demais para serem usados, como os grupos se movem juntos, e
+quanto a regra de hoje deixa na mesa contra o melhor possível. Começa com o
+<a href="../oquant.html#packages">Diagnóstico de Dados e IA</a> e roda no seu ambiente.
+:::
+
+::: {.rh-section}
+## Código
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/hotel-capacity-pricing">github.com/rhozon/hotel-capacity-pricing</a>
+</p>
+```
+
+Com Python 3.11 ou mais novo e Node 18 ou mais novo:
+
+```bash
+pip install -e ".[dev]"
+python -c "from lastroom.data import download; download('data')"
+python -m scripts.run_sections data      # cerca de 10 minutos em 8 núcleos
+python -m scripts.export_app data
+pytest -v
+```
+
+A suíte tem **28 testes**: ocupação e capacidade contra contagem à mão; previsões e decisões que não mudam
+quando os desfechos posteriores são reescritos; o programa linear, o EMSR-b e o limite de overbooking contra
+respostas conhecidas e simulação; o teto com tudo conhecido; o preço dinâmico; e o JavaScript da página contra
+o Python. O CI roda todos a cada envio.
+:::
+
+::: {.rh-section}
+## Referências
+
+- Antonio, N., de Almeida, A. and Nunes, L. (2019). Hotel booking demand datasets. *Data in Brief*, 22, 41-49. [doi:10.1016/j.dib.2018.11.126](https://doi.org/10.1016/j.dib.2018.11.126) (dados, CC BY 4.0)
+- Belobaba, P. P. (1989). Application of a Probabilistic Decision Model to Airline Seat Inventory Control. *Operations Research*, 37(2), 183-197. [doi:10.1287/opre.37.2.183](https://doi.org/10.1287/opre.37.2.183)
+- Gallego, G. and van Ryzin, G. (1994). Optimal Dynamic Pricing of Inventories with Stochastic Demand over Finite Horizons. *Management Science*, 40(8), 999-1020. [doi:10.1287/mnsc.40.8.999](https://doi.org/10.1287/mnsc.40.8.999)
+- Phillips, R. L. (2021). Pricing and Revenue Optimization, Second Edition. *Stanford University Press*. [doi:10.1515/9781503614260](https://doi.org/10.1515/9781503614260)
+- Rothstein, M. (1985). OR and the Airline Overbooking Problem. *Operations Research*, 33(2), 237-248. [doi:10.1287/opre.33.2.237](https://doi.org/10.1287/opre.33.2.237)
+- Talluri, K. and van Ryzin, G. (1998). An Analysis of Bid-Price Controls for Network Revenue Management. *Management Science*, 44(11), 1577-1593. [doi:10.1287/mnsc.44.11.1577](https://doi.org/10.1287/mnsc.44.11.1577)
+- Talluri, K. T. and van Ryzin, G. J. (2004). The Theory and Practice of Revenue Management. *Springer*. [doi:10.1007/b139000](https://doi.org/10.1007/b139000)
+:::

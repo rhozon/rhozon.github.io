@@ -1,0 +1,250 @@
+---
+title: ""
+pagetitle: "Sell the Last Room: Cancellations, Overbooking and Bid Prices on Real Hotel Bookings — Case Study"
+description: "Rooms run out, bookings cancel and groups cancel together. 119,390 real bookings of two hotels replayed request by request: the capacity hidden in the data, a cancellation model without the columns that give the answer away, how far to sell past capacity, the least a night should earn, and the price of the last rooms, with an app that runs in the browser."
+toc: false
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Case Study 29 · December 2026</div>
+# Sell the Last Room
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Revenue management · Overbooking · Cancellation model · Network bid prices · EMSR-b · Dynamic programming · Replay of real requests · LightGBM · HiGHS · Python · JavaScript · 28 tests
+</p>
+:::
+
+::: {.rh-section}
+## The business question
+
+A hotel room, a rental car and an airline seat share a problem: what is not sold tonight is lost, and there
+are only so many. With 30 days to go and 10 rooms left, should the hotel take the guest who pays little
+now or wait for one who pays more? If one booking in four falls through, how many should it accept beyond
+the rooms it has? And what does it cost to be wrong, when a guest arrives and there is no room?
+
+This case answers with real bookings. It takes the requests that two hotels received, in the order they
+came, and replays them under six rules. The outcome of each booking is known: who came, who cancelled and when, who
+never showed up.
+:::
+
+::: {.rh-section}
+## The data
+
+The public file of Antonio, de Almeida and Nunes (2019): 119,390 bookings for arrivals from July 2015 to
+August 2017 at a city hotel and a resort in Portugal, with the date of the booking, the price, the length of
+stay, and the date of any cancellation. In the city hotel 40.6% of bookings were cancelled; in the resort,
+27.0%. Half of the cancellations come more than 50 days before arrival, and about 12% in the last week.
+
+**The capacity is not in the file, but it shows.** Occupancy rises to a wall and stops: 225 rooms in the
+city hotel, 184 in the resort. That is what makes the replay possible.
+
+**The repeated rows are real rooms.** Some 32 thousand rows are identical to another one, and it is tempting
+to delete them as errors. They come mostly from groups and travel agents (80% in the city hotel,
+72% in the resort). Drop them and the wall dissolves: nights within 2% of capacity fall from 127 to 27 in the city hotel
+and from 194 to 51 in the resort. A group of 20 rooms is 20 equal rows.
+
+**Some columns know the answer.** None of the 7,416 bookings with a parking space was cancelled, because
+the space is recorded when the guest arrives. Portugal is the country of 62% of the cancelled bookings and
+28% of the others: the real country is filled in at check-in. These columns describe the
+outcome, so they stay out of the model.
+
+**What is missing.** Only accepted bookings are there: not the requests the hotel refused, nor the
+prices seen by those who did not book. The data cannot say how demand reacts to price.
+:::
+
+::: {.rh-section}
+## Try it
+
+Choose a night and watch the bookings turn into guests; set the chance of showing up, the cost of turning a
+guest away and the size of the groups, and get the number of rooms to sell; see the price of the last rooms as the night
+approaches; and compare the six rules on the real requests.
+
+```{=html}
+<link rel="stylesheet" href="../assets/case29/sim.css?v=1">
+<div id="lrm-app" data-src="../assets/case29/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case29/core.js?v=1"></script>
+<script src="../assets/case29/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## 1. Who will come
+
+**Method.** For each booking still on the books, the chance that it ends in a stay, at any number of days
+before arrival. A gradient boosting model is refitted every quarter using only arrivals already over, and
+predicts the arrivals of January to August 2017. The comparison is a table a revenue manager could keep in a
+spreadsheet: the past show rate by hotel, days to go, segment and deposit.
+
+| Model | Ranking accuracy (AUC) | Log loss |
+|---|---|---|
+| Table of past rates | 0.80 | 0.246 |
+| Model, with what is known at the time | 0.82 | 0.232 |
+| Same model with the check-in columns | 0.90 | 0.193 |
+
+The last line is the number that looks best and is worth nothing: on the day of the decision those columns
+are still empty. It overstates how well cancellations can be predicted.
+
+**From bookings to guests.** What matters for the night is the sum. One week ahead the city hotel has 188 rooms on
+the books for an average night; 182 of them become guests, and the model predicts 176.
+
+| City hotel, average error in rooms | 3 days | 7 days | 14 days | 30 days | 60 days |
+|---|---|---|---|---|---|
+| Count every booking as a guest | 3.4 | 6.7 | 14.6 | 23.9 | 27.6 |
+| Show rate of the last eight weeks | **2.2** | **3.1** | **5.2** | 9.3 | 9.7 |
+| Model | 2.6 | 5.9 | 7.1 | **6.6** | **6.4** |
+
+Close to the date the simple rule wins in the city hotel. Of the bookings still standing a week
+ahead, 94% became guests in 2017 against 90% before, and an eight-week average notices that sooner than a model trained on all the past. In the resort the
+model wins at every horizon from 1 to 90 days.
+
+**Groups cancel together.** The surprises of two bookings from the same block have a correlation of 0.86. If
+each booking were independent, a 90% band for the guests one week ahead would hold 90% of the time; in the city hotel
+it holds 52%. Letting blocks move together raises that to 83%.
+:::
+
+::: {.rh-section}
+## 2. How far past capacity
+
+The rule for one more booking compares two amounts: the rate, if there is a room, and the cost of turning
+someone away, if there is not. The hotel keeps selling while the first is larger in expectation
+(Rothstein, 1985; Phillips, 2021).
+
+**What the two hotels did.** The books reached capacity on 105 of the 243 nights in the city hotel and on 78 in
+the resort, and went little beyond it: at most 234 rooms booked for 225. On those nights 501 and 223 rooms ended up empty.
+Selling all of them at the average rate would have added **1.0% to revenue in the city hotel and 0.6% in the resort**. That is
+the ceiling of what overbooking could have earned on the nights that had filled up, before any guest is turned away.
+
+**Scarcer rooms.** The file shows no refusals, so at full capacity there is almost nothing to decide. To see the
+rules under pressure, the replay offers the same requests to a hotel with 90%, 80% and 70% of the rooms.
+:::
+
+::: {.rh-section}
+## 3. The least a night should earn
+
+Past a certain point the question is not whether there is a room, but whether this guest should have it.
+Two classic answers, both fed by a forecast of the guests still to come, by arrival date, length of
+stay and price band:
+
+* **EMSR-b** (Belobaba, 1989) holds back rooms on each night for the dearer bands.
+* **A network of nights** (Talluri and van Ryzin, 1998): a linear program, solved again each day, gives every night a minimum
+  price. A three-night stay is accepted if it pays more than the three minimums added up, so a cheap
+  week is refused only when it crosses a night that will fill.
+
+Both use the overbooking rule of the previous section. Decisions start in July 2016 and the nights scored go from January to August 2017.
+
+**Gain in revenue against stopping at capacity** (95% intervals resample weeks; turning a guest away costs the
+refund plus one average rate, € 119 in the city hotel and € 104 in the resort):
+
+| Rooms for sale | Always sell 10% more | Overbooking by the model | + EMSR-b | + network |
+|---|---|---|---|---|
+| City, 100% | +0.4% | +0.4% | -0.6% | -1.0% (-1.5 to -0.6) |
+| City, 90% | -1.0% | +1.5% | +3.3% | +3.2% (2.5 to 3.8) |
+| City, 80% | -2.0% | +0.5% | +5.2% | **+6.0% (4.9 to 7.0)** |
+| City, 70% | -2.2% | -0.8% | +6.9% | +8.3% (6.8 to 9.8) |
+| Resort, 100% | +0.7% | +0.7% | -0.2% | +0.1% (-0.3 to 0.6) |
+| Resort, 90% | -0.4% | +2.1% | +2.7% | +3.5% (2.7 to 4.2) |
+| Resort, 80% | -2.1% | +1.5% | +5.1% | **+6.7% (5.3 to 8.2)** |
+| Resort, 70% | -3.1% | +0.6% | +6.9% | +9.3% (7.4 to 11.4) |
+
+Four things stand out.
+
+* **Choosing the guest is worth more than overbooking.** With 80% of the rooms, minimum prices without any
+  overbooking already bring 3.5% and 4.1%. Overbooking alone brings 0.5% (-0.4 to 1.5, not distinguishable from zero) and 1.5%.
+* **A fixed margin is a bad rule.** Selling 10% more every night turns away 2,212 room-nights in the city hotel with 80% of
+  the rooms, and the loss grows to 19% if each one costs four average rates.
+* **Control has a price when rooms are not scarce.** With every room for sale, the network refuses 505
+  requests waiting for guests who do not come, and loses 1.0% in the city hotel.
+* **The network beats EMSR-b when rooms are few.** The difference is 0.7% to 1.3% in the city
+  hotel and 1.6% to 2.2% in the resort, where stays are longer, with 80% and 70% of the rooms; with 90% in the city hotel they tie.
+
+With 80% of the rooms the network rule reaches 96% of the best possible revenue in the city hotel and 95% in the resort. The best
+possible knows every request and every cancellation in advance, so no rule can reach it. Five random orders of the requests within each day keep the gain
+between 5.5% and 5.7% in the city hotel and between 6.5% and 6.8% in the resort. Treating bookings as independent changes the revenue of the network rule by 0.1% or less at this cost.
+:::
+
+::: {.rh-section}
+## 4. The price of the last rooms
+
+The rules above accept or refuse a given price. If the hotel sets the price, the best one is a markup plus
+the value of keeping the room (Gallego and van Ryzin, 1994). It rises as rooms run out and falls as the
+night comes near.
+
+How large the markup is depends on how demand reacts to price, and these data do not say. The table is a
+**scenario**: 40 rooms, the pace of requests of the city hotel in 2017, and the gain of a price that moves over the best single
+price for the whole period.
+
+| A price 1% higher cuts requests by | Demand at 60% of the rooms | 100% | 140% |
+|---|---|---|---|
+| 1.2% | +0.1% | +2.1% | +3.1% |
+| 2.0% | +3.0% | +3.7% | +3.9% |
+| 3.0% | +3.9% | +3.8% | +3.7% |
+
+The gain is at most 4%, and that is against the best single price, already well chosen. Finding that price, with an
+experiment, comes first.
+:::
+
+::: {.rh-section}
+## Limits
+
+* **Two hotels, eight months.** The intervals cover the variation between weeks, not between hotels or years.
+* **Scarcity is simulated.** With fewer rooms, the requests are the ones that came to the full hotel. A refused
+  guest does not come back or change dates, and the forecast sees the refused requests too, which requires a hotel that logs them.
+* **Requests the real hotel refused are missing**, most likely on the fullest nights, so demand there is understated.
+* **The block is decided room by room.** A real group would not accept half of its rooms.
+* **A cancelled booking pays nothing** and a guest turned away is counted on each night without a room.
+  Nearly all bookings marked as non-refundable were cancelled (99.8% in the city hotel), which is odd for prepaid rooms; the
+  label was kept as it is.
+* **The band used by the rules is too wide for 2017.** It was set on August to December 2016, when the model
+  erred more; in 2017 it covers 95% or more instead of 90%, which makes the rules a little cautious when
+  turning a guest away is expensive.
+* **The rules use the model at every date.** In the city hotel, up to two weeks ahead, the eight-week show rate would have been the
+  better input. The rules were not run again with it after seeing this.
+:::
+
+::: {.rh-section}
+## Applied to your business
+
+Any business that rents what it owns by the day faces the same three decisions: a car rental company with
+bookings that do not show up, a clinic with missed appointments, a carrier with reserved space. The work starts
+with your own bookings: what your real capacity is, which fields are filled in too late to be used, how groups move
+together, and how much your current rule leaves on the table against the best possible. It starts with the
+<a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.
+:::
+
+::: {.rh-section}
+## Code
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/hotel-capacity-pricing">github.com/rhozon/hotel-capacity-pricing</a>
+</p>
+```
+
+With Python 3.11 or later and Node 18 or later:
+
+```bash
+pip install -e ".[dev]"
+python -c "from lastroom.data import download; download('data')"
+python -m scripts.run_sections data      # about 10 minutes on 8 cores
+python -m scripts.export_app data
+pytest -v
+```
+
+The suite has **28 tests**: occupancy and capacity against a count by hand; predictions and decisions that do not
+change when later outcomes are rewritten; the linear program, EMSR-b and the overbooking limit against known
+answers and simulation; the hindsight bound; the dynamic price; and the page's JavaScript against Python. CI
+runs them on every push.
+:::
+
+::: {.rh-section}
+## References
+
+- Antonio, N., de Almeida, A. and Nunes, L. (2019). Hotel booking demand datasets. *Data in Brief*, 22, 41-49. [doi:10.1016/j.dib.2018.11.126](https://doi.org/10.1016/j.dib.2018.11.126) (data, CC BY 4.0)
+- Belobaba, P. P. (1989). Application of a Probabilistic Decision Model to Airline Seat Inventory Control. *Operations Research*, 37(2), 183-197. [doi:10.1287/opre.37.2.183](https://doi.org/10.1287/opre.37.2.183)
+- Gallego, G. and van Ryzin, G. (1994). Optimal Dynamic Pricing of Inventories with Stochastic Demand over Finite Horizons. *Management Science*, 40(8), 999-1020. [doi:10.1287/mnsc.40.8.999](https://doi.org/10.1287/mnsc.40.8.999)
+- Phillips, R. L. (2021). Pricing and Revenue Optimization, Second Edition. *Stanford University Press*. [doi:10.1515/9781503614260](https://doi.org/10.1515/9781503614260)
+- Rothstein, M. (1985). OR and the Airline Overbooking Problem. *Operations Research*, 33(2), 237-248. [doi:10.1287/opre.33.2.237](https://doi.org/10.1287/opre.33.2.237)
+- Talluri, K. and van Ryzin, G. (1998). An Analysis of Bid-Price Controls for Network Revenue Management. *Management Science*, 44(11), 1577-1593. [doi:10.1287/mnsc.44.11.1577](https://doi.org/10.1287/mnsc.44.11.1577)
+- Talluri, K. T. and van Ryzin, G. J. (2004). The Theory and Practice of Revenue Management. *Springer*. [doi:10.1007/b139000](https://doi.org/10.1007/b139000)
+:::

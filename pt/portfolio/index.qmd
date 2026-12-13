@@ -11,7 +11,7 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 ## Problemas, métodos e código que roda
 
 Cada caso segue os mesmos cinco blocos: a pergunta de negócio, os dados, o método e por
-que esse, o resultado e o código. O que muda é o que pode ser mostrado. Vinte e quatro são
+que esse, o resultado e o código. O que muda é o que pode ser mostrado. Vinte e cinco são
 totalmente públicos, com repositório, testes e resultados. Dois descrevem pesquisa
 de doutorado em avaliação por pares, então o método está aqui e os resultados ficam
 retidos até os periódicos se pronunciarem. Dois rodam sobre dados sintéticos: um porque o
@@ -326,6 +326,17 @@ clima, faz esse papel. Cada página diz qual é o caso, logo no topo.
       Quebra de safra &middot; El Niño &middot; Calibração de previsões &middot; Valor custo-perda
     </p>
     <p><a href="crop-failure-el-nino.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="hotel-capacity-pricing.html">Vender o Último Quarto</a></h3>
+    <p>119.390 reservas reais de dois hotéis repetidas pedido a pedido: a capacidade escondida nos dados, um modelo
+    de cancelamento sem as colunas que entregam a resposta, até onde vender além da capacidade quando grupos
+    cancelam juntos, e o mínimo que uma noite deve render. Com um app que roda no navegador.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Overbooking &middot; Preço mínimo por noite &middot; Modelo de cancelamento &middot; Programação dinâmica
+    </p>
+    <p><a href="hotel-capacity-pricing.html">Ler o caso </a></p>
   </div>
 </div>
 ```

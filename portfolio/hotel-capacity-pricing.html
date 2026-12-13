@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Rooms run out, bookings cancel and groups cancel together. 119,390 real bookings of two hotels replayed request by request: the capacity hidden in the data, a cancellation model without the columns that give the answer away, how far to sell past capacity, the least a night should earn, and the price of the last rooms, with an app that runs in the browser.">
+
+<title>Sell the Last Room: Cancellations, Overbooking and Bid Prices on Real Hotel Bookings — Case Study – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../styles.css">
+<meta property="og:title" content="Sell the Last Room: Cancellations, Overbooking and Bid Prices on Real Hotel Bookings — Case Study">
+<meta property="og:description" content="Rooms run out, bookings cancel and groups cancel together. 119,390 real bookings of two hotels replayed request by request: the capacity hidden in the data, a cancellation model without the columns that give the answer away, how far to sell past capacity, the least a night should earn, and the price of the last rooms, with an app that runs in the browser.">
+<meta property="og:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Sell the Last Room: Cancellations, Overbooking and Bid Prices on Real Hotel Bookings — Case Study">
+<meta name="twitter:description" content="Rooms run out, bookings cancel and groups cancel together. 119,390 real bookings of two hotels replayed request by request: the capacity hidden in the data, a cancellation model without the columns that give the answer away, how far to sell past capacity, the least a night should earn, and the price of the last rooms, with an app that runs in the browser.">
+<meta name="twitter:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../experience.html"> 
+<span class="menu-text">Experience</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../portfolio/index.html"> 
+<span class="menu-text">Portfolio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../oquant.html"> 
+<span class="menu-text">Consulting</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../cv.html"> 
+<span class="menu-text">Full CV</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../pt/index.html"> 
+<span class="menu-text">PT</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Case Study 29 · December 2026
+</div>
+<section id="sell-the-last-room" class="level1">
+<h1>Sell the Last Room</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Revenue management · Overbooking · Cancellation model · Network bid prices · EMSR-b · Dynamic programming · Replay of real requests · LightGBM · HiGHS · Python · JavaScript · 28 tests
+</p>
+</section>
+</div>
+<section id="the-business-question" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-business-question">The business question</h2>
+<p>A hotel room, a rental car and an airline seat share a problem: what is not sold tonight is lost, and there are only so many. With 30 days to go and 10 rooms left, should the hotel take the guest who pays little now or wait for one who pays more? If one booking in four falls through, how many should it accept beyond the rooms it has? And what does it cost to be wrong, when a guest arrives and there is no room?</p>
+<p>This case answers with real bookings. It takes the requests that two hotels received, in the order they came, and replays them under six rules. The outcome of each booking is known: who came, who cancelled and when, who never showed up.</p>
+</section>
+<section id="the-data" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-data">The data</h2>
+<p>The public file of Antonio, de Almeida and Nunes (2019): 119,390 bookings for arrivals from July 2015 to August 2017 at a city hotel and a resort in Portugal, with the date of the booking, the price, the length of stay, and the date of any cancellation. In the city hotel 40.6% of bookings were cancelled; in the resort, 27.0%. Half of the cancellations come more than 50 days before arrival, and about 12% in the last week.</p>
+<p><strong>The capacity is not in the file, but it shows.</strong> Occupancy rises to a wall and stops: 225 rooms in the city hotel, 184 in the resort. That is what makes the replay possible.</p>
+<p><strong>The repeated rows are real rooms.</strong> Some 32 thousand rows are identical to another one, and it is tempting to delete them as errors. They come mostly from groups and travel agents (80% in the city hotel, 72% in the resort). Drop them and the wall dissolves: nights within 2% of capacity fall from 127 to 27 in the city hotel and from 194 to 51 in the resort. A group of 20 rooms is 20 equal rows.</p>
+<p><strong>Some columns know the answer.</strong> None of the 7,416 bookings with a parking space was cancelled, because the space is recorded when the guest arrives. Portugal is the country of 62% of the cancelled bookings and 28% of the others: the real country is filled in at check-in. These columns describe the outcome, so they stay out of the model.</p>
+<p><strong>What is missing.</strong> Only accepted bookings are there: not the requests the hotel refused, nor the prices seen by those who did not book. The data cannot say how demand reacts to price.</p>
+</section>
+<section id="try-it" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="try-it">Try it</h2>
+<p>Choose a night and watch the bookings turn into guests; set the chance of showing up, the cost of turning a guest away and the size of the groups, and get the number of rooms to sell; see the price of the last rooms as the night approaches; and compare the six rules on the real requests.</p>
+<link rel="stylesheet" href="../assets/case29/sim.css?v=1">
+<div id="lrm-app" data-src="../assets/case29/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case29/core.js?v=1"></script>
+<script src="../assets/case29/sim.js?v=1"></script>
+</section>
+<section id="who-will-come" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="who-will-come">1. Who will come</h2>
+<p><strong>Method.</strong> For each booking still on the books, the chance that it ends in a stay, at any number of days before arrival. A gradient boosting model is refitted every quarter using only arrivals already over, and predicts the arrivals of January to August 2017. The comparison is a table a revenue manager could keep in a spreadsheet: the past show rate by hotel, days to go, segment and deposit.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Ranking accuracy (AUC)</th>
+<th>Log loss</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Table of past rates</td>
+<td>0.80</td>
+<td>0.246</td>
+</tr>
+<tr class="even">
+<td>Model, with what is known at the time</td>
+<td>0.82</td>
+<td>0.232</td>
+</tr>
+<tr class="odd">
+<td>Same model with the check-in columns</td>
+<td>0.90</td>
+<td>0.193</td>
+</tr>
+</tbody>
+</table>
+<p>The last line is the number that looks best and is worth nothing: on the day of the decision those columns are still empty. It overstates how well cancellations can be predicted.</p>
+<p><strong>From bookings to guests.</strong> What matters for the night is the sum. One week ahead the city hotel has 188 rooms on the books for an average night; 182 of them become guests, and the model predicts 176.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>City hotel, average error in rooms</th>
+<th>3 days</th>
+<th>7 days</th>
+<th>14 days</th>
+<th>30 days</th>
+<th>60 days</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Count every booking as a guest</td>
+<td>3.4</td>
+<td>6.7</td>
+<td>14.6</td>
+<td>23.9</td>
+<td>27.6</td>
+</tr>
+<tr class="even">
+<td>Show rate of the last eight weeks</td>
+<td><strong>2.2</strong></td>
+<td><strong>3.1</strong></td>
+<td><strong>5.2</strong></td>
+<td>9.3</td>
+<td>9.7</td>
+</tr>
+<tr class="odd">
+<td>Model</td>
+<td>2.6</td>
+<td>5.9</td>
+<td>7.1</td>
+<td><strong>6.6</strong></td>
+<td><strong>6.4</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Close to the date the simple rule wins in the city hotel. Of the bookings still standing a week ahead, 94% became guests in 2017 against 90% before, and an eight-week average notices that sooner than a model trained on all the past. In the resort the model wins at every horizon from 1 to 90 days.</p>
+<p><strong>Groups cancel together.</strong> The surprises of two bookings from the same block have a correlation of 0.86. If each booking were independent, a 90% band for the guests one week ahead would hold 90% of the time; in the city hotel it holds 52%. Letting blocks move together raises that to 83%.</p>
+</section>
+<section id="how-far-past-capacity" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="how-far-past-capacity">2. How far past capacity</h2>
+<p>The rule for one more booking compares two amounts: the rate, if there is a room, and the cost of turning someone away, if there is not. The hotel keeps selling while the first is larger in expectation (Rothstein, 1985; Phillips, 2021).</p>
+<p><strong>What the two hotels did.</strong> The books reached capacity on 105 of the 243 nights in the city hotel and on 78 in the resort, and went little beyond it: at most 234 rooms booked for 225. On those nights 501 and 223 rooms ended up empty. Selling all of them at the average rate would have added <strong>1.0% to revenue in the city hotel and 0.6% in the resort</strong>. That is the ceiling of what overbooking could have earned on the nights that had filled up, before any guest is turned away.</p>
+<p><strong>Scarcer rooms.</strong> The file shows no refusals, so at full capacity there is almost nothing to decide. To see the rules under pressure, the replay offers the same requests to a hotel with 90%, 80% and 70% of the rooms.</p>
+</section>
+<section id="the-least-a-night-should-earn" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-least-a-night-should-earn">3. The least a night should earn</h2>
+<p>Past a certain point the question is not whether there is a room, but whether this guest should have it. Two classic answers, both fed by a forecast of the guests still to come, by arrival date, length of stay and price band:</p>
+<ul>
+<li><strong>EMSR-b</strong> (Belobaba, 1989) holds back rooms on each night for the dearer bands.</li>
+<li><strong>A network of nights</strong> (Talluri and van Ryzin, 1998): a linear program, solved again each day, gives every night a minimum price. A three-night stay is accepted if it pays more than the three minimums added up, so a cheap week is refused only when it crosses a night that will fill.</li>
+</ul>
+<p>Both use the overbooking rule of the previous section. Decisions start in July 2016 and the nights scored go from January to August 2017.</p>
+<p><strong>Gain in revenue against stopping at capacity</strong> (95% intervals resample weeks; turning a guest away costs the refund plus one average rate, € 119 in the city hotel and € 104 in the resort):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rooms for sale</th>
+<th>Always sell 10% more</th>
+<th>Overbooking by the model</th>
+<th>+ EMSR-b</th>
+<th>+ network</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>City, 100%</td>
+<td>+0.4%</td>
+<td>+0.4%</td>
+<td>-0.6%</td>
+<td>-1.0% (-1.5 to -0.6)</td>
+</tr>
+<tr class="even">
+<td>City, 90%</td>
+<td>-1.0%</td>
+<td>+1.5%</td>
+<td>+3.3%</td>
+<td>+3.2% (2.5 to 3.8)</td>
+</tr>
+<tr class="odd">
+<td>City, 80%</td>
+<td>-2.0%</td>
+<td>+0.5%</td>
+<td>+5.2%</td>
+<td><strong>+6.0% (4.9 to 7.0)</strong></td>
+</tr>
+<tr class="even">
+<td>City, 70%</td>
+<td>-2.2%</td>
+<td>-0.8%</td>
+<td>+6.9%</td>
+<td>+8.3% (6.8 to 9.8)</td>
+</tr>
+<tr class="odd">
+<td>Resort, 100%</td>
+<td>+0.7%</td>
+<td>+0.7%</td>
+<td>-0.2%</td>
+<td>+0.1% (-0.3 to 0.6)</td>
+</tr>
+<tr class="even">
+<td>Resort, 90%</td>
+<td>-0.4%</td>
+<td>+2.1%</td>
+<td>+2.7%</td>
+<td>+3.5% (2.7 to 4.2)</td>
+</tr>
+<tr class="odd">
+<td>Resort, 80%</td>
+<td>-2.1%</td>
+<td>+1.5%</td>
+<td>+5.1%</td>
+<td><strong>+6.7% (5.3 to 8.2)</strong></td>
+</tr>
+<tr class="even">
+<td>Resort, 70%</td>
+<td>-3.1%</td>
+<td>+0.6%</td>
+<td>+6.9%</td>
+<td>+9.3% (7.4 to 11.4)</td>
+</tr>
+</tbody>
+</table>
+<p>Four things stand out.</p>
+<ul>
+<li><strong>Choosing the guest is worth more than overbooking.</strong> With 80% of the rooms, minimum prices without any overbooking already bring 3.5% and 4.1%. Overbooking alone brings 0.5% (-0.4 to 1.5, not distinguishable from zero) and 1.5%.</li>
+<li><strong>A fixed margin is a bad rule.</strong> Selling 10% more every night turns away 2,212 room-nights in the city hotel with 80% of the rooms, and the loss grows to 19% if each one costs four average rates.</li>
+<li><strong>Control has a price when rooms are not scarce.</strong> With every room for sale, the network refuses 505 requests waiting for guests who do not come, and loses 1.0% in the city hotel.</li>
+<li><strong>The network beats EMSR-b when rooms are few.</strong> The difference is 0.7% to 1.3% in the city hotel and 1.6% to 2.2% in the resort, where stays are longer, with 80% and 70% of the rooms; with 90% in the city hotel they tie.</li>
+</ul>
+<p>With 80% of the rooms the network rule reaches 96% of the best possible revenue in the city hotel and 95% in the resort. The best possible knows every request and every cancellation in advance, so no rule can reach it. Five random orders of the requests within each day keep the gain between 5.5% and 5.7% in the city hotel and between 6.5% and 6.8% in the resort. Treating bookings as independent changes the revenue of the network rule by 0.1% or less at this cost.</p>
+</section>
+<section id="the-price-of-the-last-rooms" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-price-of-the-last-rooms">4. The price of the last rooms</h2>
+<p>The rules above accept or refuse a given price. If the hotel sets the price, the best one is a markup plus the value of keeping the room (Gallego and van Ryzin, 1994). It rises as rooms run out and falls as the night comes near.</p>
+<p>How large the markup is depends on how demand reacts to price, and these data do not say. The table is a <strong>scenario</strong>: 40 rooms, the pace of requests of the city hotel in 2017, and the gain of a price that moves over the best single price for the whole period.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>A price 1% higher cuts requests by</th>
+<th>Demand at 60% of the rooms</th>
+<th>100%</th>
+<th>140%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.2%</td>
+<td>+0.1%</td>
+<td>+2.1%</td>
+<td>+3.1%</td>
+</tr>
+<tr class="even">
+<td>2.0%</td>
+<td>+3.0%</td>
+<td>+3.7%</td>
+<td>+3.9%</td>
+</tr>
+<tr class="odd">
+<td>3.0%</td>
+<td>+3.9%</td>
+<td>+3.8%</td>
+<td>+3.7%</td>
+</tr>
+</tbody>
+</table>
+<p>The gain is at most 4%, and that is against the best single price, already well chosen. Finding that price, with an experiment, comes first.</p>
+</section>
+<section id="limits" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limits">Limits</h2>
+<ul>
+<li><strong>Two hotels, eight months.</strong> The intervals cover the variation between weeks, not between hotels or years.</li>
+<li><strong>Scarcity is simulated.</strong> With fewer rooms, the requests are the ones that came to the full hotel. A refused guest does not come back or change dates, and the forecast sees the refused requests too, which requires a hotel that logs them.</li>
+<li><strong>Requests the real hotel refused are missing</strong>, most likely on the fullest nights, so demand there is understated.</li>
+<li><strong>The block is decided room by room.</strong> A real group would not accept half of its rooms.</li>
+<li><strong>A cancelled booking pays nothing</strong> and a guest turned away is counted on each night without a room. Nearly all bookings marked as non-refundable were cancelled (99.8% in the city hotel), which is odd for prepaid rooms; the label was kept as it is.</li>
+<li><strong>The band used by the rules is too wide for 2017.</strong> It was set on August to December 2016, when the model erred more; in 2017 it covers 95% or more instead of 90%, which makes the rules a little cautious when turning a guest away is expensive.</li>
+<li><strong>The rules use the model at every date.</strong> In the city hotel, up to two weeks ahead, the eight-week show rate would have been the better input. The rules were not run again with it after seeing this.</li>
+</ul>
+</section>
+<section id="applied-to-your-business" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="applied-to-your-business">Applied to your business</h2>
+<p>Any business that rents what it owns by the day faces the same three decisions: a car rental company with bookings that do not show up, a clinic with missed appointments, a carrier with reserved space. The work starts with your own bookings: what your real capacity is, which fields are filled in too late to be used, how groups move together, and how much your current rule leaves on the table against the best possible. It starts with the <a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.</p>
+</section>
+<section id="code" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/hotel-capacity-pricing">github.com/rhozon/hotel-capacity-pricing</a>
+</p>
+<p>With Python 3.11 or later and Node 18 or later:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">"from lastroom.data import download; download('data')"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_sections data      <span class="co"># about 10 minutes on 8 cores</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.export_app data</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The suite has <strong>28 tests</strong>: occupancy and capacity against a count by hand; predictions and decisions that do not change when later outcomes are rewritten; the linear program, EMSR-b and the overbooking limit against known answers and simulation; the hindsight bound; the dynamic price; and the page’s JavaScript against Python. CI runs them on every push.</p>
+</section>
+<section id="references" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Antonio, N., de Almeida, A. and Nunes, L. (2019). Hotel booking demand datasets. <em>Data in Brief</em>, 22, 41-49. <a href="https://doi.org/10.1016/j.dib.2018.11.126">doi:10.1016/j.dib.2018.11.126</a> (data, CC BY 4.0)</li>
+<li>Belobaba, P. P. (1989). Application of a Probabilistic Decision Model to Airline Seat Inventory Control. <em>Operations Research</em>, 37(2), 183-197. <a href="https://doi.org/10.1287/opre.37.2.183">doi:10.1287/opre.37.2.183</a></li>
+<li>Gallego, G. and van Ryzin, G. (1994). Optimal Dynamic Pricing of Inventories with Stochastic Demand over Finite Horizons. <em>Management Science</em>, 40(8), 999-1020. <a href="https://doi.org/10.1287/mnsc.40.8.999">doi:10.1287/mnsc.40.8.999</a></li>
+<li>Phillips, R. L. (2021). Pricing and Revenue Optimization, Second Edition. <em>Stanford University Press</em>. <a href="https://doi.org/10.1515/9781503614260">doi:10.1515/9781503614260</a></li>
+<li>Rothstein, M. (1985). OR and the Airline Overbooking Problem. <em>Operations Research</em>, 33(2), 237-248. <a href="https://doi.org/10.1287/opre.33.2.237">doi:10.1287/opre.33.2.237</a></li>
+<li>Talluri, K. and van Ryzin, G. (1998). An Analysis of Bid-Price Controls for Network Revenue Management. <em>Management Science</em>, 44(11), 1577-1593. <a href="https://doi.org/10.1287/mnsc.44.11.1577">doi:10.1287/mnsc.44.11.1577</a></li>
+<li>Talluri, K. T. and van Ryzin, G. J. (2004). The Theory and Practice of Revenue Management. <em>Springer</em>. <a href="https://doi.org/10.1007/b139000">doi:10.1007/b139000</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrician &amp; Data Scientist · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
