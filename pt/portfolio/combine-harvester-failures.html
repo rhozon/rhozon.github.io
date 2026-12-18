@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Uma colheitadeira para quando o rotor embucha ou uma peça quebra. Uma frota sintética de 400 colheitadeiras sobre clima e calendário de colheita reais, com cada causa conhecida, põe à prova os métodos que leem os sensores da cabine contra os que estimam o que uma decisão muda: modelos de risco, interação em duas escalas, modelos estruturais marginais, fórmula g, double machine learning, floresta causal e instrumentos, com um app que roda no navegador.">
+
+<title>O que faz uma colheitadeira parar no meio da safra: combinações de sensores que avisam e decisões que mudam o risco, Estudo de Caso – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="O que faz uma colheitadeira parar no meio da safra: combinações de sensores que avisam e decisões que mudam o risco, Estudo de Caso">
+<meta property="og:description" content="Uma colheitadeira para quando o rotor embucha ou uma peça quebra. Uma frota sintética de 400 colheitadeiras sobre clima e calendário de colheita reais, com cada causa conhecida, põe à prova os métodos que leem os sensores da cabine contra os que estimam o que uma decisão muda: modelos de risco, interação em duas escalas, modelos estruturais marginais, fórmula g, double machine learning, floresta causal e instrumentos, com um app que roda no navegador.">
+<meta property="og:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="O que faz uma colheitadeira parar no meio da safra: combinações de sensores que avisam e decisões que mudam o risco, Estudo de Caso">
+<meta name="twitter:description" content="Uma colheitadeira para quando o rotor embucha ou uma peça quebra. Uma frota sintética de 400 colheitadeiras sobre clima e calendário de colheita reais, com cada causa conhecida, põe à prova os métodos que leem os sensores da cabine contra os que estimam o que uma decisão muda: modelos de risco, interação em duas escalas, modelos estruturais marginais, fórmula g, double machine learning, floresta causal e instrumentos, com um app que roda no navegador.">
+<meta name="twitter:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Procurar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/index.html"> 
+<span class="menu-text">Início</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/experience.html"> 
+<span class="menu-text">Experiência</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/research.html"> 
+<span class="menu-text">Pesquisa</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/portfolio/index.html"> 
+<span class="menu-text">Portfólio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/teaching.html"> 
+<span class="menu-text">Ensino</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/oquant.html"> 
+<span class="menu-text">Consultoria</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV Completo</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/contact.html"> 
+<span class="menu-text">Contato</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">EN</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Estudo de Caso 30 · Dezembro de 2026
+</div>
+<section id="o-que-faz-uma-colheitadeira-parar-no-meio-da-safra" class="level1">
+<h1>O que faz uma colheitadeira parar no meio da safra</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Manutenção preditiva · Rede CAN · Risco em tempo discreto · Eventos recorrentes · Riscos competitivos · Interação em duas escalas · Grafo causal · Modelos estruturais marginais · Fórmula g · Double ML · Floresta causal · Variáveis instrumentais · Aprendizado de regras · Estudo de simulação · Python · JavaScript · 133 testes
+</p>
+</section>
+</div>
+<div class="rh-section">
+<p><strong>Todos os dados de máquina, operador e falha deste case são sintéticos.</strong> O clima diário (NASA POWER) e os calendários de colheita (CONAB) de quatro municípios brasileiros são reais. Nenhum fabricante publica registros de falha de colheitadeira, então, como a pesquisa de prognóstico fez com motores simulados (Saxena et al., 2008), o case monta uma frota em que toda causa é conhecida e mede cada método contra ela. Os números abaixo dizem o quanto um método recupera essa verdade, não com que frequência uma máquina real quebra.</p>
+</div>
+<section id="a-pergunta-de-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-pergunta-de-negócio">A pergunta de negócio</h2>
+<p>Uma colheitadeira que para no meio da colheita da soja para na pior hora: a chuva está chegando, a lavoura está pronta e cada hora conta. Ela para por dois tipos de motivo. O rotor embucha com palha úmida, e desembuchar custa de 20 a 60 minutos; ou uma peça quebra (correia, rolamento, arrefecimento do motor, navalha, transmissão hidrostática, côncavo), e isso pode custar dias.</p>
+<p>A cabine já lê muita coisa: pressão do rotor, patinação da correia, carga e rotação do motor, temperatura do arrefecimento, pressão do óleo, umidade do grão, o entupimento da tela do radiador. Quem cuida da frota pede duas coisas diferentes a essas leituras.</p>
+<ul>
+<li><strong>Quais leituras, sozinhas ou juntas, avisam que uma parada vem nos próximos 30 minutos?</strong></li>
+<li><strong>Quais decisões mudam o risco?</strong> Com que força alimentar a máquina, a que hora começar de manhã, de quanto em quanto tempo limpar a tela do radiador, em que rotação girar o rotor, se vale pagar a revisão completa antes da safra.</li>
+</ul>
+</section>
+<section id="a-cabine-avisa-mas-não-decide" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-cabine-avisa-mas-não-decide">A cabine avisa, mas não decide</h2>
+<p>A patinação da correia sobe antes de um embuchamento. Ela sobe porque o operador está alimentando a máquina além do que a palha permite. Um alarme de patinação pode avisar bem e ainda assim não dizer nada sobre com que força alimentar: a patinação é sintoma da decisão, não alavanca. Um modelo que prevê bem pode ser lido ao contrário, e a decisão que ele sugere pode piorar as coisas.</p>
+<p>O mundo deste case tem as armadilhas de uma frota real.</p>
+<ul>
+<li><strong>A chuva apressa todo mundo.</strong> Com chuva na previsão, o operador alimenta mais forte, começa com a palha úmida e pula a limpeza da tela. Dia de chuva é pior por todos os motivos ao mesmo tempo.</li>
+<li><strong>A cabine volta para a decisão.</strong> O operador reduz a alimentação quando a pressão do rotor sobe, então o que ele faz depende do que a cabine mostrou minutos antes.</li>
+<li><strong>Algumas causas nunca ficam registradas.</strong> A habilidade do operador e a gestão de cada grupo de fazendas mudam as decisões e as falhas, e nenhuma coluna guarda isso.</li>
+<li><strong>O dado não falta ao acaso.</strong> A telemetria cai mais nas lavouras longe da cidade (e, num dos cenários abaixo, com a palha úmida, onde o embuchamento acontece); máquina com problema vai para a revenda e some do registro.</li>
+</ul>
+<p>A frota: 400 colheitadeiras de rotor axial e de cilindro tangencial, em 4 classes de potência, ao longo de 3 safras de soja e milho em Sorriso (MT), Rio Verde (GO), Cascavel (PR) e Cruz Alta (RS), em janelas de 10 minutos. A física se apoia na literatura: a capacidade do rotor segundo Miu (2015), a parada por chuva segundo de Toro et al.&nbsp;(2012), a haste verde da soja segundo Geiss et al.&nbsp;(2025) e a divisão das falhas por sistema segundo Pavlyuk et al.&nbsp;(2022). O ASSUMPTIONS.md do repositório lista cada valor e sua fonte.</p>
+</section>
+<section id="a-verdade-por-intervenção" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-verdade-por-intervenção">A verdade, por intervenção</h2>
+<p>A verdade não é um coeficiente tirado do gerador. Cada efeito vem de rodar a mesma frota duas vezes, com o mesmo clima, as mesmas lavouras e os mesmos operadores, uma vez com cada escolha, e comparar as duas. O gerador foi revisto uma vez, depois de um piloto que já comparava métodos com uma verdade anterior. Dali em diante o código, a configuração e o clima ficaram fixados por hash (tag world-v1 no repositório), e todo resultado desta página registra os mesmos hashes.</p>
+<p>Alimentar a 90% da capacidade em vez de 70% acrescenta <strong>2,03 embuchamentos a cada 100 horas de trabalho</strong>. É esse o número que cada método causal abaixo tenta recuperar.</p>
+</section>
+<section id="experimente" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
+<p>Na cabine, escolha a cultura, a hora e a umidade, mexa na velocidade, no rotor e no côncavo e veja a pressão do rotor, a patinação, a chance de embuchar nos próximos 30 minutos, a perda de grão e os hectares por hora. As outras abas mostram quais pares de leituras avisam juntos (com a verdade a um clique), o que cada decisão faz com área, grão e horas, e como cada método se saiu em cada cenário.</p>
+<link rel="stylesheet" href="../../assets/case30/sim.css?v=1">
+<div id="chf-app" data-src="../../assets/case30/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case30/core.js?v=1"></script>
+<script src="../../assets/case30/sim.js?v=1"></script>
+</section>
+<section id="quais-leituras-avisam" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="quais-leituras-avisam">1. Quais leituras avisam</h2>
+<p><strong>Método.</strong> Dois modelos da chance de embuchar em cada janela de 10 minutos, treinados em 280 máquinas ao longo de 2 safras e testados em 120 outras máquinas na última safra (1.595 embuchamentos): um modelo de risco em tempo discreto com fragilidade por máquina (Jenkins, 1995) e gradient boosting nas mesmas janelas.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Modelo</th>
+<th>Ordenação dos próximos 30 minutos (AUC)</th>
+<th>Inclinação de calibração</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Risco em tempo discreto</td>
+<td>0,610</td>
+<td>0,84</td>
+</tr>
+<tr class="even">
+<td>Gradient boosting</td>
+<td>0,606</td>
+<td>0,75</td>
+</tr>
+</tbody>
+</table>
+<p>Nenhum dos dois ordena a próxima meia hora muito melhor que uma moeda. A umidade da palha e a haste verde movem o embuchamento, e nenhum sensor as lê. Como alarme, o modelo de risco avisou 16% dos embuchamentos com pelo menos 10 minutos de antecedência, com antecedência mediana de 50 minutos, a 1,0 alarmes falsos por máquina e dia.</p>
+<p><strong>Leituras que avisam juntas.</strong> Dos 45 pares de leituras, 17 combinações carregam risco excedente de embuchamento na verdade. Como quatro formas comuns de encontrá-las se saíram:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Método</th>
+<th>Combinações apontadas</th>
+<th>Verdadeiras entre elas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Interação aditiva (RERI) do modelo de risco (Knol e VanderWeele, 2012)</td>
+<td>9</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<td>Termo de produto do mesmo modelo</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>Efeito marginal da interação com leituras defasadas (Ai e Norton, 2003)</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Dez pares SHAP mais fortes do boosting, entre todas as entradas (Lundberg et al., 2020)</td>
+<td>10</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Dez pares SHAP mais fortes, só entre os pares de leituras</td>
+<td>10</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>A escala aditiva acha cerca de metade delas e não aponta nenhuma falsa. O efeito marginal da interação, a correção de praxe para um modelo não linear, não acha nenhum par de leituras de dez minutos antes que passe o corte de testes múltiplos. Os pares SHAP, a resposta de praxe num painel, apontam para a meta de alimentação do operador, a previsão de chuva, a hora e o histórico de embuchamento: preditores reais, mas nenhum dos dez é um par de leituras que a verdade avalia. Só entre os pares de leituras, os dez pares SHAP mais fortes têm 2 verdadeiros.</p>
+</section>
+<section id="o-que-muda-o-risco" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="o-que-muda-o-risco">2. O que muda o risco</h2>
+<p><strong>Uma frota de 400 máquinas.</strong> Embuchamentos a cada 100 horas acrescentados por alimentar a 90% em vez de 70% da capacidade; verdade 2,03.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Método</th>
+<th>Estimativa</th>
+<th>Intervalo de 95%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Regressão com todas as leituras como controle</td>
+<td>0,81</td>
+<td>0,68 a 0,94</td>
+</tr>
+<tr class="even">
+<td>Conjunto de ajuste lido do grafo causal</td>
+<td>1,56</td>
+<td>1,44 a 1,67</td>
+</tr>
+<tr class="odd">
+<td>Efeitos fixos de máquina e operador</td>
+<td>1,74</td>
+<td>1,61 a 1,87</td>
+</tr>
+<tr class="even">
+<td>Modelo estrutural marginal (Robins et al., 2000)</td>
+<td>1,05</td>
+<td>0,46 a 1,64</td>
+</tr>
+<tr class="odd">
+<td>Fórmula g paramétrica</td>
+<td>1,84</td>
+<td>1,74 a 1,93</td>
+</tr>
+<tr class="even">
+<td>Double machine learning (Chernozhukov et al., 2018)</td>
+<td>1,89</td>
+<td>1,78 a 2,00</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Quem erra, e por quê.</strong></p>
+<ul>
+<li><strong>Todas as leituras como controle</strong> pega menos da metade do efeito. A pressão do rotor e a patinação ficam entre a alimentação e o embuchamento; segurá-las fixas tira a maior parte do caminho que a pergunta quer medir (Westreich e Greenland, 2013).</li>
+<li><strong>O grafo causal</strong> corrige isso e ainda fica aquém. O conjunto que ele ajusta deixa de fora quatro variáveis observadas que o grafo lista (controle automático de alimentação, distância até a revenda, chuva do dia e produtividade); com elas a estimativa vai de 1,56 para 1,65. A maior parte do que falta está escondida, e não onde se imaginaria. Pôr no ajuste a habilidade do operador e a gestão do grupo, coisa que nenhuma frota real consegue, só a leva a 1,67. Pôr o estado da lavoura a leva a 1,85: a umidade da palha e a haste verde movem tanto a força com que o operador alimenta quanto o embuchamento, e nenhum sensor as lê. Mesmo com todas as causas escondidas ela fica em 1,87, abaixo de 2,03. Para anular o efeito inteiro, uma causa escondida precisaria de razão de risco de 2,37 com a alimentação e com o embuchamento (VanderWeele e Ding, 2017), ou explicar 71% do que sobra de cada um (Cinelli e Hazlett, 2020).</li>
+<li><strong>O modelo estrutural marginal</strong> precisa pesar longas sequências de decisões que reagem à cabine. Os pesos se concentram em poucas máquinas: cortados em 1% e 99%, ficam apoiados em 89 máquinas efetivas e a estimativa cai; sem corte, em 1,0.</li>
+<li><strong>A fórmula g e o double machine learning</strong> chegam mais perto. Em muitas frotas o double machine learning fica quase sem viés; seu intervalo cobriu a verdade em 85% delas, e 20 frotas são poucas para separar isso de 95%.</li>
+</ul>
+<p><strong>Em 50 frotas.</strong> Uma frota pode dar sorte. Em 50 frotas de 100 máquinas (os métodos pesados em 20), viés e cobertura do intervalo de 95%, com seus erros de Monte Carlo (Morris et al., 2019):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Método</th>
+<th>Viés</th>
+<th>Cobertura</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Todas as leituras como controle</td>
+<td>-1,04 (0,03)</td>
+<td>0% (0%)</td>
+</tr>
+<tr class="even">
+<td>Grafo causal</td>
+<td>-0,28 (0,03)</td>
+<td>32% (7%)</td>
+</tr>
+<tr class="odd">
+<td>Efeitos fixos</td>
+<td>-0,11 (0,03)</td>
+<td>86% (5%)</td>
+</tr>
+<tr class="even">
+<td>Modelo estrutural marginal</td>
+<td>-0,96 (0,08)</td>
+<td>56% (7%)</td>
+</tr>
+<tr class="odd">
+<td>Fórmula g</td>
+<td>-0,14 (0,04)</td>
+<td>70% (10%)</td>
+</tr>
+<tr class="even">
+<td>Double machine learning</td>
+<td>+0,03 (0,04)</td>
+<td>85% (8%)</td>
+</tr>
+<tr class="odd">
+<td>Floresta causal (Wager e Athey, 2018)</td>
+<td>+0,07 (0,04)</td>
+<td>100% (0%)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A revisão de pré-safra.</strong> Uma revisão completa em vez de parcial muda as horas paradas a cada 100 horas em -0,39 na verdade. A falta de técnicos na revenda, usada como instrumento, dá -0,62 (-1,36 a +0,12). A distância até a revenda também parece instrumento, mas ela alonga todo conserto: dá +2,44, sinal trocado, dentro de um intervalo tão largo (-0,71 a +5,59) que passaria num teste de cobertura e enganaria quem lesse o ponto.</p>
+</section>
+<section id="área-grão-e-horas-ao-mesmo-tempo" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="área-grão-e-horas-ao-mesmo-tempo">3. Área, grão e horas ao mesmo tempo</h2>
+<p>Uma regulagem é uma escolha entre três coisas. Alimentar mais forte colhe mais hectares por hora, perde mais grão e embucha mais. A verdade por máquina e safra:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Decisão</th>
+<th>Embuchamentos a cada 100 h</th>
+<th>Horas paradas a cada 100 h</th>
+<th>Sacas perdidas por ha</th>
+<th>Hectares por hora</th>
+<th>Hectares equivalentes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Alimentação em 90% em vez de 70% da capacidade</td>
+<td>+2,03</td>
+<td>+1,82</td>
+<td>+0,26</td>
+<td>+1,59</td>
+<td>+680</td>
+</tr>
+<tr class="even">
+<td>Rotor 100 rpm acima da rotação recomendada em vez de 100 rpm abaixo</td>
+<td>-2,51</td>
+<td>-1,26</td>
+<td>-0,23</td>
+<td>+0,00</td>
+<td>+112</td>
+</tr>
+<tr class="odd">
+<td>Esperar a palha secar em vez de começar às 8h</td>
+<td>-0,06</td>
+<td>-0,08</td>
+<td>-0,01</td>
+<td>+0,20</td>
+<td>-260</td>
+</tr>
+<tr class="even">
+<td>Limpar a tela do radiador a cada 4 h em vez de a cada 10 h</td>
+<td>+0,01</td>
+<td>-0,04</td>
+<td>+0,01</td>
+<td>+0,01</td>
+<td>-75</td>
+</tr>
+<tr class="odd">
+<td>Controle automático de alimentação ligado em vez de desligado</td>
+<td>+0,01</td>
+<td>+0,01</td>
+<td>-0,39</td>
+<td>+0,46</td>
+<td>+254</td>
+</tr>
+<tr class="even">
+<td>Revisão de pré-safra completa em vez de parcial</td>
+<td>+0,08</td>
+<td>-0,39</td>
+<td>+0,01</td>
+<td>+0,24</td>
+<td>+138</td>
+</tr>
+</tbody>
+</table>
+<p>Um hectare equivalente é um hectare colhido, menos o grão perdido (em hectares da produtividade da lavoura) e menos as horas paradas (em hectares que a máquina teria colhido nelas).</p>
+<p><strong>Uma regra para cada dia.</strong> Uma regra que lê a manhã antes de escolher é um regime dinâmico (Murphy, 2003). A melhor regra de profundidade dois na verdade, que olha a previsão e a palha de manhã, chega a 4.444 hectares equivalentes por máquina e safra. Acelerar sempre chega a 4.383; ritmo firme sempre, 3.657; cautela sempre, 3.241. Uma regra aprendida com os dados da própria frota, com escores duplamente robustos (Athey e Wager, 2021), chega a 3.891: perde 553 para a melhor regra e fica abaixo de acelerar todo dia. A melhor regra alivia quando a palha está seca de manhã e acelera quando está úmida; a regra aprendida acelera com a palha seca e, com a palha úmida, alivia a não ser que haja chuva na previsão.</p>
+</section>
+<section id="o-que-quebra-cada-método" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="o-que-quebra-cada-método">4. O que quebra cada método</h2>
+<p>Para cada cenário foi sorteado um conjunto novo de 50 frotas com uma coisa mudada. Viés do efeito da alimentação, com a cobertura entre parênteses:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Cenário</th>
+<th>Todas as leituras</th>
+<th>Grafo causal</th>
+<th>Efeitos fixos</th>
+<th>Fórmula g</th>
+<th>Double ML</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a, base</td>
+<td>-1,04 (0%)</td>
+<td>-0,28 (32%)</td>
+<td>-0,11 (86%)</td>
+<td>-0,14 (70%)</td>
+<td>+0,03 (85%)</td>
+</tr>
+<tr class="even">
+<td>b, a habilidade também embucha o rotor direto</td>
+<td>-1,17 (0%)</td>
+<td>-0,33 (30%)</td>
+<td>-0,29 (50%)</td>
+<td>-0,16 (60%)</td>
+<td>-0,04 (85%)</td>
+</tr>
+<tr class="odd">
+<td>c, controle automático na maioria das máquinas</td>
+<td>-0,52 (18%)</td>
+<td>-0,31 (64%)</td>
+<td>-0,21 (78%)</td>
+<td>+0,01 (70%)</td>
+<td>+0,36 (50%)</td>
+</tr>
+<tr class="even">
+<td>d, telemetria cai no terreno úmido</td>
+<td>-1,06 (0%)</td>
+<td>-0,28 (40%)</td>
+<td>-0,09 (88%)</td>
+<td>-0,20 (25%)</td>
+<td>+0,01 (90%)</td>
+</tr>
+<tr class="odd">
+<td>e, embuchamento por limiar, não por curva suave</td>
+<td>-1,51 (0%)</td>
+<td>-0,08 (76%)</td>
+<td>+0,58 (14%)</td>
+<td>-0,17 (55%)</td>
+<td>+0,69 (10%)</td>
+</tr>
+<tr class="even">
+<td>f, frota de 40</td>
+<td>-1,07 (0%)</td>
+<td>-0,25 (64%)</td>
+<td>-0,07 (90%)</td>
+<td>-0,11 (70%)</td>
+<td>-0,04 (95%)</td>
+</tr>
+</tbody>
+</table>
+<p>Como nas competições que medem métodos contra verdades simuladas (Dorie et al., 2019), cada mudança quebra um método diferente, e nenhuma coluna acerta em todas as linhas.</p>
+<ul>
+<li><strong>b.</strong> Um operador escondido mais forte puxa os efeitos fixos para -0,29, com cobertura de 50%; o double ML fica em -0,04.</li>
+<li><strong>c.</strong> Com controle automático na maioria das máquinas, os dois níveis de alimentação quase nunca se encontram nas mesmas condições. O efeito verdadeiro cai para +1,45; o double ML erra por +0,36 e cobre 50%, enquanto a fórmula g fica em +0,01.</li>
+<li><strong>d.</strong> Perder telemetria no terreno úmido deixa os outros métodos perto do cenário base, mas a fórmula g escorrega para -0,20 e cobre 25%.</li>
+<li><strong>e.</strong> Quando o embuchamento salta num limiar, efeitos fixos e double ML passam do ponto (+0,58 e +0,69 sobre um efeito verdadeiro de +1,97) e cobrem 14% e 10%; o ajuste pelo grafo causal, atrás dos dois no cenário base, chega mais perto, com -0,08.</li>
+<li><strong>f.</strong> Com 40 máquinas, efeitos fixos e double ML ainda se seguram. O instrumento, a falta de técnicos na revenda, só dá estimativa em 28 de 50 frotas.</li>
+</ul>
+</section>
+<section id="quanto-pesa-a-limpeza-do-dado" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="quanto-pesa-a-limpeza-do-dado">5. Quanto pesa a limpeza do dado</h2>
+<p>Um registro CAN real, como os que o registrador aberto ISOBlue HD grava (Wang et al., 2020), chega com buracos, sensores travados e fora de faixa, quadros duplicados e fora de ordem, códigos de falha apagados, fluxo de massa sem calibração, sensor de umidade derivando e plataforma trocada entre máquinas. Os mesmos estimadores rodaram em 20 máquinas ao longo de 15 dias de quadros brutos com 5% de cada defeito, uma vez por um pipeline cuidadoso e outra por um descuidado. A comparação entre o pipeline cuidadoso e o descuidado vale só para o milho; a soja ficou fora do recorte. O descuidado moveu a estimativa do grafo causal de 0,88 para 0,39 embuchamentos a cada 100 horas e a da fórmula g em -0,31. Num recorte tão pequeno a estimativa do grafo causal tem erro-padrão de 0,53 no cuidadoso e 0,59 no descuidado, então a mudança fica dentro do ruído: o recorte testa o pipeline, não mede quanto a limpeza pesa numa frota inteira. O registro bruto não tem a meta de alimentação, então os dois pipelines a reconstroem a partir da velocidade, da largura da plataforma e da produtividade. O modelo estrutural marginal quase não se mexeu (+0,01), mas nesse recorte pequeno ele fica perto de zero dos dois jeitos (+0,01 no cuidadoso, +0,02 no descuidado), então não diz nada aqui.</p>
+</section>
+<section id="limites" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limites">Limites</h2>
+<ul>
+<li><strong>A frota é sintética.</strong> O case mede métodos contra uma verdade conhecida. Não diz nada sobre a taxa de falha de nenhuma máquina, fabricante ou modelo real.</li>
+<li><strong>A verdade vem de um gerador.</strong> Um método que ganha aqui ganha nesta estrutura causal. O cenário e muda a forma do embuchamento para mostrar o quanto a ordem dos métodos depende dela.</li>
+<li><strong>As frotas do Monte Carlo têm 100 máquinas,</strong> não as 400 dos resultados de uma frota, para caber num laptop. Os intervalos lá são mais largos que numa frota de 400.</li>
+<li><strong>Incêndio fica fora da página.</strong> O repositório roda como cenário próprio, com as origens do fogo segundo Val-Aguasca et al.&nbsp;(2019).</li>
+<li><strong>Algumas análises planejadas não estão aqui.</strong> Só o nível de alimentação e a revisão de pré-safra têm estimadores; as outras decisões da seção 3 vêm só da verdade. A análise de sensibilidade roda só no cenário base, o modelo estrutural marginal não pondera pelas máquinas que saem do registro para conserto, a fórmula g compara níveis fixos de alimentação, não regras que reagem à cabine, e a regra aprendida escolhe só a força da alimentação, não a hora de começar nem a limpeza da tela.</li>
+<li><strong>O repositório ajusta mais do que esta página mostra:</strong> modelos de eventos recorrentes para o embuchamento (Andersen e Gill, 1982; Prentice et al., 1981), riscos competitivos para as falhas de peça (Fine e Gray, 1999), regras fixas de alarme e um ensaio-alvo para a revisão de pré-safra (Hernán e Robins, 2016).</li>
+<li><strong>Os intervalos do instrumento são agrupados por máquina,</strong> enquanto o instrumento varia por grupo de revenda, então ficam mais estreitos do que deveriam.</li>
+</ul>
+</section>
+<section id="o-que-a-verdade-guarda" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="o-que-a-verdade-guarda">O que a verdade guarda</h2>
+<p>Revelado depois dos resultados. Combinações de leituras com risco excedente de embuchar nos próximos 30 minutos, na escala aditiva:</p>
+<ul>
+<li>Patinação da correia e rotação do motor: menos que aditivo</li>
+<li>Patinação da correia e pressão do óleo: mais que aditivo</li>
+<li>Patinação da correia e alimentação (fração da capacidade): mais que aditivo</li>
+<li>Temperatura do arrefecimento e rotação do motor: menos que aditivo</li>
+<li>Temperatura do arrefecimento e tela do radiador entupida: mais que aditivo</li>
+<li>Umidade do grão e temperatura do arrefecimento: menos que aditivo</li>
+<li>Umidade do grão e pressão do óleo: mais que aditivo</li>
+<li>Umidade do grão e tela do radiador entupida: menos que aditivo</li>
+<li>Umidade do grão e alimentação (fração da capacidade): mais que aditivo</li>
+<li>Pressão do rotor e patinação da correia: mais que aditivo</li>
+<li>Pressão do rotor e rotação do motor: menos que aditivo</li>
+<li>Pressão do rotor e pressão do óleo: mais que aditivo</li>
+<li>Pressão do rotor e alimentação (fração da capacidade): mais que aditivo</li>
+<li>Tela do radiador entupida e rotação do motor: menos que aditivo</li>
+<li>Tela do radiador entupida e pressão do óleo: menos que aditivo</li>
+<li>Alimentação (fração da capacidade) e rotação do motor: menos que aditivo</li>
+<li>Alimentação acima de 0,9, umidade da palha acima de 22% e haste verde acima de 0,2: mais que aditivo</li>
+</ul>
+<p>Escondidos no gerador e nunca entregues a nenhum método: habilidade do operador, gestão do grupo de fazendas, desgaste de cada peça, umidade da palha e haste verde.</p>
+</section>
+<section id="aplicado-ao-seu-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="aplicado-ao-seu-negócio">Aplicado ao seu negócio</h2>
+<p>Toda frota que registra suas máquinas enfrenta a mesma divisão: um painel que avisa não é uma regra que decide. O mesmo trabalho vale para caminhões, colhedoras de cana, pulverizadores, caminhões de mineração e equipamento alugado: quais leituras avisam a tempo, quais decisões mudam o risco, e quanto do que o dado parece dizer é o operador, o clima ou o pipeline. Começa pelo <a href="../oquant.html#packages">Diagnóstico de Dados e IA</a> e roda no seu ambiente.</p>
+</section>
+<section id="código" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="código">Código</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/combine-harvester-failures">github.com/rhozon/combine-harvester-failures</a>
+</p>
+<p>Com Python 3.12:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> rotor.weather                              <span class="co"># NASA POWER, alguns minutos</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.truth <span class="at">--world</span> world-v1             <span class="co"># a verdade, cerca de 11 horas com 3 processos</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_prediction <span class="at">--world</span> world-v1    <span class="co"># cerca de 9 minutos</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_causal <span class="at">--world</span> world-v1        <span class="co"># cerca de 61 minutos</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.mc <span class="at">--scenario</span> a <span class="at">--reps</span> 50 <span class="at">--heavy-reps</span> 20 <span class="at">--machines</span> 100</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.export_app</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A suíte tem <strong>133 testes</strong> (3 lentos rodam à parte): o gerador contra a própria física, a verdade por intervenção, cada estimador em mundos pequenos o bastante para saber a resposta à mão, o pipeline CAN contra cada defeito injetado e o JavaScript da página contra o Python. O CI roda todos menos os lentos a cada push.</p>
+</section>
+<section id="referências" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="referências">Referências</h2>
+<ul>
+<li>Ai, C. and Norton, E. C. (2003). Interaction terms in logit and probit models. <em>Economics Letters</em>. <a href="https://doi.org/10.1016/S0165-1765(03)00032-6">doi:10.1016/S0165-1765(03)00032-6</a></li>
+<li>Andersen, P. K. and Gill, R. D. (1982). Cox’s regression model for counting processes: a large sample study. <em>The Annals of Statistics</em>. <a href="https://doi.org/10.1214/aos/1176345976">doi:10.1214/aos/1176345976</a></li>
+<li>Athey, S. and Wager, S. (2021). Policy learning with observational data. <em>Econometrica</em>. <a href="https://doi.org/10.3982/ECTA15732">doi:10.3982/ECTA15732</a></li>
+<li>Chernozhukov, V. et al.&nbsp;(2018). Double/debiased machine learning for treatment and structural parameters. <em>The Econometrics Journal</em>. <a href="https://doi.org/10.1111/ectj.12097">doi:10.1111/ectj.12097</a></li>
+<li>Cinelli, C. and Hazlett, C. (2020). Making sense of sensitivity: extending omitted variable bias. <em>Journal of the Royal Statistical Society Series B</em>. <a href="https://doi.org/10.1111/rssb.12348">doi:10.1111/rssb.12348</a></li>
+<li>de Toro et al.&nbsp;(2012). Cereal harvesting: strategies and costs under variable weather conditions. <em>Biosystems Engineering</em>. <a href="https://doi.org/10.1016/j.biosystemseng.2012.01.010">doi:10.1016/j.biosystemseng.2012.01.010</a></li>
+<li>Dorie, V. et al.&nbsp;(2019). Automated versus do-it-yourself methods for causal inference. <em>Statistical Science</em>. <a href="https://doi.org/10.1214/18-STS667">doi:10.1214/18-STS667</a></li>
+<li>Fine, J. P. and Gray, R. J. (1999). A proportional hazards model for the subdistribution of a competing risk. <em>Journal of the American Statistical Association</em>. <a href="https://doi.org/10.1080/01621459.1999.10474144">doi:10.1080/01621459.1999.10474144</a></li>
+<li>Geiss et al.&nbsp;(2025). Understanding green stem in soybeans. <em>Crop, Forage and Turfgrass Management</em>. <a href="https://doi.org/10.1002/cft2.70065">doi:10.1002/cft2.70065</a></li>
+<li>Hernán, M. A. and Robins, J. M. (2016). Using big data to emulate a target trial when a randomized trial is not available. <em>American Journal of Epidemiology</em>. <a href="https://doi.org/10.1093/aje/kwv254">doi:10.1093/aje/kwv254</a></li>
+<li>Jenkins, S. P. (1995). Easy estimation methods for discrete-time duration models. <em>Oxford Bulletin of Economics and Statistics</em>. <a href="https://doi.org/10.1111/j.1468-0084.1995.tb00031.x">doi:10.1111/j.1468-0084.1995.tb00031.x</a></li>
+<li>Knol, M. J. and VanderWeele, T. J. (2012). Recommendations for presenting analyses of effect modification and interaction. <em>International Journal of Epidemiology</em>. <a href="https://doi.org/10.1093/ije/dyr218">doi:10.1093/ije/dyr218</a></li>
+<li>Lundberg, S. M. et al.&nbsp;(2020). From local explanations to global understanding with explainable AI for trees. <em>Nature Machine Intelligence</em>. <a href="https://doi.org/10.1038/s42256-019-0138-9">doi:10.1038/s42256-019-0138-9</a></li>
+<li>Miu, P. (2015). Combine Harvesters: Theory, Modeling, and Design. <em>CRC Press</em>. <a href="https://doi.org/10.1201/b18852">doi:10.1201/b18852</a></li>
+<li>Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. <em>Statistics in Medicine</em>. <a href="https://doi.org/10.1002/sim.8086">doi:10.1002/sim.8086</a></li>
+<li>Murphy, S. A. (2003). Optimal dynamic treatment regimes. <em>Journal of the Royal Statistical Society Series B</em>. <a href="https://doi.org/10.1111/1467-9868.00389">doi:10.1111/1467-9868.00389</a></li>
+<li>Pavlyuk et al.&nbsp;(2022). Researching operational reliability of key combine systems in Stavropol Territory. <em>IOP Conference Series: Earth and Environmental Science</em>. <a href="https://doi.org/10.1088/1755-1315/996/1/012011">doi:10.1088/1755-1315/996/1/012011</a></li>
+<li>Prentice, R. L., Williams, B. J. and Peterson, A. V. (1981). On the regression analysis of multivariate failure time data. <em>Biometrika</em>. <a href="https://doi.org/10.1093/biomet/68.2.373">doi:10.1093/biomet/68.2.373</a></li>
+<li>Robins, J. M., Hernán, M. A. and Brumback, B. (2000). Marginal structural models and causal inference in epidemiology. <em>Epidemiology</em>. <a href="https://doi.org/10.1097/00001648-200009000-00011">doi:10.1097/00001648-200009000-00011</a></li>
+<li>Saxena, A. et al.&nbsp;(2008). Damage propagation modeling for aircraft engine run-to-failure simulation. <em>International Conference on Prognostics and Health Management</em>. <a href="https://doi.org/10.1109/PHM.2008.4711414">doi:10.1109/PHM.2008.4711414</a></li>
+<li>Val-Aguasca et al.&nbsp;(2019). Fire risks associated with combine harvesters. <em>Agronomy</em>. <a href="https://doi.org/10.3390/agronomy9120877">doi:10.3390/agronomy9120877</a></li>
+<li>VanderWeele, T. J. and Ding, P. (2017). Sensitivity analysis in observational research: introducing the E-value. <em>Annals of Internal Medicine</em>. <a href="https://doi.org/10.7326/M16-2607">doi:10.7326/M16-2607</a></li>
+<li>Wager, S. and Athey, S. (2018). Estimation and inference of heterogeneous treatment effects using random forests. <em>Journal of the American Statistical Association</em>. <a href="https://doi.org/10.1080/01621459.2017.1319839">doi:10.1080/01621459.2017.1319839</a></li>
+<li>Wang, Y., Liu, H., Krogmeier, J., Reibman, A. and Buckmaster, D. (2020). ISOBlue HD: an open-source platform for collecting context-rich agricultural machinery datasets. <em>Sensors</em>. <a href="https://doi.org/10.3390/s20205768">doi:10.3390/s20205768</a></li>
+<li>Westreich, D. and Greenland, S. (2013). The Table 2 fallacy. <em>American Journal of Epidemiology</em>. <a href="https://doi.org/10.1093/aje/kws412">doi:10.1093/aje/kws412</a></li>
+</ul>
+<p>Normas da camada bruta: SAE J1939 e ISO 11783. Clima: NASA POWER. Calendários de colheita: CONAB.</p>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrista &amp; Cientista de Dados · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

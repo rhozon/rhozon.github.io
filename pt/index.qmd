@@ -159,6 +159,7 @@ Preço e demanda, cada um com dados públicos, repositório, testes e um app par
   <a class="rh-pill" href="portfolio/rental-ancillary-pricing.html">Preço de Adicionais de Locação Quando o Preço Nunca Mudou</a>
   <a class="rh-pill" href="portfolio/crop-failure-el-nino.html">Quem Vê a Quebra de Safra Primeiro?</a>
   <a class="rh-pill" href="portfolio/hotel-capacity-pricing.html">Vender o Último Quarto</a>
+  <a class="rh-pill" href="portfolio/combine-harvester-failures.html">O Que Faz uma Colheitadeira Parar</a>
 </div>
 <p style="margin-top:1.2rem;"><a class="rh-btn rh-btn-ghost" href="portfolio/">Todos os estudos de caso </a></p>
 ```

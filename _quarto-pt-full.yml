@@ -37,6 +37,7 @@ project:
     - pt/portfolio/rental-ancillary-pricing.qmd
     - pt/portfolio/crop-failure-el-nino.qmd
     - pt/portfolio/hotel-capacity-pricing.qmd
+    - pt/portfolio/combine-harvester-failures.qmd
     - pt/teaching.qmd
     - pt/oquant.qmd
     - pt/contact.qmd

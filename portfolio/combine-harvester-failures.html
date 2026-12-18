@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A combine stops when the rotor plugs or a part fails. A synthetic fleet of 400 combines on real weather and real harvest calendars, with every cause known, scores the methods that read the cab’s sensors against the methods that estimate what a decision changes: hazard models, interactions on two scales, marginal structural models, g-formula, double machine learning, causal forests and instruments, with an app that runs in the browser.">
+
+<title>What Stops a Combine Mid-Harvest: Sensor Combinations That Warn and Decisions That Change the Risk, Case Study – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../styles.css">
+<meta property="og:title" content="What Stops a Combine Mid-Harvest: Sensor Combinations That Warn and Decisions That Change the Risk, Case Study">
+<meta property="og:description" content="A combine stops when the rotor plugs or a part fails. A synthetic fleet of 400 combines on real weather and real harvest calendars, with every cause known, scores the methods that read the cab’s sensors against the methods that estimate what a decision changes: hazard models, interactions on two scales, marginal structural models, g-formula, double machine learning, causal forests and instruments, with an app that runs in the browser.">
+<meta property="og:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="What Stops a Combine Mid-Harvest: Sensor Combinations That Warn and Decisions That Change the Risk, Case Study">
+<meta name="twitter:description" content="A combine stops when the rotor plugs or a part fails. A synthetic fleet of 400 combines on real weather and real harvest calendars, with every cause known, scores the methods that read the cab’s sensors against the methods that estimate what a decision changes: hazard models, interactions on two scales, marginal structural models, g-formula, double machine learning, causal forests and instruments, with an app that runs in the browser.">
+<meta name="twitter:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../experience.html"> 
+<span class="menu-text">Experience</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../portfolio/index.html"> 
+<span class="menu-text">Portfolio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../oquant.html"> 
+<span class="menu-text">Consulting</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../cv.html"> 
+<span class="menu-text">Full CV</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../pt/index.html"> 
+<span class="menu-text">PT</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Case Study 30 · December 2026
+</div>
+<section id="what-stops-a-combine-mid-harvest" class="level1">
+<h1>What Stops a Combine Mid-Harvest</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Predictive maintenance · CAN bus · Discrete-time hazard · Recurrent events · Competing risks · Interaction on two scales · Causal graph · Marginal structural models · g-formula · Double ML · Causal forest · Instrumental variables · Policy learning · Simulation study · Python · JavaScript · 133 tests
+</p>
+</section>
+</div>
+<div class="rh-section">
+<p><strong>All machine, operator and failure data in this case are synthetic.</strong> The daily weather (NASA POWER) and the harvest calendars (CONAB) of four Brazilian municipalities are real. No maker publishes combine failure logs, so, as prognostics research did with simulated engines (Saxena et al., 2008), the case builds a fleet in which every cause is known and scores each method against it. The numbers below say how well a method recovers that truth, not how often any real machine fails.</p>
+</div>
+<section id="the-business-question" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-business-question">The business question</h2>
+<p>A combine that stops in the middle of the soybean harvest stops when it matters most: the rain is coming, the field is ready and every hour counts. It stops for two kinds of reasons. The rotor plugs with wet straw, which costs 20 to 60 minutes of digging; or a part fails (a belt, a bearing, the engine cooling, the knife, the hydrostatic drive, the concave), which can cost days.</p>
+<p>The cab already reads a lot: rotor pressure, belt slip, engine load and speed, coolant temperature, oil pressure, grain moisture, the clogging of the radiator screen. A fleet manager asks two different things of those readings.</p>
+<ul>
+<li><strong>Which readings, alone or together, warn that a stop is coming in the next 30 minutes?</strong></li>
+<li><strong>Which decisions change the risk?</strong> How hard to feed the machine, when to start in the morning, how often to blow the radiator screen, how fast to turn the rotor, whether to pay for a full review before the season.</li>
+</ul>
+</section>
+<section id="the-cab-warns-but-does-not-decide" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-cab-warns-but-does-not-decide">The cab warns, but does not decide</h2>
+<p>Belt slip rises before a plug. It rises because the operator is feeding the machine past what the straw allows. An alarm on belt slip can be a good warning and still say nothing about how hard to feed: the slip is a symptom of the decision, not a lever. A model that predicts well can be read backwards, and the decision it suggests can make things worse.</p>
+<p>The world this case builds has the traps a real fleet has.</p>
+<ul>
+<li><strong>The rain hurries everyone.</strong> With rain in the forecast, operators feed harder, start on wet straw and skip the screen blow. Rain days are worse days for every reason at once.</li>
+<li><strong>The cab feeds back into the decision.</strong> Operators cut the feed when rotor pressure climbs, so what they do depends on what the cab showed a few minutes before.</li>
+<li><strong>Some causes are never recorded.</strong> Operator skill and the management of each farm group change both the decisions and the failures, and no column holds them.</li>
+<li><strong>The data are not missing at random.</strong> Telemetry drops more often in fields far from town (and, in one scenario below, on wet straw, where plugs happen); troubled machines leave for the dealer and vanish from the log.</li>
+</ul>
+<p>The fleet: 400 combines with axial and tangential rotors in 4 power classes, over 3 soybean and corn seasons in Sorriso (MT), Rio Verde (GO), Cascavel (PR) and Cruz Alta (RS), in 10-minute windows. The physics is anchored in the literature: the rotor’s capacity after Miu (2015), the daily rain stop after de Toro et al.&nbsp;(2012), green stem in soybeans after Geiss et al.&nbsp;(2025) and the share of failures by system after Pavlyuk et al.&nbsp;(2022). ASSUMPTIONS.md in the repository lists every value and its source.</p>
+</section>
+<section id="the-truth-by-intervention" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-truth-by-intervention">The truth, by intervention</h2>
+<p>The truth is not a coefficient picked from the generator. Each effect comes from running the same fleet twice, on the same weather, crops and operators, once under each choice, and comparing the two. The generator was revised once, after a pilot that already compared methods with an earlier truth. From then on its code, its configuration and the weather were fixed by hash (tag world-v1 in the repository), and every result on this page records the same hashes.</p>
+<p>Feeding at 90% of capacity instead of 70% adds <strong>2.03 plugs per 100 operating hours</strong>. That is the number every causal method below tries to recover.</p>
+</section>
+<section id="try-it" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="try-it">Try it</h2>
+<p>In the cab, choose the crop, the hour and the moisture, then move the speed, the rotor and the concave and watch the rotor pressure, the slip, the chance of a plug in the next 30 minutes, the grain lost and the hectares per hour. The other tabs show which pairs of readings warn together (with the truth one click away), what each decision does to area, grain and hours, and how each method fared in each scenario.</p>
+<link rel="stylesheet" href="../assets/case30/sim.css?v=1">
+<div id="chf-app" data-src="../assets/case30/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case30/core.js?v=1"></script>
+<script src="../assets/case30/sim.js?v=1"></script>
+</section>
+<section id="which-readings-warn" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="which-readings-warn">1. Which readings warn</h2>
+<p><strong>Method.</strong> Two models of the chance of a plug in each 10-minute window, trained on 280 machines over 2 seasons and scored on 120 other machines in the last season (1,595 plugs): a discrete-time hazard with a frailty for each machine (Jenkins, 1995) and gradient boosting on the same windows.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Ranking of the next 30 minutes (AUC)</th>
+<th>Calibration slope</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Discrete-time hazard</td>
+<td>0.610</td>
+<td>0.84</td>
+</tr>
+<tr class="even">
+<td>Gradient boosting</td>
+<td>0.606</td>
+<td>0.75</td>
+</tr>
+</tbody>
+</table>
+<p>Neither ranks the next half hour much better than a coin. Straw moisture and green stem drive plugging, and no sensor reads them. As an alarm, the hazard model warned of 16% of the plugs at least 10 minutes ahead, with a median lead of 50 minutes, at 1.0 false alarms per machine-day.</p>
+<p><strong>Readings that warn together.</strong> Of the 45 pairs of readings, 17 combinations carry excess risk of a plug in the truth. How four common ways of finding them fared:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Combinations reported</th>
+<th>True among them</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Additive interaction (RERI) from the hazard model (Knol and VanderWeele, 2012)</td>
+<td>9</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<td>Product term of the same model</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>Marginal interaction effect on lagged readings (Ai and Norton, 2003)</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Ten strongest SHAP pairs of the boosting model, among all its inputs (Lundberg et al., 2020)</td>
+<td>10</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Ten strongest SHAP pairs, among the pairs of readings only</td>
+<td>10</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>The additive scale finds about half of them and reports nothing false. The marginal interaction effect, the usual correction for a nonlinear model, finds no pair of readings ten minutes old that clears the multiple-testing bar. The SHAP pairs, the usual answer in a dashboard, point at the operator’s feed target, the rain forecast, the hour and the plug history: real predictors, but none of the ten is a pair of readings the truth evaluates. Kept to the pairs of readings, the ten strongest SHAP pairs hold 2 true ones.</p>
+</section>
+<section id="what-changes-the-risk" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="what-changes-the-risk">2. What changes the risk</h2>
+<p><strong>One fleet of 400 machines.</strong> Plugs per 100 hours added by feeding at 90% instead of 70% of capacity; truth 2.03.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Estimate</th>
+<th>95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Regression with every reading as a control</td>
+<td>0.81</td>
+<td>0.68 to 0.94</td>
+</tr>
+<tr class="even">
+<td>Adjustment set read from the causal graph</td>
+<td>1.56</td>
+<td>1.44 to 1.67</td>
+</tr>
+<tr class="odd">
+<td>Machine and operator fixed effects</td>
+<td>1.74</td>
+<td>1.61 to 1.87</td>
+</tr>
+<tr class="even">
+<td>Marginal structural model (Robins et al., 2000)</td>
+<td>1.05</td>
+<td>0.46 to 1.64</td>
+</tr>
+<tr class="odd">
+<td>Parametric g-formula</td>
+<td>1.84</td>
+<td>1.74 to 1.93</td>
+</tr>
+<tr class="even">
+<td>Double machine learning (Chernozhukov et al., 2018)</td>
+<td>1.89</td>
+<td>1.78 to 2.00</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Who is wrong, and why.</strong></p>
+<ul>
+<li><strong>Every reading as a control</strong> gets less than half the effect. Rotor pressure and belt slip sit between the feed and the plug; holding them fixed removes most of the path the question is about (Westreich and Greenland, 2013).</li>
+<li><strong>The causal graph</strong> fixes that and still falls short. The set it adjusts for leaves out four observed variables the graph lists (automatic feed control, distance to the dealer, the day’s rain and yield); with them the estimate goes from 1.56 to 1.65. Most of what remains is hidden, and not where one would guess. Adding operator skill and farm-group management, which no real fleet can do, only moves it to 1.67. Adding the state of the crop moves it to 1.85: straw moisture and green stem drive both how hard operators feed and how often the rotor plugs, and no sensor reads them. Even with every hidden cause it stays at 1.87, short of 2.03. To explain the whole effect away, a hidden cause would need a risk ratio of 2.37 with both the feed and the plug (VanderWeele and Ding, 2017), or explain 71% of what is left of both (Cinelli and Hazlett, 2020).</li>
+<li><strong>The marginal structural model</strong> has to weigh long sequences of decisions that react to the cab. Its weights pile onto a few machines: cut at 1% and 99%, they rest on 89 effective machines and the estimate is pulled down; uncut, on 1.0.</li>
+<li><strong>The g-formula and double machine learning</strong> come closest. Across many fleets double machine learning is nearly unbiased; its interval covered the truth in 85% of them, and 20 fleets are too few to tell that apart from 95%.</li>
+</ul>
+<p><strong>Across 50 fleets.</strong> One fleet can be lucky. Over 50 fleets of 100 machines (the heavy methods on 20), bias and coverage of the 95% interval, with their Monte Carlo errors (Morris et al., 2019):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Bias</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Every reading as a control</td>
+<td>-1.04 (0.03)</td>
+<td>0% (0%)</td>
+</tr>
+<tr class="even">
+<td>Causal graph</td>
+<td>-0.28 (0.03)</td>
+<td>32% (7%)</td>
+</tr>
+<tr class="odd">
+<td>Fixed effects</td>
+<td>-0.11 (0.03)</td>
+<td>86% (5%)</td>
+</tr>
+<tr class="even">
+<td>Marginal structural model</td>
+<td>-0.96 (0.08)</td>
+<td>56% (7%)</td>
+</tr>
+<tr class="odd">
+<td>g-formula</td>
+<td>-0.14 (0.04)</td>
+<td>70% (10%)</td>
+</tr>
+<tr class="even">
+<td>Double machine learning</td>
+<td>+0.03 (0.04)</td>
+<td>85% (8%)</td>
+</tr>
+<tr class="odd">
+<td>Causal forest (Wager and Athey, 2018)</td>
+<td>+0.07 (0.04)</td>
+<td>100% (0%)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The pre-season review.</strong> A full review against a partial one changes hours stopped per 100 hours by -0.39 in the truth. A shortage of technicians at the dealer, used as an instrument, gives -0.62 (-1.36 to +0.12). The distance to the dealer looks like an instrument too, but it also lengthens every repair: it gives +2.44, the wrong sign, inside an interval so wide (-0.71 to +5.59) that it would pass a coverage check and mislead anyone who read the point.</p>
+</section>
+<section id="area-grain-and-hours-at-once" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="area-grain-and-hours-at-once">3. Area, grain and hours at once</h2>
+<p>A setting is a choice among three things. Feeding harder cuts more hectares per hour, loses more grain and plugs more. The truth per machine-season:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>Plugs per 100 h</th>
+<th>Hours stopped per 100 h</th>
+<th>Sacks lost per ha</th>
+<th>Hectares per hour</th>
+<th>Hectare-equivalents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Feed at 90% instead of 70% of capacity</td>
+<td>+2.03</td>
+<td>+1.82</td>
+<td>+0.26</td>
+<td>+1.59</td>
+<td>+680</td>
+</tr>
+<tr class="even">
+<td>Rotor 100 rpm above the recommended speed instead of 100 below</td>
+<td>-2.51</td>
+<td>-1.26</td>
+<td>-0.23</td>
+<td>+0.00</td>
+<td>+112</td>
+</tr>
+<tr class="odd">
+<td>Wait for the straw to dry instead of starting at 8 h</td>
+<td>-0.06</td>
+<td>-0.08</td>
+<td>-0.01</td>
+<td>+0.20</td>
+<td>-260</td>
+</tr>
+<tr class="even">
+<td>Blow the radiator screen every 4 h instead of every 10 h</td>
+<td>+0.01</td>
+<td>-0.04</td>
+<td>+0.01</td>
+<td>+0.01</td>
+<td>-75</td>
+</tr>
+<tr class="odd">
+<td>Automatic feed control on instead of off</td>
+<td>+0.01</td>
+<td>+0.01</td>
+<td>-0.39</td>
+<td>+0.46</td>
+<td>+254</td>
+</tr>
+<tr class="even">
+<td>Full pre-season review instead of a partial one</td>
+<td>+0.08</td>
+<td>-0.39</td>
+<td>+0.01</td>
+<td>+0.24</td>
+<td>+138</td>
+</tr>
+</tbody>
+</table>
+<p>A hectare-equivalent is a hectare harvested, less the grain lost (in hectares of the field’s yield) and less the hours stopped (in hectares the machine would have cut in them).</p>
+<p><strong>A rule for each day.</strong> A rule that reads the morning before choosing is a dynamic regime (Murphy, 2003). The best rule of depth two in the truth, which looks at the forecast and the straw each morning, reaches 4,444 hectare-equivalents per machine-season. Always pushing reaches 4,383; always steady, 3,657; always careful, 3,241. A rule learned from the fleet’s own data with doubly robust scores (Athey and Wager, 2021) reaches 3,891: it loses 553 to the best rule and does worse than pushing every day. The best rule eases off when the straw is dry in the morning and pushes when it is wet; the learned rule pushes on dry straw and, on wet straw, eases off unless rain is forecast.</p>
+</section>
+<section id="what-breaks-each-method" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="what-breaks-each-method">4. What breaks each method</h2>
+<p>For each scenario a fresh set of 50 fleets was drawn with one thing changed. Bias of the feed effect, with coverage in brackets:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>Every reading</th>
+<th>Causal graph</th>
+<th>Fixed effects</th>
+<th>g-formula</th>
+<th>Double ML</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a, base</td>
+<td>-1.04 (0%)</td>
+<td>-0.28 (32%)</td>
+<td>-0.11 (86%)</td>
+<td>-0.14 (70%)</td>
+<td>+0.03 (85%)</td>
+</tr>
+<tr class="even">
+<td>b, skill also plugs the rotor directly</td>
+<td>-1.17 (0%)</td>
+<td>-0.33 (30%)</td>
+<td>-0.29 (50%)</td>
+<td>-0.16 (60%)</td>
+<td>-0.04 (85%)</td>
+</tr>
+<tr class="odd">
+<td>c, automatic feed control on most machines</td>
+<td>-0.52 (18%)</td>
+<td>-0.31 (64%)</td>
+<td>-0.21 (78%)</td>
+<td>+0.01 (70%)</td>
+<td>+0.36 (50%)</td>
+</tr>
+<tr class="even">
+<td>d, telemetry drops on wet ground</td>
+<td>-1.06 (0%)</td>
+<td>-0.28 (40%)</td>
+<td>-0.09 (88%)</td>
+<td>-0.20 (25%)</td>
+<td>+0.01 (90%)</td>
+</tr>
+<tr class="odd">
+<td>e, plugging by threshold, not a smooth curve</td>
+<td>-1.51 (0%)</td>
+<td>-0.08 (76%)</td>
+<td>+0.58 (14%)</td>
+<td>-0.17 (55%)</td>
+<td>+0.69 (10%)</td>
+</tr>
+<tr class="even">
+<td>f, a fleet of 40</td>
+<td>-1.07 (0%)</td>
+<td>-0.25 (64%)</td>
+<td>-0.07 (90%)</td>
+<td>-0.11 (70%)</td>
+<td>-0.04 (95%)</td>
+</tr>
+</tbody>
+</table>
+<p>As in data challenges that score methods against simulated truths (Dorie et al., 2019), each change breaks a different method, and no column is right in every row.</p>
+<ul>
+<li><strong>b.</strong> A stronger hidden operator pulls fixed effects to -0.29, covering 50% of the time; double ML stays at -0.04.</li>
+<li><strong>c.</strong> With automatic control on most machines, the two feed levels rarely meet under the same conditions. The true effect shrinks to +1.45; double ML lands +0.36 off and covers 50%, while the g-formula is at +0.01.</li>
+<li><strong>d.</strong> Losing telemetry on wet ground leaves the other methods close to the base case, but the g-formula slips to -0.20 and covers 25%.</li>
+<li><strong>e.</strong> When plugging jumps at a threshold, fixed effects and double ML overshoot (+0.58 and +0.69 on a true +1.97) and cover 14% and 10%; the causal graph adjustment, behind both in the base case, comes closest at -0.08.</li>
+<li><strong>f.</strong> With 40 machines, fixed effects and double ML still hold. The instrument, the dealer’s shortage of technicians, gives an estimate in only 28 of 50 fleets.</li>
+</ul>
+</section>
+<section id="how-much-the-data-cleaning-weighs" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="how-much-the-data-cleaning-weighs">5. How much the data cleaning weighs</h2>
+<p>A real CAN log, like those the open logger ISOBlue HD records (Wang et al., 2020), arrives with gaps, stuck and out-of-range sensors, duplicated and out-of-order frames, cleared fault codes, an uncalibrated mass flow, a drifting moisture sensor and a header swapped between machines. The same estimators ran on 20 machines over 15 days of raw frames with 5% of each defect, once through a careful pipeline and once through a careless one. The comparison of the careful and careless pipelines applies to corn only; soybeans were outside the cut. The careless pipeline moved the causal-graph estimate from 0.88 to 0.39 plugs per 100 hours and the g-formula by -0.31. On a slice this small the causal-graph estimate carries a standard error of 0.53 careful and 0.59 careless, so the shift sits within the noise: the slice tests the pipeline, it does not measure how much cleaning weighs in a full fleet. The raw log has no feed target, so both pipelines rebuild it from speed, header width and yield. The marginal structural model barely moved (+0.01), but on this small slice it sits near zero either way (+0.01 careful, +0.02 careless), so it says nothing here.</p>
+</section>
+<section id="limits" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limits">Limits</h2>
+<ul>
+<li><strong>The fleet is synthetic.</strong> The case measures methods against a known truth. It says nothing about the failure rate of any real machine, maker or model.</li>
+<li><strong>The truth comes from one generator.</strong> A method that wins here wins on this causal structure. Scenario e changes the shape of plugging to show how much the ranking depends on it.</li>
+<li><strong>The Monte Carlo fleets have 100 machines,</strong> not the 400 of the single-fleet results, to keep the study within reach of one laptop. Their intervals are wider than in a fleet of 400.</li>
+<li><strong>Fire is out of the page.</strong> The repository runs it as a scenario of its own, with the origins of fires after Val-Aguasca et al.&nbsp;(2019).</li>
+<li><strong>Some planned analyses are not here.</strong> Only the feed level and the pre-season review have estimators; the other decisions in section 3 come from the truth alone. The sensitivity analysis runs only in the base scenario, the marginal structural model does not weight for machines that leave the log for repair, the g-formula compares fixed feed levels rather than rules that react to the cab, and the learned rule picks only how hard to feed, not the start hour or the screen blow.</li>
+<li><strong>The repository fits more than this page shows:</strong> recurrent-event models for plugs (Andersen and Gill, 1982; Prentice et al., 1981), competing risks for part failures (Fine and Gray, 1999), fixed alert rules and a target trial for the pre-season review (Hernán and Robins, 2016).</li>
+<li><strong>The instrument’s intervals are clustered by machine,</strong> while the instrument varies by dealer group, so they are narrower than they should be.</li>
+</ul>
+</section>
+<section id="what-the-truth-holds" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="what-the-truth-holds">What the truth holds</h2>
+<p>Revealed after the results. Combinations of readings with excess risk of a plug in the next 30 minutes, on the additive scale:</p>
+<ul>
+<li>Belt slip and engine speed: less than additive</li>
+<li>Belt slip and oil pressure: more than additive</li>
+<li>Belt slip and feed (share of capacity): more than additive</li>
+<li>Coolant temperature and engine speed: less than additive</li>
+<li>Coolant temperature and radiator screen clogging: more than additive</li>
+<li>Grain moisture and coolant temperature: less than additive</li>
+<li>Grain moisture and oil pressure: more than additive</li>
+<li>Grain moisture and radiator screen clogging: less than additive</li>
+<li>Grain moisture and feed (share of capacity): more than additive</li>
+<li>Rotor pressure and belt slip: more than additive</li>
+<li>Rotor pressure and engine speed: less than additive</li>
+<li>Rotor pressure and oil pressure: more than additive</li>
+<li>Rotor pressure and feed (share of capacity): more than additive</li>
+<li>Radiator screen clogging and engine speed: less than additive</li>
+<li>Radiator screen clogging and oil pressure: less than additive</li>
+<li>Feed (share of capacity) and engine speed: less than additive</li>
+<li>Feed above 0.9, straw moisture above 22% and green stem above 0.2: more than additive</li>
+</ul>
+<p>Hidden in the generator and never handed to any method: operator skill, farm-group management, the wear of each part, straw moisture and green stem.</p>
+</section>
+<section id="applied-to-your-business" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="applied-to-your-business">Applied to your business</h2>
+<p>Any fleet that logs its machines faces the same split: a dashboard that warns is not a rule that decides. The same work applies to trucks, sugarcane harvesters, sprayers, mining haulers and rented equipment: which readings warn in time, which decisions change the risk, and how much of what the data seem to say is the operator, the weather or the pipeline. It starts with the <a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.</p>
+</section>
+<section id="code" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/combine-harvester-failures">github.com/rhozon/combine-harvester-failures</a>
+</p>
+<p>With Python 3.12:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> rotor.weather                              <span class="co"># NASA POWER, a few minutes</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.truth <span class="at">--world</span> world-v1             <span class="co"># the truth, about 11 hours with 3 workers</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_prediction <span class="at">--world</span> world-v1    <span class="co"># about 9 minutes</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_causal <span class="at">--world</span> world-v1        <span class="co"># about 61 minutes</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.mc <span class="at">--scenario</span> a <span class="at">--reps</span> 50 <span class="at">--heavy-reps</span> 20 <span class="at">--machines</span> 100</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.export_app</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The suite has <strong>133 tests</strong> (3 slow ones run apart): the generator against its own physics, the truth by intervention, every estimator on worlds small enough to know the answer by hand, the CAN pipeline against each injected defect, and the page’s JavaScript against Python. CI runs all but the slow ones on every push.</p>
+</section>
+<section id="references" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Ai, C. and Norton, E. C. (2003). Interaction terms in logit and probit models. <em>Economics Letters</em>. <a href="https://doi.org/10.1016/S0165-1765(03)00032-6">doi:10.1016/S0165-1765(03)00032-6</a></li>
+<li>Andersen, P. K. and Gill, R. D. (1982). Cox’s regression model for counting processes: a large sample study. <em>The Annals of Statistics</em>. <a href="https://doi.org/10.1214/aos/1176345976">doi:10.1214/aos/1176345976</a></li>
+<li>Athey, S. and Wager, S. (2021). Policy learning with observational data. <em>Econometrica</em>. <a href="https://doi.org/10.3982/ECTA15732">doi:10.3982/ECTA15732</a></li>
+<li>Chernozhukov, V. et al.&nbsp;(2018). Double/debiased machine learning for treatment and structural parameters. <em>The Econometrics Journal</em>. <a href="https://doi.org/10.1111/ectj.12097">doi:10.1111/ectj.12097</a></li>
+<li>Cinelli, C. and Hazlett, C. (2020). Making sense of sensitivity: extending omitted variable bias. <em>Journal of the Royal Statistical Society Series B</em>. <a href="https://doi.org/10.1111/rssb.12348">doi:10.1111/rssb.12348</a></li>
+<li>de Toro et al.&nbsp;(2012). Cereal harvesting: strategies and costs under variable weather conditions. <em>Biosystems Engineering</em>. <a href="https://doi.org/10.1016/j.biosystemseng.2012.01.010">doi:10.1016/j.biosystemseng.2012.01.010</a></li>
+<li>Dorie, V. et al.&nbsp;(2019). Automated versus do-it-yourself methods for causal inference. <em>Statistical Science</em>. <a href="https://doi.org/10.1214/18-STS667">doi:10.1214/18-STS667</a></li>
+<li>Fine, J. P. and Gray, R. J. (1999). A proportional hazards model for the subdistribution of a competing risk. <em>Journal of the American Statistical Association</em>. <a href="https://doi.org/10.1080/01621459.1999.10474144">doi:10.1080/01621459.1999.10474144</a></li>
+<li>Geiss et al.&nbsp;(2025). Understanding green stem in soybeans. <em>Crop, Forage and Turfgrass Management</em>. <a href="https://doi.org/10.1002/cft2.70065">doi:10.1002/cft2.70065</a></li>
+<li>Hernán, M. A. and Robins, J. M. (2016). Using big data to emulate a target trial when a randomized trial is not available. <em>American Journal of Epidemiology</em>. <a href="https://doi.org/10.1093/aje/kwv254">doi:10.1093/aje/kwv254</a></li>
+<li>Jenkins, S. P. (1995). Easy estimation methods for discrete-time duration models. <em>Oxford Bulletin of Economics and Statistics</em>. <a href="https://doi.org/10.1111/j.1468-0084.1995.tb00031.x">doi:10.1111/j.1468-0084.1995.tb00031.x</a></li>
+<li>Knol, M. J. and VanderWeele, T. J. (2012). Recommendations for presenting analyses of effect modification and interaction. <em>International Journal of Epidemiology</em>. <a href="https://doi.org/10.1093/ije/dyr218">doi:10.1093/ije/dyr218</a></li>
+<li>Lundberg, S. M. et al.&nbsp;(2020). From local explanations to global understanding with explainable AI for trees. <em>Nature Machine Intelligence</em>. <a href="https://doi.org/10.1038/s42256-019-0138-9">doi:10.1038/s42256-019-0138-9</a></li>
+<li>Miu, P. (2015). Combine Harvesters: Theory, Modeling, and Design. <em>CRC Press</em>. <a href="https://doi.org/10.1201/b18852">doi:10.1201/b18852</a></li>
+<li>Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. <em>Statistics in Medicine</em>. <a href="https://doi.org/10.1002/sim.8086">doi:10.1002/sim.8086</a></li>
+<li>Murphy, S. A. (2003). Optimal dynamic treatment regimes. <em>Journal of the Royal Statistical Society Series B</em>. <a href="https://doi.org/10.1111/1467-9868.00389">doi:10.1111/1467-9868.00389</a></li>
+<li>Pavlyuk et al.&nbsp;(2022). Researching operational reliability of key combine systems in Stavropol Territory. <em>IOP Conference Series: Earth and Environmental Science</em>. <a href="https://doi.org/10.1088/1755-1315/996/1/012011">doi:10.1088/1755-1315/996/1/012011</a></li>
+<li>Prentice, R. L., Williams, B. J. and Peterson, A. V. (1981). On the regression analysis of multivariate failure time data. <em>Biometrika</em>. <a href="https://doi.org/10.1093/biomet/68.2.373">doi:10.1093/biomet/68.2.373</a></li>
+<li>Robins, J. M., Hernán, M. A. and Brumback, B. (2000). Marginal structural models and causal inference in epidemiology. <em>Epidemiology</em>. <a href="https://doi.org/10.1097/00001648-200009000-00011">doi:10.1097/00001648-200009000-00011</a></li>
+<li>Saxena, A. et al.&nbsp;(2008). Damage propagation modeling for aircraft engine run-to-failure simulation. <em>International Conference on Prognostics and Health Management</em>. <a href="https://doi.org/10.1109/PHM.2008.4711414">doi:10.1109/PHM.2008.4711414</a></li>
+<li>Val-Aguasca et al.&nbsp;(2019). Fire risks associated with combine harvesters. <em>Agronomy</em>. <a href="https://doi.org/10.3390/agronomy9120877">doi:10.3390/agronomy9120877</a></li>
+<li>VanderWeele, T. J. and Ding, P. (2017). Sensitivity analysis in observational research: introducing the E-value. <em>Annals of Internal Medicine</em>. <a href="https://doi.org/10.7326/M16-2607">doi:10.7326/M16-2607</a></li>
+<li>Wager, S. and Athey, S. (2018). Estimation and inference of heterogeneous treatment effects using random forests. <em>Journal of the American Statistical Association</em>. <a href="https://doi.org/10.1080/01621459.2017.1319839">doi:10.1080/01621459.2017.1319839</a></li>
+<li>Wang, Y., Liu, H., Krogmeier, J., Reibman, A. and Buckmaster, D. (2020). ISOBlue HD: an open-source platform for collecting context-rich agricultural machinery datasets. <em>Sensors</em>. <a href="https://doi.org/10.3390/s20205768">doi:10.3390/s20205768</a></li>
+<li>Westreich, D. and Greenland, S. (2013). The Table 2 fallacy. <em>American Journal of Epidemiology</em>. <a href="https://doi.org/10.1093/aje/kws412">doi:10.1093/aje/kws412</a></li>
+</ul>
+<p>Standards for the raw layer: SAE J1939 and ISO 11783. Weather: NASA POWER. Harvest calendars: CONAB.</p>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrician &amp; Data Scientist · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

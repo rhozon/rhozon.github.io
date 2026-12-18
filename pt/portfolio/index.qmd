@@ -14,10 +14,11 @@ Cada caso segue os mesmos cinco blocos: a pergunta de negócio, os dados, o mét
 que esse, o resultado e o código. O que muda é o que pode ser mostrado. Vinte e cinco são
 totalmente públicos, com repositório, testes e resultados. Dois descrevem pesquisa
 de doutorado em avaliação por pares, então o método está aqui e os resultados ficam
-retidos até os periódicos se pronunciarem. Dois rodam sobre dados sintéticos: um porque o
+retidos até os periódicos se pronunciarem. Três rodam sobre dados sintéticos: um porque o
 projeto por trás dele está sob NDA, outro porque nenhuma empresa publica venda de adicionais
-por loja, então um negócio simulado com verdade conhecida, preso a séries públicas de preço e
-clima, faz esse papel. Cada página diz qual é o caso, logo no topo.
+por loja, e outro porque nenhum fabricante publica registros de falha de colheitadeira. Nos
+dois últimos, um mundo simulado com verdade conhecida, preso a séries públicas de preço, clima
+e calendário de colheita, faz esse papel. Cada página diz qual é o caso, logo no topo.
 
 ```{=html}
 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.1rem; margin-top:1.4rem;">
@@ -337,6 +338,18 @@ clima, faz esse papel. Cada página diz qual é o caso, logo no topo.
       Overbooking &middot; Preço mínimo por noite &middot; Modelo de cancelamento &middot; Programação dinâmica
     </p>
     <p><a href="hotel-capacity-pricing.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="combine-harvester-failures.html">O Que Faz uma Colheitadeira Parar</a></h3>
+    <p>Uma frota sintética de colheitadeiras com verdade conhecida, rodando sobre clima real e calendários de
+    colheita reais de quatro municípios. A predição procura as leituras de sensor que avisam antes de o rotor
+    embuchar ou uma peça quebrar; os métodos causais recebem nota por dizer qual alavanca de fato corta horas
+    paradas. Com um app que roda no navegador.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Análise de sobrevivência &middot; Inferência causal &middot; Variáveis instrumentais &middot; Dados sintéticos
+    </p>
+    <p><a href="combine-harvester-failures.html">Ler o caso </a></p>
   </div>
 </div>
 ```

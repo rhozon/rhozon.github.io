@@ -1,0 +1,383 @@
+---
+title: ""
+pagetitle: "What Stops a Combine Mid-Harvest: Sensor Combinations That Warn and Decisions That Change the Risk, Case Study"
+description: "A combine stops when the rotor plugs or a part fails. A synthetic fleet of 400 combines on real weather and real harvest calendars, with every cause known, scores the methods that read the cab's sensors against the methods that estimate what a decision changes: hazard models, interactions on two scales, marginal structural models, g-formula, double machine learning, causal forests and instruments, with an app that runs in the browser."
+toc: false
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Case Study 30 · December 2026</div>
+# What Stops a Combine Mid-Harvest
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Predictive maintenance · CAN bus · Discrete-time hazard · Recurrent events · Competing risks · Interaction on two scales · Causal graph · Marginal structural models · g-formula · Double ML · Causal forest · Instrumental variables · Policy learning · Simulation study · Python · JavaScript · 133 tests
+</p>
+:::
+
+::: {.rh-section}
+**All machine, operator and failure data in this case are synthetic.** The daily weather (NASA POWER) and the
+harvest calendars (CONAB) of four Brazilian municipalities are real. No maker publishes combine failure logs, so,
+as prognostics research did with simulated engines (Saxena et al., 2008), the case builds a fleet in which every
+cause is known and scores each method against it. The numbers below say
+how well a method recovers that truth, not how often any real machine fails.
+:::
+
+::: {.rh-section}
+## The business question
+
+A combine that stops in the middle of the soybean harvest stops when it matters most: the rain is coming, the
+field is ready and every hour counts. It stops for two kinds of reasons. The rotor plugs with wet straw, which
+costs 20 to 60 minutes of digging; or a part fails (a belt, a bearing, the engine cooling, the knife, the
+hydrostatic drive, the concave), which can cost days.
+
+The cab already reads a lot: rotor pressure, belt slip, engine load and speed, coolant temperature, oil pressure,
+grain moisture, the clogging of the radiator screen. A fleet manager asks two different things of those readings.
+
+* **Which readings, alone or together, warn that a stop is coming in the next 30 minutes?**
+* **Which decisions change the risk?** How hard to feed the machine, when to start in the morning, how often to
+  blow the radiator screen, how fast to turn the rotor, whether to pay for a full review before the season.
+:::
+
+::: {.rh-section}
+## The cab warns, but does not decide
+
+Belt slip rises before a plug. It rises because the operator is feeding the machine past what the straw allows.
+An alarm on belt slip can be a good warning and still say nothing about how hard to feed: the slip is a symptom of
+the decision, not a lever. A model that predicts well can be read backwards, and the decision it suggests can make
+things worse.
+
+The world this case builds has the traps a real fleet has.
+
+* **The rain hurries everyone.** With rain in the forecast, operators feed harder, start on wet straw and skip the
+  screen blow. Rain days are worse days for every reason at once.
+* **The cab feeds back into the decision.** Operators cut the feed when rotor pressure climbs, so what they do
+  depends on what the cab showed a few minutes before.
+* **Some causes are never recorded.** Operator skill and the management of each farm group change both the
+  decisions and the failures, and no column holds them.
+* **The data are not missing at random.** Telemetry drops more often in fields far from town (and, in one scenario
+  below, on wet straw, where plugs happen); troubled machines leave for the dealer and vanish from the log.
+
+The fleet: 400 combines with axial and tangential rotors in 4 power classes, over
+3 soybean and corn seasons in Sorriso (MT), Rio Verde (GO), Cascavel (PR) and Cruz Alta (RS), in 10-minute
+windows. The physics is anchored in the literature: the rotor's capacity after Miu (2015), the daily rain stop after
+de Toro et al. (2012), green stem in soybeans after Geiss et al. (2025) and the share of failures by system after
+Pavlyuk et al. (2022). ASSUMPTIONS.md in the repository lists every value and its source.
+:::
+
+::: {.rh-section}
+## The truth, by intervention
+
+The truth is not a coefficient picked from the generator. Each effect comes from running the same fleet twice,
+on the same weather, crops and operators, once under each choice, and comparing the two. The generator was revised
+once, after a pilot that already compared methods with an earlier truth. From then on its code, its configuration
+and the weather were fixed by hash (tag world-v1 in the repository), and every result on this page records the same
+hashes.
+
+Feeding at 90% of capacity instead of 70% adds **2.03 plugs per 100 operating hours**. That is the
+number every causal method below tries to recover.
+:::
+
+::: {.rh-section}
+## Try it
+
+In the cab, choose the crop, the hour and the moisture, then move the speed, the rotor and the concave and watch
+the rotor pressure, the slip, the chance of a plug in the next 30 minutes, the grain lost and the hectares per hour.
+The other tabs show which pairs of readings warn together (with the truth one click away), what each decision does
+to area, grain and hours, and how each method fared in each scenario.
+
+```{=html}
+<link rel="stylesheet" href="../assets/case30/sim.css?v=1">
+<div id="chf-app" data-src="../assets/case30/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case30/core.js?v=1"></script>
+<script src="../assets/case30/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## 1. Which readings warn
+
+**Method.** Two models of the chance of a plug in each 10-minute window, trained on 280
+machines over 2 seasons and scored on 120 other machines in the last season
+(1,595 plugs): a discrete-time hazard with a frailty for each machine (Jenkins, 1995) and gradient boosting
+on the same windows.
+
+| Model | Ranking of the next 30 minutes (AUC) | Calibration slope |
+|---|---|---|
+| Discrete-time hazard | 0.610 | 0.84 |
+| Gradient boosting | 0.606 | 0.75 |
+
+Neither ranks the next half hour much better than a coin. Straw moisture and green stem drive plugging, and no
+sensor reads them. As an alarm, the hazard model warned of 16% of the plugs at least 10 minutes ahead,
+with a median lead of 50 minutes, at 1.0 false alarms per machine-day.
+
+**Readings that warn together.** Of the 45 pairs of readings, 17 combinations carry excess risk
+of a plug in the truth. How four common ways of finding them fared:
+
+| Method | Combinations reported | True among them |
+|---|---|---|
+| Additive interaction (RERI) from the hazard model (Knol and VanderWeele, 2012) | 9 | 9 |
+| Product term of the same model | 6 | 6 |
+| Marginal interaction effect on lagged readings (Ai and Norton, 2003) | 0 | 0 |
+| Ten strongest SHAP pairs of the boosting model, among all its inputs (Lundberg et al., 2020) | 10 | 0 |
+| Ten strongest SHAP pairs, among the pairs of readings only | 10 | 2 |
+
+The additive scale finds about half of them and reports nothing false. The marginal interaction effect, the usual
+correction for a nonlinear model, finds no pair of readings ten minutes old that clears the multiple-testing bar. The
+SHAP pairs, the usual answer in a dashboard, point at the operator's feed target, the rain forecast, the hour and the
+plug history: real predictors, but none of the ten is a pair of readings the truth evaluates. Kept to the pairs of
+readings, the ten strongest SHAP pairs hold 2 true ones.
+:::
+
+::: {.rh-section}
+## 2. What changes the risk
+
+**One fleet of 400 machines.** Plugs per 100 hours added by feeding at 90% instead of 70% of capacity;
+truth 2.03.
+
+| Method | Estimate | 95% interval |
+|---|---|---|
+| Regression with every reading as a control | 0.81 | 0.68 to 0.94 |
+| Adjustment set read from the causal graph | 1.56 | 1.44 to 1.67 |
+| Machine and operator fixed effects | 1.74 | 1.61 to 1.87 |
+| Marginal structural model (Robins et al., 2000) | 1.05 | 0.46 to 1.64 |
+| Parametric g-formula | 1.84 | 1.74 to 1.93 |
+| Double machine learning (Chernozhukov et al., 2018) | 1.89 | 1.78 to 2.00 |
+
+**Who is wrong, and why.**
+
+* **Every reading as a control** gets less than half the effect. Rotor pressure and belt slip sit between the feed
+  and the plug; holding them fixed removes most of the path the question is about (Westreich and Greenland, 2013).
+* **The causal graph** fixes that and still falls short. The set it adjusts for leaves out four observed variables
+  the graph lists (automatic feed control, distance to the dealer, the day's rain and yield); with them the estimate
+  goes from 1.56 to 1.65. Most of what remains is hidden, and not where one would guess.
+  Adding operator skill and farm-group management, which no real fleet can do, only moves it to
+  1.67. Adding the state of the crop moves it to 1.85: straw
+  moisture and green stem drive both how hard operators feed and how often the rotor plugs, and no sensor reads them.
+  Even with every hidden cause it stays at 1.87, short of 2.03. To explain the
+  whole effect away, a hidden cause would need a risk ratio of 2.37 with both the feed and the plug
+  (VanderWeele and Ding, 2017), or explain 71% of what is left of both (Cinelli and Hazlett, 2020).
+* **The marginal structural model** has to weigh long sequences of decisions that react to the cab. Its weights
+  pile onto a few machines: cut at 1% and 99%, they rest on 89 effective machines and the estimate
+  is pulled down; uncut, on 1.0.
+* **The g-formula and double machine learning** come closest. Across many fleets double machine learning is
+  nearly unbiased; its interval covered the truth in 85% of them, and 20 fleets are too few
+  to tell that apart from 95%.
+
+**Across 50 fleets.** One fleet can be lucky. Over 50 fleets of 100 machines
+(the heavy methods on 20), bias and coverage of the 95% interval, with their Monte Carlo errors (Morris et al.,
+2019):
+
+| Method | Bias | Coverage |
+|---|---|---|
+| Every reading as a control | -1.04 (0.03) | 0% (0%) |
+| Causal graph | -0.28 (0.03) | 32% (7%) |
+| Fixed effects | -0.11 (0.03) | 86% (5%) |
+| Marginal structural model | -0.96 (0.08) | 56% (7%) |
+| g-formula | -0.14 (0.04) | 70% (10%) |
+| Double machine learning | +0.03 (0.04) | 85% (8%) |
+| Causal forest (Wager and Athey, 2018) | +0.07 (0.04) | 100% (0%) |
+
+**The pre-season review.** A full review against a partial one changes hours stopped per 100 hours by
+-0.39 in the truth. A shortage of technicians at the dealer, used as an instrument, gives
+-0.62 (-1.36 to +0.12).
+The distance to the dealer looks like an instrument too, but it also lengthens every repair: it gives
++2.44, the wrong sign, inside an interval so wide (-0.71 to +5.59) that
+it would pass a coverage check and mislead anyone who read the point.
+:::
+
+::: {.rh-section}
+## 3. Area, grain and hours at once
+
+A setting is a choice among three things. Feeding harder cuts more hectares per hour, loses more grain and
+plugs more. The truth per machine-season:
+
+| Decision | Plugs per 100 h | Hours stopped per 100 h | Sacks lost per ha | Hectares per hour | Hectare-equivalents |
+|---|---|---|---|---|---|
+| Feed at 90% instead of 70% of capacity | +2.03 | +1.82 | +0.26 | +1.59 | +680 |
+| Rotor 100 rpm above the recommended speed instead of 100 below | -2.51 | -1.26 | -0.23 | +0.00 | +112 |
+| Wait for the straw to dry instead of starting at 8 h | -0.06 | -0.08 | -0.01 | +0.20 | -260 |
+| Blow the radiator screen every 4 h instead of every 10 h | +0.01 | -0.04 | +0.01 | +0.01 | -75 |
+| Automatic feed control on instead of off | +0.01 | +0.01 | -0.39 | +0.46 | +254 |
+| Full pre-season review instead of a partial one | +0.08 | -0.39 | +0.01 | +0.24 | +138 |
+
+A hectare-equivalent is a hectare harvested, less the grain lost (in hectares of the field's yield) and less the
+hours stopped (in hectares the machine would have cut in them).
+
+**A rule for each day.** A rule that reads the morning before choosing is a dynamic regime (Murphy, 2003). The
+best rule of depth two in the truth, which looks at the forecast and the straw each
+morning, reaches 4,444 hectare-equivalents per machine-season. Always pushing reaches 4,383;
+always steady, 3,657; always careful, 3,241. A rule learned from the fleet's own
+data with doubly robust scores (Athey and Wager, 2021) reaches 3,891: it loses 553 to the
+best rule and does worse than pushing every day. The best rule eases off when the straw is dry in the morning and
+pushes when it is wet; the learned rule pushes on dry straw and, on wet straw, eases off unless rain is forecast.
+:::
+
+::: {.rh-section}
+## 4. What breaks each method
+
+For each scenario a fresh set of 50 fleets was drawn with one thing changed. Bias of the feed effect,
+with coverage in brackets:
+
+| Scenario | Every reading | Causal graph | Fixed effects | g-formula | Double ML |
+|---|---|---|---|---|---|
+| a, base | -1.04 (0%) | -0.28 (32%) | -0.11 (86%) | -0.14 (70%) | +0.03 (85%) |
+| b, skill also plugs the rotor directly | -1.17 (0%) | -0.33 (30%) | -0.29 (50%) | -0.16 (60%) | -0.04 (85%) |
+| c, automatic feed control on most machines | -0.52 (18%) | -0.31 (64%) | -0.21 (78%) | +0.01 (70%) | +0.36 (50%) |
+| d, telemetry drops on wet ground | -1.06 (0%) | -0.28 (40%) | -0.09 (88%) | -0.20 (25%) | +0.01 (90%) |
+| e, plugging by threshold, not a smooth curve | -1.51 (0%) | -0.08 (76%) | +0.58 (14%) | -0.17 (55%) | +0.69 (10%) |
+| f, a fleet of 40 | -1.07 (0%) | -0.25 (64%) | -0.07 (90%) | -0.11 (70%) | -0.04 (95%) |
+
+As in data challenges that score methods against simulated truths (Dorie et al., 2019), each change breaks a
+different method, and no column is right in every row.
+
+- **b.** A stronger hidden operator pulls fixed effects to -0.29, covering 50% of the time;
+  double ML stays at -0.04.
+- **c.** With automatic control on most machines, the two feed levels rarely meet under the same conditions. The true
+  effect shrinks to +1.45; double ML lands +0.36 off and covers 50%, while
+  the g-formula is at +0.01.
+- **d.** Losing telemetry on wet ground leaves the other methods close to the base case, but the g-formula slips to
+  -0.20 and covers 25%.
+- **e.** When plugging jumps at a threshold, fixed effects and double ML overshoot (+0.58 and
+  +0.69 on a true +1.97) and cover 14% and 10%; the causal graph
+  adjustment, behind both in the base case, comes closest at -0.08.
+- **f.** With 40 machines, fixed effects and double ML still hold. The instrument, the dealer's shortage of
+  technicians, gives an estimate in only 28 of 50 fleets.
+:::
+
+::: {.rh-section}
+## 5. How much the data cleaning weighs
+
+A real CAN log, like those the open logger ISOBlue HD records (Wang et al., 2020), arrives with gaps, stuck and out-of-range sensors, duplicated and out-of-order frames, cleared fault
+codes, an uncalibrated mass flow, a drifting moisture sensor and a header swapped between machines. The same
+estimators ran on 20 machines over 15 days of raw frames with 5%
+of each defect, once through a careful pipeline and once through a careless one.
+The comparison of the careful and careless pipelines applies to corn only; soybeans were outside the cut. The careless pipeline moved the
+causal-graph estimate from 0.88 to 0.39 plugs per 100 hours and the g-formula by
+-0.31. On a slice this small the causal-graph estimate carries a standard error of
+0.53 careful and 0.59 careless, so the shift sits within the noise: the slice tests
+the pipeline, it does not measure how much cleaning weighs in a full fleet. The raw log has no feed target, so both
+pipelines rebuild it from speed, header width and yield. The marginal
+structural model barely moved (+0.01), but on this small slice it sits near zero either way
+(+0.01 careful, +0.02 careless), so it says nothing here.
+:::
+
+::: {.rh-section}
+## Limits
+
+* **The fleet is synthetic.** The case measures methods against a known truth. It says nothing about the failure
+  rate of any real machine, maker or model.
+* **The truth comes from one generator.** A method that wins here wins on this causal structure. Scenario e changes
+  the shape of plugging to show how much the ranking depends on it.
+* **The Monte Carlo fleets have 100 machines,** not the 400 of the single-fleet results,
+  to keep the study within reach of one laptop. Their intervals are wider than in a fleet of 400.
+* **Fire is out of the page.** The repository runs it as a scenario of its own, with the origins of fires after
+  Val-Aguasca et al. (2019).
+* **Some planned analyses are not here.** Only the feed level and the pre-season review have estimators; the other
+  decisions in section 3 come from the truth alone. The sensitivity analysis runs only in the base scenario, the
+  marginal structural model does not weight for machines that leave the log for repair, the g-formula compares fixed
+  feed levels rather than rules that react to the cab, and the learned rule picks only how hard to feed, not the
+  start hour or the screen blow.
+* **The repository fits more than this page shows:** recurrent-event models for plugs (Andersen and Gill, 1982;
+  Prentice et al., 1981), competing risks for part failures (Fine and Gray, 1999), fixed alert rules and a target
+  trial for the pre-season review (Hernán and Robins, 2016).
+* **The instrument's intervals are clustered by machine,** while the instrument varies by dealer group, so they
+  are narrower than they should be.
+:::
+
+::: {.rh-section}
+## What the truth holds
+
+Revealed after the results. Combinations of readings with excess risk of a plug in the next 30 minutes, on the
+additive scale:
+
+- Belt slip and engine speed: less than additive
+- Belt slip and oil pressure: more than additive
+- Belt slip and feed (share of capacity): more than additive
+- Coolant temperature and engine speed: less than additive
+- Coolant temperature and radiator screen clogging: more than additive
+- Grain moisture and coolant temperature: less than additive
+- Grain moisture and oil pressure: more than additive
+- Grain moisture and radiator screen clogging: less than additive
+- Grain moisture and feed (share of capacity): more than additive
+- Rotor pressure and belt slip: more than additive
+- Rotor pressure and engine speed: less than additive
+- Rotor pressure and oil pressure: more than additive
+- Rotor pressure and feed (share of capacity): more than additive
+- Radiator screen clogging and engine speed: less than additive
+- Radiator screen clogging and oil pressure: less than additive
+- Feed (share of capacity) and engine speed: less than additive
+- Feed above 0.9, straw moisture above 22% and green stem above 0.2: more than additive
+
+Hidden in the generator and never handed to any method: operator skill, farm-group management, the wear of each part,
+straw moisture and green stem.
+:::
+
+::: {.rh-section}
+## Applied to your business
+
+Any fleet that logs its machines faces the same split: a dashboard that warns is not a rule that decides. The
+same work applies to trucks, sugarcane harvesters, sprayers, mining haulers and rented equipment: which readings
+warn in time, which decisions change the risk, and how much of what the data seem to say is the operator, the
+weather or the pipeline. It starts with the <a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in
+your environment.
+:::
+
+::: {.rh-section}
+## Code
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/combine-harvester-failures">github.com/rhozon/combine-harvester-failures</a>
+</p>
+```
+
+With Python 3.12:
+
+```bash
+pip install -e ".[dev]"
+python -m rotor.weather                              # NASA POWER, a few minutes
+python -m scripts.truth --world world-v1             # the truth, about 11 hours with 3 workers
+python -m scripts.run_prediction --world world-v1    # about 9 minutes
+python -m scripts.run_causal --world world-v1        # about 61 minutes
+python -m scripts.mc --scenario a --reps 50 --heavy-reps 20 --machines 100
+python -m scripts.export_app
+pytest -v
+```
+
+The suite has **133 tests** (3 slow ones run apart): the generator against its own physics, the truth
+by intervention, every estimator on worlds small enough to know the answer by hand, the CAN pipeline against each
+injected defect, and the page's JavaScript against Python. CI runs all but the slow ones on every push.
+:::
+
+::: {.rh-section}
+## References
+
+- Ai, C. and Norton, E. C. (2003). Interaction terms in logit and probit models. *Economics Letters*. [doi:10.1016/S0165-1765(03)00032-6](https://doi.org/10.1016/S0165-1765(03)00032-6)
+- Andersen, P. K. and Gill, R. D. (1982). Cox's regression model for counting processes: a large sample study. *The Annals of Statistics*. [doi:10.1214/aos/1176345976](https://doi.org/10.1214/aos/1176345976)
+- Athey, S. and Wager, S. (2021). Policy learning with observational data. *Econometrica*. [doi:10.3982/ECTA15732](https://doi.org/10.3982/ECTA15732)
+- Chernozhukov, V. et al. (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal*. [doi:10.1111/ectj.12097](https://doi.org/10.1111/ectj.12097)
+- Cinelli, C. and Hazlett, C. (2020). Making sense of sensitivity: extending omitted variable bias. *Journal of the Royal Statistical Society Series B*. [doi:10.1111/rssb.12348](https://doi.org/10.1111/rssb.12348)
+- de Toro et al. (2012). Cereal harvesting: strategies and costs under variable weather conditions. *Biosystems Engineering*. [doi:10.1016/j.biosystemseng.2012.01.010](https://doi.org/10.1016/j.biosystemseng.2012.01.010)
+- Dorie, V. et al. (2019). Automated versus do-it-yourself methods for causal inference. *Statistical Science*. [doi:10.1214/18-STS667](https://doi.org/10.1214/18-STS667)
+- Fine, J. P. and Gray, R. J. (1999). A proportional hazards model for the subdistribution of a competing risk. *Journal of the American Statistical Association*. [doi:10.1080/01621459.1999.10474144](https://doi.org/10.1080/01621459.1999.10474144)
+- Geiss et al. (2025). Understanding green stem in soybeans. *Crop, Forage and Turfgrass Management*. [doi:10.1002/cft2.70065](https://doi.org/10.1002/cft2.70065)
+- Hernán, M. A. and Robins, J. M. (2016). Using big data to emulate a target trial when a randomized trial is not available. *American Journal of Epidemiology*. [doi:10.1093/aje/kwv254](https://doi.org/10.1093/aje/kwv254)
+- Jenkins, S. P. (1995). Easy estimation methods for discrete-time duration models. *Oxford Bulletin of Economics and Statistics*. [doi:10.1111/j.1468-0084.1995.tb00031.x](https://doi.org/10.1111/j.1468-0084.1995.tb00031.x)
+- Knol, M. J. and VanderWeele, T. J. (2012). Recommendations for presenting analyses of effect modification and interaction. *International Journal of Epidemiology*. [doi:10.1093/ije/dyr218](https://doi.org/10.1093/ije/dyr218)
+- Lundberg, S. M. et al. (2020). From local explanations to global understanding with explainable AI for trees. *Nature Machine Intelligence*. [doi:10.1038/s42256-019-0138-9](https://doi.org/10.1038/s42256-019-0138-9)
+- Miu, P. (2015). Combine Harvesters: Theory, Modeling, and Design. *CRC Press*. [doi:10.1201/b18852](https://doi.org/10.1201/b18852)
+- Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. *Statistics in Medicine*. [doi:10.1002/sim.8086](https://doi.org/10.1002/sim.8086)
+- Murphy, S. A. (2003). Optimal dynamic treatment regimes. *Journal of the Royal Statistical Society Series B*. [doi:10.1111/1467-9868.00389](https://doi.org/10.1111/1467-9868.00389)
+- Pavlyuk et al. (2022). Researching operational reliability of key combine systems in Stavropol Territory. *IOP Conference Series: Earth and Environmental Science*. [doi:10.1088/1755-1315/996/1/012011](https://doi.org/10.1088/1755-1315/996/1/012011)
+- Prentice, R. L., Williams, B. J. and Peterson, A. V. (1981). On the regression analysis of multivariate failure time data. *Biometrika*. [doi:10.1093/biomet/68.2.373](https://doi.org/10.1093/biomet/68.2.373)
+- Robins, J. M., Hernán, M. A. and Brumback, B. (2000). Marginal structural models and causal inference in epidemiology. *Epidemiology*. [doi:10.1097/00001648-200009000-00011](https://doi.org/10.1097/00001648-200009000-00011)
+- Saxena, A. et al. (2008). Damage propagation modeling for aircraft engine run-to-failure simulation. *International Conference on Prognostics and Health Management*. [doi:10.1109/PHM.2008.4711414](https://doi.org/10.1109/PHM.2008.4711414)
+- Val-Aguasca et al. (2019). Fire risks associated with combine harvesters. *Agronomy*. [doi:10.3390/agronomy9120877](https://doi.org/10.3390/agronomy9120877)
+- VanderWeele, T. J. and Ding, P. (2017). Sensitivity analysis in observational research: introducing the E-value. *Annals of Internal Medicine*. [doi:10.7326/M16-2607](https://doi.org/10.7326/M16-2607)
+- Wager, S. and Athey, S. (2018). Estimation and inference of heterogeneous treatment effects using random forests. *Journal of the American Statistical Association*. [doi:10.1080/01621459.2017.1319839](https://doi.org/10.1080/01621459.2017.1319839)
+- Wang, Y., Liu, H., Krogmeier, J., Reibman, A. and Buckmaster, D. (2020). ISOBlue HD: an open-source platform for collecting context-rich agricultural machinery datasets. *Sensors*. [doi:10.3390/s20205768](https://doi.org/10.3390/s20205768)
+- Westreich, D. and Greenland, S. (2013). The Table 2 fallacy. *American Journal of Epidemiology*. [doi:10.1093/aje/kws412](https://doi.org/10.1093/aje/kws412)
+
+Standards for the raw layer: SAE J1939 and ISO 11783. Weather: NASA POWER. Harvest calendars: CONAB.
+:::

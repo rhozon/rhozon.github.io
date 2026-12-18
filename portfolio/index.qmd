@@ -13,10 +13,11 @@ image: "https://rhozon.github.io/assets/profile_card.jpg"
 Each case follows the same five blocks: the business question, the data, the method and
 why that one, the result, and the code. What differs is what can be shown. Twenty-five are
 fully public, with repository, tests and results. Two describe doctoral research under
-peer review, so method is here and results are withheld until the journals rule. Two
+peer review, so method is here and results are withheld until the journals rule. Three
 run on synthetic data: one because the engagement behind it is under NDA, one because no
-company publishes add-on sales by store, so a simulated business with known truth, tied to
-public price and weather series, stands in. Each page says which it is, at the top.
+company publishes add-on sales by store, and one because no maker publishes combine failure
+logs. In the last two a simulated world with known truth, tied to public price, weather and
+harvest calendar series, stands in. Each page says which it is, at the top.
 
 ```{=html}
 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.1rem; margin-top:1.4rem;">
@@ -335,6 +336,17 @@ public price and weather series, stands in. Each page says which it is, at the t
       Overbooking &middot; Bid prices &middot; Cancellation model &middot; Dynamic programming
     </p>
     <p><a href="hotel-capacity-pricing.html">Read the case </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="combine-harvester-failures.html">What Stops a Combine Mid-Harvest</a></h3>
+    <p>A synthetic combine fleet with a known truth, run on real weather and real harvest calendars from four
+    Brazilian towns. Prediction looks for the sensor readings that warn before the rotor plugs or a part fails;
+    causal methods are graded on which lever actually cuts downtime. With an app that runs in the browser.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Survival analysis &middot; Causal inference &middot; Instrumental variables &middot; Synthetic data
+    </p>
+    <p><a href="combine-harvester-failures.html">Read the case </a></p>
   </div>
 </div>
 ```
