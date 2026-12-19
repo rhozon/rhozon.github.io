@@ -355,7 +355,7 @@ Com Python 3.12:
 pip install -e ".[dev]"
 python -m rotor.weather                              # NASA POWER, alguns minutos
 python -m scripts.truth --world world-v1             # a verdade, cerca de 11 horas com 3 processos
-python -m scripts.run_prediction --world world-v1    # cerca de 9 minutos
+python -m scripts.run_prediction --world world-v1    # cerca de 10 minutos
 python -m scripts.run_causal --world world-v1        # cerca de 61 minutos
 python -m scripts.mc --scenario a --reps 50 --heavy-reps 20 --machines 100
 python -m scripts.export_app
