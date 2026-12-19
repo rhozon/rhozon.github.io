@@ -10,7 +10,7 @@ toc: false
 # What Stops a Combine Mid-Harvest
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Predictive maintenance · CAN bus · Discrete-time hazard · Recurrent events · Competing risks · Interaction on two scales · Causal graph · Marginal structural models · g-formula · Double ML · Causal forest · Instrumental variables · Policy learning · Simulation study · Python · JavaScript · 133 tests
+Predictive maintenance · CAN bus · Discrete-time hazard · Recurrent events · Competing risks · Interaction on two scales · Causal graph · Marginal structural models · g-formula · Double ML · Causal forest · Instrumental variables · Policy learning · Simulation study · Python · JavaScript · 158 tests
 </p>
 :::
 
@@ -57,8 +57,8 @@ The world this case builds has the traps a real fleet has.
 * **The data are not missing at random.** Telemetry drops more often in fields far from town (and, in one scenario
   below, on wet straw, where plugs happen); troubled machines leave for the dealer and vanish from the log.
 
-The fleet: 400 combines with axial and tangential rotors in 4 power classes, over
-3 soybean and corn seasons in Sorriso (MT), Rio Verde (GO), Cascavel (PR) and Cruz Alta (RS), in 10-minute
+The fleet: 400 combines with axial and tangential rotors in four power classes, over
+three soybean and corn seasons in Sorriso (MT), Rio Verde (GO), Cascavel (PR) and Cruz Alta (RS), in 10-minute
 windows. The physics is anchored in the literature: the rotor's capacity after Miu (2015), the daily rain stop after
 de Toro et al. (2012), green stem in soybeans after Geiss et al. (2025) and the share of failures by system after
 Pavlyuk et al. (2022). ASSUMPTIONS.md in the repository lists every value and its source.
@@ -98,7 +98,7 @@ to area, grain and hours, and how each method fared in each scenario.
 ## 1. Which readings warn
 
 **Method.** Two models of the chance of a plug in each 10-minute window, trained on 280
-machines over 2 seasons and scored on 120 other machines in the last season
+machines over two seasons and scored on 120 other machines in the last season
 (1,595 plugs): a discrete-time hazard with a frailty for each machine (Jenkins, 1995) and gradient boosting
 on the same windows.
 
@@ -243,6 +243,12 @@ different method, and no column is right in every row.
   adjustment, behind both in the base case, comes closest at -0.08.
 - **f.** With 40 machines, fixed effects and double ML still hold. The instrument, the dealer's shortage of
   technicians, gives an estimate in only 28 of 50 fleets.
+- **One fleet against many.** In the single fleet of 400 machines the causal graph adjustment has a bias
+  of -0.47; over the base-case fleets of 100 machines its bias averages -0.28
+  (Monte Carlo error 0.03), and one such fleet's estimate spreads by 0.13 around that.
+  Scenario f, with 40 machines, averages -0.25, close to the base case, so the Monte Carlo
+  does not show the bias growing with the fleet: the gap is either the luck of one draw or a change between
+  100 and 400 machines that the study did not run.
 :::
 
 ::: {.rh-section}
@@ -283,6 +289,13 @@ structural model barely moved (+0.01), but on this small slice it sits near zero
   trial for the pre-season review (Hernán and Robins, 2016).
 * **The instrument's intervals are clustered by machine,** while the instrument varies by dealer group, so they
   are narrower than they should be.
+* **Three shortcuts in the generator stay as they are.** Removing any of them changes code the hashes cover and means
+  rerunning the truth and the Monte Carlo, so the page states them instead. The rules in section 3 read the straw
+  moisture expected at 10 h, not the straw each hour brings, and the learned rule is trained on area minus hours
+  stopped, without grain loss, which the log does not record (the value the page shows for it comes from the truth
+  and includes the loss). Failures inside a telemetry gap fall outside every window, so the instrument does not count
+  them. The observed log keeps the exact downtime of each repair, as a complete service record would; real records
+  often come rounded or incomplete.
 :::
 
 ::: {.rh-section}
@@ -345,7 +358,7 @@ python -m scripts.export_app
 pytest -v
 ```
 
-The suite has **133 tests** (3 slow ones run apart): the generator against its own physics, the truth
+The suite has **158 tests** (4 slow ones run apart): the generator against its own physics, the truth
 by intervention, every estimator on worlds small enough to know the answer by hand, the CAN pipeline against each
 injected defect, and the page's JavaScript against Python. CI runs all but the slow ones on every push.
 :::

@@ -11,7 +11,7 @@ lang: pt-BR
 # O que faz uma colheitadeira parar no meio da safra
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Manutenção preditiva · Rede CAN · Risco em tempo discreto · Eventos recorrentes · Riscos competitivos · Interação em duas escalas · Grafo causal · Modelos estruturais marginais · Fórmula g · Double ML · Floresta causal · Variáveis instrumentais · Aprendizado de regras · Estudo de simulação · Python · JavaScript · 133 testes
+Manutenção preditiva · Rede CAN · Risco em tempo discreto · Eventos recorrentes · Riscos competitivos · Interação em duas escalas · Grafo causal · Modelos estruturais marginais · Fórmula g · Double ML · Floresta causal · Variáveis instrumentais · Aprendizado de regras · Estudo de simulação · Python · JavaScript · 158 testes
 </p>
 :::
 
@@ -59,8 +59,8 @@ O mundo deste case tem as armadilhas de uma frota real.
 * **O dado não falta ao acaso.** A telemetria cai mais nas lavouras longe da cidade (e, num dos cenários abaixo, com
   a palha úmida, onde o embuchamento acontece); máquina com problema vai para a revenda e some do registro.
 
-A frota: 400 colheitadeiras de rotor axial e de cilindro tangencial, em 4 classes de potência,
-ao longo de 3 safras de soja e milho em Sorriso (MT), Rio Verde (GO), Cascavel (PR) e Cruz Alta (RS), em
+A frota: 400 colheitadeiras de rotor axial e de cilindro tangencial, em quatro classes de potência,
+ao longo de três safras de soja e milho em Sorriso (MT), Rio Verde (GO), Cascavel (PR) e Cruz Alta (RS), em
 janelas de 10 minutos. A física se apoia na literatura: a capacidade do rotor segundo Miu (2015), a parada por chuva
 segundo de Toro et al. (2012), a haste verde da soja segundo Geiss et al. (2025) e a divisão das falhas por sistema
 segundo Pavlyuk et al. (2022). O ASSUMPTIONS.md do repositório lista cada valor e sua fonte.
@@ -100,7 +100,7 @@ grão e horas, e como cada método se saiu em cada cenário.
 ## 1. Quais leituras avisam
 
 **Método.** Dois modelos da chance de embuchar em cada janela de 10 minutos, treinados em 280
-máquinas ao longo de 2 safras e testados em 120 outras máquinas na última safra
+máquinas ao longo de duas safras e testados em 120 outras máquinas na última safra
 (1.595 embuchamentos): um modelo de risco em tempo discreto com fragilidade por máquina (Jenkins, 1995) e
 gradient boosting nas mesmas janelas.
 
@@ -248,6 +248,12 @@ diferente, e nenhuma coluna acerta em todas as linhas.
   o ajuste pelo grafo causal, atrás dos dois no cenário base, chega mais perto, com -0,08.
 - **f.** Com 40 máquinas, efeitos fixos e double ML ainda se seguram. O instrumento, a falta de técnicos na
   revenda, só dá estimativa em 28 de 50 frotas.
+- **Uma frota contra muitas.** Na frota única de 400 máquinas, o viés do ajuste pelo grafo causal é de
+  -0,47; nas frotas do cenário base, de 100 máquinas, o viés médio é -0,28 (erro de
+  Monte Carlo 0,03), e a estimativa de uma frota dessas varia 0,13 em torno disso. O
+  cenário f, com 40 máquinas, dá em média -0,25, perto do cenário base, então o Monte Carlo
+  não mostra o viés crescendo com a frota: a diferença é sorte de um sorteio ou uma mudança entre 100 e
+  400 máquinas que o estudo não rodou.
 :::
 
 ::: {.rh-section}
@@ -288,6 +294,13 @@ descuidado), então não diz nada aqui.
   regras fixas de alarme e um ensaio-alvo para a revisão de pré-safra (Hernán e Robins, 2016).
 * **Os intervalos do instrumento são agrupados por máquina,** enquanto o instrumento varia por grupo de revenda,
   então ficam mais estreitos do que deveriam.
+* **Três atalhos do gerador ficam como estão.** Tirar qualquer um deles muda código coberto pelos hashes e obriga a
+  refazer a verdade e o Monte Carlo, então a página os declara. As regras da seção 3 leem a umidade da palha esperada
+  às 10 h, não a palha de cada hora, e a regra aprendida é treinada com a área menos as horas paradas, sem a perda de
+  grão, que o registro não traz (o valor que a página mostra para ela vem da verdade e inclui a perda). As falhas
+  dentro de um buraco de telemetria ficam fora de toda janela, então o instrumento não as conta. O registro observado
+  traz a duração exata de cada conserto, como um registro de oficina completo traria; registros reais costumam vir
+  arredondados ou incompletos.
 :::
 
 ::: {.rh-section}
@@ -349,7 +362,7 @@ python -m scripts.export_app
 pytest -v
 ```
 
-A suíte tem **133 testes** (3 lentos rodam à parte): o gerador contra a própria física, a verdade por
+A suíte tem **158 testes** (4 lentos rodam à parte): o gerador contra a própria física, a verdade por
 intervenção, cada estimador em mundos pequenos o bastante para saber a resposta à mão, o pipeline CAN contra cada
 defeito injetado e o JavaScript da página contra o Python. O CI roda todos menos os lentos a cada push.
 :::
