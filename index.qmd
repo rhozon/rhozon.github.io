@@ -160,6 +160,7 @@ Pricing and demand, each with public data, a repository, tests and an app you ca
   <a class="rh-pill" href="portfolio/crop-failure-el-nino.html">Who Sees a Crop Failure First?</a>
   <a class="rh-pill" href="portfolio/hotel-capacity-pricing.html">Sell the Last Room</a>
   <a class="rh-pill" href="portfolio/combine-harvester-failures.html">What Stops a Combine Mid-Harvest</a>
+  <a class="rh-pill" href="portfolio/b2b-lead-scoring-mlops.html">Who Should Sales Call This Week</a>
 </div>
 <p style="margin-top:1.2rem;"><a class="rh-btn rh-btn-ghost" href="portfolio/">All case studies </a></p>
 ```

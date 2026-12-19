@@ -37,6 +37,7 @@ project:
     - portfolio/crop-failure-el-nino.qmd
     - portfolio/hotel-capacity-pricing.qmd
     - portfolio/combine-harvester-failures.qmd
+    - portfolio/b2b-lead-scoring-mlops.qmd
     - teaching.qmd
     - oquant.qmd
     - contact.qmd

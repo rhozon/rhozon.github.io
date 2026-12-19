@@ -1,0 +1,452 @@
+---
+title: ""
+pagetitle: "Para quem vendas deve ligar esta semana? Pontuação de leads e contas em produção, Estudo de Caso"
+description: "Um funil B2B SaaS sintético com verdade conhecida, sobre contagens reais de empresas dos EUA e esquemas reais de CRM, pontua leads e contas, distribui ligações sob capacidade semanal, mantém um holdout aleatório, retreina com os próprios resultados e monitora um modelo cujo rótulo chega meses depois. Deriva real na UCI Bank Marketing. dbt, MLflow, Airflow, FastAPI, Docker e Kubernetes no CI, com um app que roda no navegador."
+toc: false
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Estudo de Caso 32 · Dezembro de 2026</div>
+# Para quem vendas deve ligar esta semana?
+
+<p style="font-size:1.1rem;">Pontuação de leads e contas, do modelo ao pipeline incremental, em produção e monitorada</p>
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout aleatório · Ciclo de realimentação · Monitoramento com rótulo atrasado · Sequências de confiança · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 164 testes
+</p>
+:::
+
+::: {.rh-section}
+**Os dados de empresa deste caso são sintéticos.** As contagens de empresas por setor e porte (U.S. Census Bureau,
+Statistics of U.S. Businesses 2022), o calendário federal dos EUA e os esquemas do GA4, do Salesforce e do Marketo
+são reais, assim como os dados da UCI Bank Marketing na seção de base real. Nenhuma empresa publica seu CRM com
+abordagem de vendas aleatorizada, então o caso constrói uma empresa vendedora em que o efeito de cada ligação é
+conhecido e avalia cada método contra ele. Nenhum número abaixo descreve uma empresa real.
+:::
+
+::: {.rh-section}
+## 1. A pergunta
+
+Uma empresa B2B de software tem um time de vendas que consegue ligar para 300 contas por semana, de cerca de
+30 mil. Os leads chegam pelo site, pelas campanhas de marketing e pelo CRM. Daí saem três perguntas.
+
+* **Previsão.** Quais leads e contas vão abrir uma oportunidade nos próximos 90 dias, e com que valor?
+* **Causa.** Em quais delas a ligação muda o desfecho? A nota mais alta não é, por si só, onde a ligação rende mais.
+* **Operação.** Com o modelo em produção e o rótulo chegando meses depois, como saber que ele quebrou, e quando retreinar?
+
+::: {.callout-note appearance="simple" title="O memorando de uma página"}
+- **Quem mais provavelmente compra não é onde a ligação mais ajuda.** A lista dos mais prováveis compradores e a
+  lista dos que mais respondem à ligação têm só 10,3% das contas em comum; ligar pelo efeito rende
+  US$ 1,11 mi a mais de receita recorrente em dois anos.
+- **Aprender esse efeito com ligações passadas é difícil.** As regras aprendidas com os dados não superaram a regra
+  de pontos que o time já usava. O que permite medir é um holdout aleatório: um décimo da lista de cada semana fica
+  sem ligação e mostra o que as ligações acrescentam.
+- **Um modelo que aprende só com as contas que escolheu ligar aprende mal,** em parte porque as contas com que ele
+  se compara recebem ligação depois, e gastar um décimo das ligações ao acaso não resolveu.
+- **O modelo pode quebrar sem alarme.** Um congelamento de orçamento que derrubou vendas em dois setores, com leads
+  iguais aos de antes, não foi visto por nenhum monitor em mais de 3% de 100 rodadas simuladas.
+- **Retreinar por calendário ou por alarme não compensou** além do ruído da simulação.
+- **Em dados reais, o teste usual engana:** AUC 0,803 numa divisão aleatória, 0,557 nos meses seguintes.
+- **O que fazer:** manter um holdout aleatório toda semana; julgar o modelo pela receita que as ligações
+  acrescentam; testar em meses posteriores; acompanhar a calibração por segmento conforme os desfechos chegam, e
+  ouvir vendas.
+:::
+:::
+
+::: {.rh-section}
+## 2. O mundo e o que é real
+
+| | Fonte |
+|---|---|
+| Contagem de empresas por setor e porte | SUSB 2022, U.S. Census Bureau (domínio público) |
+| Calendário: feriados federais, fins de trimestre, fins de ano fiscal | real |
+| Esquemas das tabelas brutas | exportação do GA4 para o BigQuery, objetos padrão do Salesforce, tipos de atividade do Marketo (esquemas reais, registros simulados) |
+| Bank Marketing | UCI, Moro et al. 2014, CC BY 4.0: 41.188 contatos de telemarketing, 2008 a 2010 |
+| A empresa, contas, contatos, visitas, campanhas, time de vendas e negócios | simulados; cada taxa é uma hipótese listada no repositório |
+
+Cada conta-semana tem um encaixe oculto, uma intenção oculta e um tipo de resposta: o comprador certo compra de
+qualquer jeito, o persuadível compra se receber a ligação, a causa perdida nunca compra e o "cão adormecido" se
+afasta com a ligação. O time liga por uma regra de pontos mais o palpite do vendedor, que lê a intenção oculta,
+então as ligações passadas são confundidas. O gerador e seus estimandos foram congelados numa tag do git depois do
+portão piloto, que rodou antes no mesmo motor, e antes dos estudos completos. O estado oculto nunca chega a um
+estimador nem à API, e o app só mostra a verdade sob chaves marcadas como verdade. O pontuador de leads, os
+monitores e a API passam pelo pareamento lead-conta; os estudos por conta usam a chave de conta do simulador, um
+atalho que só pesa para os leads que o pareamento perde.
+:::
+
+::: {.rh-section}
+## Experimente
+
+O app roda sobre os mesmos resultados desta página. O funil por origem e etapa; a fila de vendas da semana com a
+nota de cada conta, o efeito estimado e o verdadeiro da ligação e os motivos; regras de distribuição sob qualquer
+capacidade e fração de exploração; a linha do tempo do monitoramento em 2024 e 2025, com o estado de cada monitor e
+cada decisão de retreino; e um planejador de holdout.
+
+```{=html}
+<link rel="stylesheet" href="../../assets/case32/sim.css?v=1">
+<div id="lsm-app" data-src="../../assets/case32/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case32/core.js?v=1"></script>
+<script src="../../assets/case32/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## 3. Funil e pareamento
+
+Os leads chegam ao CRM com um e-mail e um campo de empresa, não com a chave da conta. O pareamento por domínio de
+e-mail e nome da empresa recupera a chave verdadeira lead-conta com precisão 100,0% e revocação
+97,6%; 2,4% dos leads ficam sem par (domínios pessoais, empresas desconhecidas).
+Eles são mantidos e pontuados com variáveis do próprio lead; a fila de contas e os monitores, que trabalham por
+conta, os deixam de fora. O funil inteiro é SQL no dbt
+(staging, marts, contratos e testes), e o mesmo SQL monta as variáveis para treino e para produção.
+:::
+
+::: {.rh-section}
+## 4. Pontuação, e o erro da censura
+
+Quatro notas, ajustadas com o que se sabia em 01/01/2024 e julgadas contra a chance verdadeira, sem ligação, de uma
+oportunidade em 90 dias:
+
+| Nota | O que é | AUC contra a verdade | Lift no K contra a verdade | Inclinação de calibração |
+|---|---|---|---|---|
+| S0 | a regra de pontos da automação de marketing em uso | 0,567 | 4,49 | |
+| S1 | tabela de pontos ajustada aos dados | 0,621 | 3,52 | 1,30 |
+| S2, rótulo ingênuo | LightGBM, janelas abertas contadas como negativas | 0,602 | 4,45 | 0,44 |
+| S2 | LightGBM com rótulo censurado (em produção) | 0,625 | 4,86 | 1,00 |
+| S3 | risco em tempo discreto | 0,627 | 5,56 | 1,11 |
+
+* **O erro da censura.** Na data de corte, o rótulo ingênuo põe a taxa de positivos em 6,1%,
+  contra 7,5% quando todas as janelas amadurecem. O modelo ingênuo ordena quase igual, mas sai
+  mal calibrado (inclinação 0,44); tratar janelas abertas como censuradas corrige (inclinação 1,00).
+* **Um vazamento de rótulo, achado e corrigido.** A primeira versão dos rótulos descartava todo retrato de um lead
+  sem par, a não ser que ele convertesse depois, o que seleciona pelo desfecho. Depois da correção, a inclinação de
+  calibração do S2 foi de 0,27 para 1,00 e o lift no K de
+  3,23 para 4,86. Um teste reproduz o vazamento.
+* **Nota da conta.** As contas são ordenadas pelo melhor lead: AUC 0,620, lift no K 4,29.
+* **Valor.** Um modelo de valor em duas partes acerta o tamanho do negócio (elasticidade ao porte
+  0,46), mas não ordena a receita esperada (Spearman 0,001 contra a verdade):
+  neste mundo a chance de ganhar define a ordem, não o porte. Valor esperado é a chance da nota vezes o tamanho do
+  negócio, nunca o modelo de valor sozinho.
+:::
+
+::: {.rh-section}
+## 5. Propensão contra uplift
+
+**Primeiro a verdade.** Com o efeito verdadeiro de cada conta conhecido, ligar para as 300 contas da semana
+com maior uplift verdadeiro, por oito trimestres, rende US$ 33,41 mi de receita ganha em até 180
+dias, contra US$ 32,29 mi pela propensão verdadeira (diferença US$ 1,11 mi,
+EP US$ 535 mil, 20 mundos), sempre contra não fazer ligação nenhuma. A regra
+legada (a fila de pontos, da qual os vendedores escolhem com o próprio julgamento) rende US$ 10,31 mi e a
+ligação ao acaso US$ 3,52 mi: a regra legada deixa US$ 23,10 mi na mesa.
+
+**Depois, o que os dados ensinam** (mundos piloto, oito trimestres, 20 mundos, toda regra com o mesmo
+holdout de 10% e exploração de 5%). Duas medidas verdadeiras: a soma do uplift verdadeiro das contas que cada regra
+ligou (o efeito de cada ligação por si) e a receita que a regra acrescentou contra não ligar, a medida acima, que
+também conta ligações que se sobrepõem no tempo:
+
+| Regra | Soma do uplift verdadeiro das contas ligadas | Receita realizada contra não ligar | Estimativa pelo holdout |
+|---|---|---|---|
+| pontos (só a nota, sem a escolha do vendedor) | US$ 1,92 mi (EP US$ 46 mil) | US$ 1,67 mi (EP US$ 168 mil) | US$ 1,92 mi (EP US$ 254 mil) |
+| propensão (S2) | US$ 1,86 mi (EP US$ 47 mil) | US$ 1,51 mi (EP US$ 133 mil) | US$ 1,87 mi (EP US$ 215 mil) |
+| uplift (T-learner) | US$ 1,83 mi (EP US$ 48 mil) | US$ 1,38 mi (EP US$ 108 mil) | US$ 1,91 mi (EP US$ 196 mil) |
+| uplift ponderado por valor | US$ 1,94 mi (EP US$ 45 mil) | US$ 1,48 mi (EP US$ 122 mil) | US$ 2,05 mi (EP US$ 172 mil) |
+| ao acaso | US$ 822 mil (EP US$ 22 mil) | US$ 532 mil (EP US$ 78 mil) | US$ 561 mil (EP US$ 174 mil) |
+
+As regras aprendidas não superam a regra de pontos. Na receita realizada, pareada por mundo, uplift menos pontos dá
+-US$ 285 mil (EP US$ 151 mil) e uplift ponderado por valor menos pontos
+-US$ 186 mil (EP US$ 180 mil); na soma dos efeitos das ligações,
+o uplift ponderado por valor fica a menos de um EP da regra de pontos. As listas aprendidas de propensão e de
+uplift têm 8,6% em comum (as verdadeiras, 10,3%), então as duas regras ligam para contas
+diferentes; os modelos de uplift não são bons o bastante para transformar isso em mais receita. A ligação aumenta a
+chance de oportunidade em 390%, mas a receita esperada só em 84% (aumentos relativos),
+então otimizar por oportunidades criadas exageraria o valor das ligações. E, sob a regra ao acaso que gerou os
+dados de treino, 33,7% das contas deixadas fora da lista de uma semana recebem ligação numa
+semana seguinte, dentro da janela do desfecho: "sem ligação nesta semana" é um controle fraco.
+
+A grade de distribuição do app, rodada à parte numa escala menor (2.000 contas, de 10 a
+40 ligações por semana, exploração até 20%, 20 mundos), conta a mesma história: a
+regra de pontos tem a maior receita incremental verdadeira em 18 de 20 células. As
+estimativas pelo holdout são bem mais ruidosas que a verdade: seu erro de Monte Carlo é cerca de 5,1
+vezes o da verdade.
+
+**Aprendizes de uplift**, Qini contra o uplift verdadeiro de receita:
+
+| Aprendiz | Dados aleatorizados | Dados observacionais |
+|---|---|---|
+| T-learner | 0,137 | 0,079 |
+| X-learner | 0,204 | 0,042 |
+| DR-learner | 0,150 | 0,147 |
+| floresta causal (só os primeiros 5 mundos) | 0,265 | 0,256 |
+
+**Uma checagem que falhou: paridade da floresta causal.** O grf do R e o econml do Python, ajustados nos mesmos dados
+aleatorizados, tinham de concordar acima de 0,9. Não concordaram: 0,56 para receita e
+0,89 para oportunidades. Cada pacote, reajustado com outra semente, concorda consigo mesmo em
+0,995 e 0,999 (grf) e em 0,870 e 0,895 (econml,
+400 árvores). Com 2.000 árvores, a concordância do econml consigo mesmo subiu para 0,92 e
+0,92, enquanto a concordância com o grf ficou em 0,31 e 0,88. A
+falha não é ruído de Monte Carlo: com 97,8% dos desfechos de receita em zero, as duas florestas
+ordenam as contas de modo diferente. O critério não mudou e a checagem fica registrada como falha.
+:::
+
+::: {.rh-section}
+## 6. O ciclo de realimentação
+
+A regra de uplift retreina a cada trimestre com os desfechos das contas que ela mesma escolheu. A exploração, uma
+fração da capacidade usada em ligações ao acaso, é o remédio de manual:
+
+| Exploração | Soma do uplift verdadeiro das contas ligadas, 8 trimestres | Custo contra nenhuma | Qini no 8º trimestre |
+|---|---|---|---|
+| 0% | US$ 1,86 mi | US$ 0 | -0,091 |
+| 5% | US$ 1,84 mi | US$ 20 mil | -0,083 |
+| 10% | US$ 1,83 mi | US$ 45 mil | -0,102 |
+| 20% | US$ 1,82 mi | US$ 102 mil | -0,093 |
+
+A exploração custou dinheiro e não consertou o aprendizado: o Qini fica abaixo do acaso em toda fração. Um
+diagnóstico declarado antes de rodar testou uma explicação: a regra aprende comparando as contas ligadas com todas
+as outras elegíveis, e muitos desses controles recebem ligação depois, dentro da janela do desfecho. Usar só o
+holdout como controle subiu o Qini do 8º trimestre em 0,070 (EP 0,022) com
+exploração de 10%, o que apoia a hipótese, mas a regra continua abaixo do acaso (-0,032). O holdout sai só
+de dentro da lista, então o efeito nas contas exploradas fora dela é extrapolado.
+:::
+
+::: {.rh-section}
+## 7. O modelo em produção
+
+Funções de tarefa simples ficam atrás de uma única linha de comando; os DAGs do Airflow e o pipeline do Kubeflow
+são cascas finas sobre as mesmas funções. O modelo é registrado no MLflow, publicado como asset do GitHub e fixado
+por versão; a imagem o serve com FastAPI.
+
+| Peça | Onde rodou |
+|---|---|
+| Lint, tipos, testes unitários e de integração; build e frescor das fontes no dbt num mundo piloto | GitHub Actions, a cada push |
+| Airflow 2.10: `airflow dags test` em cada DAG | GitHub Actions |
+| Pipeline do Kubeflow | **compilado, não executado** (nenhum cluster Kubeflow o rodou) |
+| Imagem Docker no Kubernetes (kind) com 2 réplicas e autoescala | GitHub Actions ([execução](https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50428135511)): 954 requisições em 30 s com concorrência 8, 0 erros, p50 250 ms, p95 361 ms, p99 437 ms |
+| Portão de promoção num pull request | GitHub Actions ([execução](https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50429570716)): num pull request de teste o portão rejeitou o desafiante e falhou sua checagem |
+| Treino, registro, publicação | notebook |
+
+A fila diária sorteia seu holdout e sua exploração como o simulador e marca o braço de cada linha (ligar, holdout,
+explorar). O comando semanal roda os monitores sem rótulo, do M1 ao M4, e pede retreino num alarme do M4, seguindo
+a melhor política de retreino na média, da seção 8; o M5 e o M6 precisam das janelas de rótulo e rodam no estudo de
+monitoramento.
+
+O mesmo desafiante passou no portão no mundo completo do notebook e falhou no mundo piloto do CI: um portão que
+compara dois bons modelos num só mundo oscila mais que a distância entre eles. Ele precisa de uma margem, ou de
+vários mundos ou semanas.
+:::
+
+::: {.rh-section}
+## 8. Monitoramento com rótulo atrasado
+
+A nota em produção roda de janeiro de 2024 a dezembro de 2025 sob seis monitores, em 100 mundos simulados
+(2.000 contas cada). Cada mundo traz uma deriva e tem um gêmeo sem ela; um monitor detecta a deriva quando
+toca no mundo com deriva e não no gêmeo. Os ajustes foram fixados em mundos sem deriva, antes de ler qualquer
+resultado de deriva.
+
+| Monitor | Rótulo | O que observa |
+|---|---|---|
+| M1 | nenhum | deriva das entradas: PSI e qui-quadrado por variável, Benjamini-Hochberg entre variáveis |
+| M2 | nenhum | deriva da nota: PSI e Kolmogorov-Smirnov |
+| M3 | nenhum | qualidade dos dados: esquema, faltantes, categorias novas, volume, frescor |
+| M4 | nenhum | precisão esperada do topo da fila pelas probabilidades do próprio modelo |
+| M5 | rótulo parcial de 30 dias | sequência de confiança na taxa de erro do topo da fila, válida em todas as olhadas |
+| M6 | maduro, 90 e 180 dias | AUC, e observado sobre esperado por setor |
+
+Fração de mundos em que cada monitor detectou cada deriva (atraso mediano em dias), e alarmes falsos por ano:
+
+| Deriva | Tipo | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|---|
+| D1 consentimento, março de 2024 | inofensiva | 100% (80 d) | 80% (332 d) | 100% (38 d) | 85% (80 d) | 0% | 14% (346 d) |
+| D2 mídia social paga, julho de 2024 (†) | nociva | 100% (28 d) | 6% (88 d)† | 100% (7 d) | 33% (210 d)† | 0% | 20% (196 d)† |
+| D3 cargo opcional, outubro de 2024 | inofensiva | 10% (440 d) | 37% (265 d) | 100% (27 d) | 34% (230 d) | 0% | 1% (216 d) |
+| D4 congelamento de orçamento, fevereiro de 2025 | nociva | 0% | 1% (142 d) | 0% | 2% (104 d) | 0% | 3% (163 d) |
+| D5 preço, junho de 2025 | nociva | 0% | 0% | 0% | 0% | 0% | 0% |
+| Alarmes falsos por ano | | 1,89 | 1,25 | 0,42 | 2,06 | 0,00 | 0,24 |
+
+† O gêmeo da D2 não é uma cópia exata antes do início: desligar a origem de mídia social paga também muda quais
+leads saem duplicados ao longo de todo o histórico, então o mundo da D2 treina seu próprio modelo com dados um
+pouco diferentes. O M1 e o M3 leem a nova origem diretamente; as células marcadas do M2, do M4 e do M6 podem contar
+alarmes sem relação com ela.
+
+**A previsão, escrita antes da rodada:** "M1 toca na mudança de rastreamento (D1, inofensiva) e não no congelamento
+de orçamento (D4, nocivo); M5 pega o congelamento algumas semanas depois." A primeira metade se confirmou:
+100% contra 0%. **A segunda metade falhou.** O M5 nunca tocou, nem no congelamento nem em
+nenhuma deriva. Nenhum monitor viu o congelamento em mais de 3% dos mundos, e nenhum monitor viu o
+aumento de preço em mundo algum: nenhuma das duas derivas muda as entradas, e os rótulos que as mostrariam são
+poucos e tardios.
+
+**Por que o M5 ficou calado**, por um diagnóstico rodado depois do resultado e declarado antes de rodar (os
+primeiros 10 mundos, o mundo do congelamento contra seu gêmeo sem o congelamento, monitores sem mudança).
+No tamanho destes mundos o M5 não tinha espaço para tocar. Uma taxa de erro não passa de 1, e a taxa de erro do
+topo da fila na fonte foi de 88% a 93%, então um fluxo só podia subir de 6,8 pontos a
+11,6 pontos acima dela, enquanto tocar pedia 14,8 pontos em média no fluxo agregado. Em todo fluxo que o M5
+acompanhava no fim de 2025 (24 de 24, agregados e por setor) o excesso necessário foi maior
+que o espaço que sobrava; em 5 dos 10 fluxos agregados o próprio intervalo da fonte,
+fixado na implantação, já era. Os outros mundos de deriva têm a mesma fonte e fluxos do mesmo tamanho, o que
+combina com o M5 nunca tocar em deriva nenhuma e não dar alarme falso. Os setores congelados nunca foram
+acompanhados sozinhos (menos de 50 entradas em todos os mundos). Se o congelamento mexeu no rótulo de 30
+dias, o diagnóstico não sabe dizer: seus 41 pares tinham 6 rótulos positivos, poucos demais
+para concluir. A previsão continua falha e o M5 continua como foi desenhado; uma checagem de poder em mundos sem
+deriva, antes do estudo, teria mostrado que ele não podia tocar neste tamanho. O congelamento aparece quando se
+sabe onde olhar: o portão piloto o achou na calibração por setor (-0,425, EP 0,066, em
+mundos maiores), a medida que o M6 observa, mas o M6 o viu em 3% dos mundos aqui.
+
+Os monitores sem rótulo tocam em mudanças que não prejudicam o modelo: o M3 pegou as duas derivas inofensivas
+(100% e 100%). Na deriva nociva que chega às entradas, a nova origem de mídia social paga, o M3
+tocou após mediana de 7 dias e o M1 após 28.
+
+**Retreino**, avaliado pela soma do uplift verdadeiro de receita das contas que o modelo de cada política poria na
+fila:
+
+| Política | Quando retreina | Retreinos | Contra nunca retreinar |
+|---|---|---|---|
+| R0 | nunca | 0,0 | US$ 957 mil no total |
+| R1 | todo trimestre | 8,0 | -US$ 38 mil (EP US$ 35 mil) |
+| R2 | num alarme do M1 ou do M3 | 19,9 | -US$ 21 mil (EP US$ 36 mil) |
+| R3 | num alarme do M4 ou do M5 | 1,6 | US$ 4 mil (EP US$ 26 mil) |
+| R4 | desafiante na sombra, promovido quando vence o campeão nos rótulos maduros | 0,0 | nunca promovido, igual ao R0 |
+
+Nenhuma política supera nunca retreinar além do ruído de Monte Carlo. O DAG de retreino segue a melhor na média, a
+R3, sem calendário.
+:::
+
+::: {.rh-section}
+## 9. Deriva real: Bank Marketing
+
+41.188 contatos de telemarketing de um banco português, de maio de 2008 a novembro de 2010. A duração da
+ligação foi retirada (só se conhece depois da ligação). O banco nunca contatou ao acaso, então nenhum uplift é
+estimado aqui.
+
+* **Divisões aleatórias escondem a deriva.** Treinado nos primeiros 70% dos contatos no tempo e
+  testado no resto, o modelo tem AUC 0,557; em divisões aleatórias, 0,803 (dp
+  0,006). A taxa de positivos foi de 5,6% para 24,5% atravessando a
+  crise de 2008 a 2009.
+* **Monitores numa deriva real.** Implantar em cada mês com histórico suficiente dá 24 implantações;
+  a calibração quebrou em 11. Aqui as entradas mudaram junto com o desfecho (juros e emprego são
+  variáveis do modelo), então o M1 tocou antes da quebra em 4 delas e no mês da quebra em
+  6. O M6 tocou quase sempre depois da quebra (9 vezes), e o M4 e o M5 nunca tocaram.
+:::
+
+::: {.rh-section}
+## O portão piloto, como foi escrito, e o que errou
+
+Antes das rodadas completas, cinco previsões foram escritas com critério de aprovação e rodadas em mundos piloto
+(semente 32, 3 mundos). Duas erraram.
+
+| Checagem | Previsão | Resultado |
+|---|---|---|
+| 1 | S2 supera a regra de pontos no lift no K | passou (diferença 0,178, EP 0,019) |
+| 2 | o top K verdadeiro por propensão e por uplift se sobrepõe em menos de 50% | passou (24,6%) |
+| 3 | o Qini da regra de uplift cai do 1º ao 4º trimestre de 2024 conforme o ciclo se alimenta | **errou**: 4º menos 1º foi -0,033 (EP 0,096); começou abaixo do acaso (-0,069) |
+| 4 | o congelamento de fevereiro de 2025 baixa o AUC agregado em pelo menos 0,05 com pouca deriva nas entradas | **errou**: o AUC agregado subiu 0,011 (EP 0,005) |
+| 5 | a ligação aumenta a chance de oportunidade mais que a receita esperada | passou (409% contra 81%, aumentos relativos) |
+
+A checagem 3 foi trocada, depois do erro, por uma checagem de exploração (10% contra nenhuma, 8º trimestre), que
+também falhou (-0,011, EP 0,011) e levou ao diagnóstico da seção 6. A checagem 4 virou
+calibração por setor, rodada em mundos de uma semente nova (33, 20 mundos): -0,425 (EP 0,066), passou. As
+checagens revistas foram escolhidas depois dos erros; nada no mundo foi ajustado.
+:::
+
+::: {.rh-section}
+## 10. Limites
+
+* O mundo é uma empresa B2B SaaS plausível e cada taxa é uma hipótese. As afirmações são sobre qual método recupera
+  a verdade neste mundo.
+* As regras de uplift aprendidas perdem para a regra de pontos aqui; um mundo com efeito mais forte e mais fácil de
+  aprender poderia inverter isso.
+* O estudo de monitoramento rodou 100 mundos de 2.000 contas, onde o teste por setor tem pouco
+  poder; o M5 aparece como foi desenhado, sem mudança depois que sua previsão falhou. Um diagnóstico rodado depois
+  do resultado em 10 mundos mostrou que ele não tinha espaço para tocar neste tamanho; fluxos maiores não
+  foram testados aqui.
+* A fila diária não guarda memória entre rodadas: o intervalo de 13 semanas depois de uma ligação e a trava de 26
+  semanas de uma conta do holdout, que o simulador aplica, pedem um campo no CRM numa implantação real.
+* A Bank Marketing não tem contato ao acaso, então nenhum uplift é estimado nela.
+* O Kubernetes rodou no kind dentro do CI, não num cluster de nuvem; o Kubeflow foi compilado, não executado.
+:::
+
+::: {.rh-section}
+## O que a verdade guarda
+
+Revelado depois dos resultados: D1, 30% das sessões web deixam de ser exportadas (consentimento; inofensiva). D2,
+um programa de mídia social paga traz uma origem de leads de baixa intenção (nociva). D3, o cargo vira opcional e
+25% dos leads novos ficam sem ele (inofensiva). D4, um congelamento de orçamento nos setores NAICS 52 e 44-45 derruba
+a conversão com as entradas iguais (nociva). D5, o valor dos negócios sobe 15%. Os compradores certos têm intenção
+alta e ganham as notas mais altas, e a ligação muda pouco para eles; os persuadíveis têm intenção média e bom
+encaixe, e a ligação aumenta muito a chance deles. Por isso as listas de propensão e de uplift diferem.
+:::
+
+::: {.rh-section}
+## Aplicado ao seu negócio
+
+Todo time que distribui ligações de vendas ou de atendimento com capacidade fixa enfrenta as mesmas três perguntas:
+quem vai comprar, quem vai comprar por causa da ligação, e como saber que o modelo ainda funciona quando o desfecho
+chega meses depois. O mesmo trabalho vale para vendas internas, renovações, cobrança e sucesso do cliente. Começa
+pelo <a href="../oquant.html#packages">Diagnóstico de Dados e IA</a> e roda no seu ambiente.
+:::
+
+::: {.rh-section}
+## Código
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/b2b-lead-scoring-mlops">github.com/rhozon/b2b-lead-scoring-mlops</a>
+<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/workflows/ci.yml/badge.svg"></a>
+</p>
+```
+
+Com Python 3.12:
+
+```bash
+uv sync
+python -m scripts.world --scale full --seed 32               # cerca de 1 min
+python -m scripts.truth --scale full --reps 20               # cerca de 51 min
+dbt build --project-dir warehouse --profiles-dir warehouse
+python -m scripts.run_scoring                                # cerca de 6 min
+python -m scripts.run_uplift                                 # cerca de 26 min
+python -m scripts.run_loop                                   # cerca de 13 min
+python -m scripts.run_monitoring_mc --reps 100               # cerca de 486 min
+python -m scripts.run_bank                                   # cerca de 6 min
+python -m scripts.export_app
+pytest -m "not slow" && pytest -m slow
+```
+
+A suíte tem **164 testes**: o gerador contra as taxas configuradas, a verdade por intervenção, vazamento
+de estado oculto, variáveis na data de corte, os estimadores em mundos pequenos, os monitores, a API, a linha de
+comando contra a API e o JavaScript do app contra o Python. Todo número desta página sai da pasta `results/` do
+repositório.
+:::
+
+::: {.rh-section}
+## Referências
+
+- Athey, S., Tibshirani, J. and Wager, S. (2019). Generalized random forests. *The Annals of Statistics*. [doi:10.1214/18-AOS1709](https://doi.org/10.1214/18-AOS1709)
+- Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. *Journal of the Royal Statistical Society Series B*. [doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
+- Breck, E., Cai, S., Nielsen, E., Salib, M. and Sculley, D. (2017). The ML test score: a rubric for ML production readiness and technical debt reduction. *IEEE Big Data*. [doi:10.1109/BigData.2017.8258038](https://doi.org/10.1109/BigData.2017.8258038)
+- Chapelle, O. (2014). Modeling delayed feedback in display advertising. *KDD*. [doi:10.1145/2623330.2623634](https://doi.org/10.1145/2623330.2623634)
+- Deng, A., Xu, Y., Kohavi, R. and Walker, T. (2013). Improving the sensitivity of online controlled experiments by utilizing pre-experiment data. *WSDM*. [doi:10.1145/2433396.2433413](https://doi.org/10.1145/2433396.2433413)
+- Devriendt, F., Moldovan, D. and Verbeke, W. (2018). A literature survey and experimental evaluation of the state-of-the-art in uplift modeling. *Big Data*. [doi:10.1089/big.2017.0104](https://doi.org/10.1089/big.2017.0104)
+- González-Flores, L., Rubiano-Moreno, J. and Sosa-Gómez, G. (2025). The relevance of lead prioritization: a B2B lead scoring model based on machine learning. *Frontiers in Artificial Intelligence*. [doi:10.3389/frai.2025.1554325](https://doi.org/10.3389/frai.2025.1554325)
+- Guduguntla, V., Das, D. and Soni, K. (2026). VALOR: value-aware revenue uplift modeling with treatment-gated representation for B2B sales. *Lecture Notes in Computer Science*. [doi:10.1007/978-3-032-37685-5_15](https://doi.org/10.1007/978-3-032-37685-5_15)
+- Hanley, J. A. and McNeil, B. J. (1982). The meaning and use of the area under a receiver operating characteristic (ROC) curve. *Radiology*. [doi:10.1148/radiology.143.1.7063747](https://doi.org/10.1148/radiology.143.1.7063747)
+- Howard, S. R., Ramdas, A., McAuliffe, J. and Sekhon, J. (2021). Time-uniform, nonparametric, nonasymptotic confidence sequences. *The Annals of Statistics*. [doi:10.1214/20-AOS1991](https://doi.org/10.1214/20-AOS1991)
+- Johari, R., Koomen, P., Pekelis, L. and Walsh, D. (2022). Always valid inference: continuous monitoring of A/B tests. *Operations Research*. [doi:10.1287/opre.2021.2135](https://doi.org/10.1287/opre.2021.2135)
+- Kennedy, E. H. (2023). Towards optimal doubly robust estimation of heterogeneous causal effects. *Electronic Journal of Statistics*. [doi:10.1214/23-EJS2157](https://doi.org/10.1214/23-EJS2157)
+- Kivimäki, J., Nurminen, J. K., Białek, J. and Kuberski, W. (2025). Confidence-based estimators for predictive performance in model monitoring. *Journal of Artificial Intelligence Research*. [doi:10.1613/jair.1.16709](https://doi.org/10.1613/jair.1.16709)
+- Kreuzberger, D., Kühl, N. and Hirschl, S. (2023). Machine learning operations (MLOps): overview, definition, and architecture. *IEEE Access*. [doi:10.1109/ACCESS.2023.3262138](https://doi.org/10.1109/ACCESS.2023.3262138)
+- Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). Metalearners for estimating heterogeneous treatment effects using machine learning. *PNAS*. [doi:10.1073/pnas.1804597116](https://doi.org/10.1073/pnas.1804597116)
+- Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and Mullainathan, S. (2017). The selective labels problem. *KDD*. [doi:10.1145/3097983.3098066](https://doi.org/10.1145/3097983.3098066)
+- Moro, S., Cortez, P. and Rita, P. (2014). A data-driven approach to predict the success of bank telemarketing. *Decision Support Systems*. [doi:10.1016/j.dss.2014.03.001](https://doi.org/10.1016/j.dss.2014.03.001)
+- Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. *Statistics in Medicine*. [doi:10.1002/sim.8086](https://doi.org/10.1002/sim.8086)
+- Perdomo, J., Zrnic, T., Mendler-Dünner, C. and Hardt, M. (2020). Performative prediction. *ICML*. [doi:10.48550/arXiv.2002.06673](https://doi.org/10.48550/arXiv.2002.06673)
+- Podkopaev, A. and Ramdas, A. (2022). Tracking the risk of a deployed model and detecting harmful distribution shifts. *ICLR*. [doi:10.48550/arXiv.2110.06177](https://doi.org/10.48550/arXiv.2110.06177)
+- Rabanser, S., Günnemann, S. and Lipton, Z. C. (2019). Failing loudly: an empirical study of methods for detecting dataset shift. *NeurIPS*. [doi:10.48550/arXiv.1810.11953](https://doi.org/10.48550/arXiv.1810.11953)
+- Wu, M., Andreev, P. and Benyoucef, M. (2026). Profiling before scoring: a two-stage predictive model for B2B lead prioritization. *Journal of Personal Selling & Sales Management*. [doi:10.1080/08853134.2026.2633231](https://doi.org/10.1080/08853134.2026.2633231)
+
+Dados: Moro, S., Rita, P. and Cortez, P. (2014). Bank Marketing. UCI Machine Learning Repository, CC BY 4.0. [doi:10.24432/C5K306](https://doi.org/10.24432/C5K306). U.S. Census Bureau, Statistics of U.S. Businesses 2022 (domínio público).
+
+Nenhum trabalho encontrado nesta busca avalia a cadeia inteira contra uma verdade conhecida e em pipeline
+incremental: pontuação, distribuição sob capacidade, holdout aleatório, retreino com dados que a própria regra
+produziu e monitoramento com rótulo atrasado. A lacuna é de integração, não de método novo, e está como "não
+encontrada nesta busca".
+:::

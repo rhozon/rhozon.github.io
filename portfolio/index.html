@@ -189,7 +189,7 @@ Portfolio
 </div>
 <section id="problems-methods-and-code-you-can-run" class="level2">
 <h2 class="anchored" data-anchor-id="problems-methods-and-code-you-can-run">Problems, methods, and code you can run</h2>
-<p>Each case follows the same five blocks: the business question, the data, the method and why that one, the result, and the code. What differs is what can be shown. Twenty-five are fully public, with repository, tests and results. Two describe doctoral research under peer review, so method is here and results are withheld until the journals rule. Three run on synthetic data: one because the engagement behind it is under NDA, one because no company publishes add-on sales by store, and one because no maker publishes combine failure logs. In the last two a simulated world with known truth, tied to public price, weather and harvest calendar series, stands in. Each page says which it is, at the top.</p>
+<p>Each case follows the same five blocks: the business question, the data, the method and why that one, the result, and the code. What differs is what can be shown. Twenty-five are fully public, with repository, tests and results. Two describe doctoral research under peer review, so method is here and results are withheld until the journals rule. Four run on synthetic data: one because the engagement behind it is under NDA, one because no company publishes add-on sales by store, one because no maker publishes combine failure logs, and one because no company publishes CRM data with randomized sales outreach. In the last three a simulated world with known truth, tied to public price, weather, harvest calendar and firm count series, stands in. Each page says which it is, at the top.</p>
 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.1rem; margin-top:1.4rem;">
 
   <div class="rh-card">
@@ -517,6 +517,18 @@ Portfolio
       Survival analysis · Causal inference · Instrumental variables · Synthetic data
     </p>
     <p><a href="combine-harvester-failures.html">Read the case </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3 class="anchored"><a href="b2b-lead-scoring-mlops.html">Who Should Sales Call This Week?</a></h3>
+    <p>A synthetic B2B SaaS funnel with known truth, built on real U.S. firm counts, scores leads and
+    accounts and routes a weekly call list by propensity and by uplift, with a randomized holdout. The
+    model runs as a production system, tested in CI, and is monitored while its labels arrive months
+    late. Real drift on a public bank marketing dataset. With an app that runs in the browser.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Uplift · Feedback loops · Delayed-label monitoring · MLOps · Synthetic data
+    </p>
+    <p><a href="b2b-lead-scoring-mlops.html">Read the case </a></p>
   </div>
 </div>
 </section>

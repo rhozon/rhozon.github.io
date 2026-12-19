@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A synthetic B2B SaaS funnel with known truth, built on real U.S. firm counts and real CRM schemas, scores leads and accounts, routes calls under a weekly capacity, keeps a randomized holdout, retrains on its own outcomes and monitors a model whose labels arrive months late. Real drift on UCI Bank Marketing. dbt, MLflow, Airflow, FastAPI, Docker and Kubernetes in CI, with an app that runs in the browser.">
+
+<title>Who Should Sales Call This Week? Lead and Account Scoring in Production, Case Study – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../styles.css">
+<meta property="og:title" content="Who Should Sales Call This Week? Lead and Account Scoring in Production, Case Study">
+<meta property="og:description" content="A synthetic B2B SaaS funnel with known truth, built on real U.S. firm counts and real CRM schemas, scores leads and accounts, routes calls under a weekly capacity, keeps a randomized holdout, retrains on its own outcomes and monitors a model whose labels arrive months late. Real drift on UCI Bank Marketing. dbt, MLflow, Airflow, FastAPI, Docker and Kubernetes in CI, with an app that runs in the browser.">
+<meta property="og:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Who Should Sales Call This Week? Lead and Account Scoring in Production, Case Study">
+<meta name="twitter:description" content="A synthetic B2B SaaS funnel with known truth, built on real U.S. firm counts and real CRM schemas, scores leads and accounts, routes calls under a weekly capacity, keeps a randomized holdout, retrains on its own outcomes and monitors a model whose labels arrive months late. Real drift on UCI Bank Marketing. dbt, MLflow, Airflow, FastAPI, Docker and Kubernetes in CI, with an app that runs in the browser.">
+<meta name="twitter:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../experience.html"> 
+<span class="menu-text">Experience</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../portfolio/index.html"> 
+<span class="menu-text">Portfolio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../oquant.html"> 
+<span class="menu-text">Consulting</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../cv.html"> 
+<span class="menu-text">Full CV</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../pt/index.html"> 
+<span class="menu-text">PT</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Case Study 32 · December 2026
+</div>
+<section id="who-should-sales-call-this-week" class="level1">
+<h1>Who Should Sales Call This Week?</h1>
+<p style="font-size:1.1rem;">
+Lead and account scoring from model to incremental pipeline, in production and monitored
+</p>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdout · Feedback loop · Delayed-label monitoring · Confidence sequences · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 164 tests
+</p>
+</section>
+</div>
+<div class="rh-section">
+<p><strong>The company data in this case are synthetic.</strong> The firm counts by sector and size (U.S. Census Bureau, Statistics of U.S. Businesses 2022), the U.S. federal calendar and the GA4, Salesforce and Marketo schemas are real, and so are the UCI Bank Marketing data in the real-data section. No company publishes its CRM with randomized sales outreach, so the case builds a seller in which the effect of every call is known and scores each method against it. No number below describes a real company.</p>
+</div>
+<section id="the-question" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-question">1. The question</h2>
+<p>A B2B software seller has a sales team that can call 300 accounts a week out of about 30,000. Leads arrive from the website, from marketing campaigns and from the CRM. Three questions follow.</p>
+<ul>
+<li><strong>Prediction.</strong> Which leads and accounts will open an opportunity in the next 90 days, and with what value?</li>
+<li><strong>Cause.</strong> On which of them does a call change the outcome? The highest score is not, by itself, where a call pays most.</li>
+<li><strong>Operation.</strong> With the model in production and the label arriving months later, how do you know it broke, and when do you retrain?</li>
+</ul>
+<div class="callout callout-style-simple callout-note callout-titled" title="The one-page memo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The one-page memo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>The likeliest buyers are not where a call helps most.</strong> The top list by chance of buying and the top list by effect of the call share only 10.3% of accounts; calling by effect adds $1.11M more ARR over two years.</li>
+<li><strong>Learning that effect from past calls is hard.</strong> Rules learned from the data did not beat the points rule the team already used. A random holdout, a tenth of each week’s list left uncalled, is what shows what calls add.</li>
+<li><strong>A model that learns only from the accounts it chose to call learns badly,</strong> partly because the accounts it compares against get called later, and a tenth of the calls spent at random did not fix it.</li>
+<li><strong>The model can break without any alarm.</strong> A budget freeze that cut sales in two sectors, with leads that looked the same, was seen by no monitor in more than 3% of 100 simulated runs.</li>
+<li><strong>Retraining on a schedule or on alarms did not pay</strong> beyond the noise of the simulation.</li>
+<li><strong>On real data, the usual test flatters:</strong> AUC 0.803 on a random split, 0.557 on later months.</li>
+<li><strong>What to do:</strong> keep a random holdout every week; judge the model by the revenue calls add; test on later months; watch calibration by segment as outcomes arrive, and listen to sales.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="the-world-and-what-is-real" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-world-and-what-is-real">2. The world and what is real</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Firm counts by sector and size</td>
+<td>SUSB 2022, U.S. Census Bureau (public domain)</td>
+</tr>
+<tr class="even">
+<td>Calendar: federal holidays, quarter ends, fiscal year ends</td>
+<td>real</td>
+</tr>
+<tr class="odd">
+<td>Raw table schemas</td>
+<td>GA4 BigQuery export, Salesforce standard objects, Marketo activity types (schemas real, records simulated)</td>
+</tr>
+<tr class="even">
+<td>Bank Marketing</td>
+<td>UCI, Moro et al.&nbsp;2014, CC BY 4.0: 41,188 telemarketing contacts, 2008 to 2010</td>
+</tr>
+<tr class="odd">
+<td>The company, accounts, contacts, visits, campaigns, sales team and deals</td>
+<td>simulated; every rate is an assumption listed in the repository</td>
+</tr>
+</tbody>
+</table>
+<p>Each account-week has a hidden fit, a hidden intent and a response type: a sure thing buys anyway, a persuadable buys if called, a lost cause never buys, and a sleeping dog is put off by the call. The sales team calls by a points rule plus a rep’s hunch, which reads the hidden intent, so past calls are confounded. The generator and its estimands were frozen under a git tag after the pilot gate, which ran first on the same engine, and before the full studies. The hidden state never reaches an estimator or the API, and the app shows the truth only under keys labeled as truth. The lead scorer, the monitors and the API go through lead-to-account matching; the account-level studies take the simulator’s account key, a shortcut that matters only for the leads matching misses.</p>
+</section>
+<section id="try-it" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="try-it">Try it</h2>
+<p>The app runs on the same results as this page. The funnel by source and stage; this week’s sales queue with each account’s score, estimated and true effect of a call and the reasons; routing rules under any capacity and exploration share; the monitoring timeline of 2024 and 2025 with each monitor’s state and each retrain decision; and a holdout planner.</p>
+<link rel="stylesheet" href="../assets/case32/sim.css?v=1">
+<div id="lsm-app" data-src="../assets/case32/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case32/core.js?v=1"></script>
+<script src="../assets/case32/sim.js?v=1"></script>
+</section>
+<section id="funnel-and-matching" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="funnel-and-matching">3. Funnel and matching</h2>
+<p>Leads reach the CRM with an e-mail and a company field, not an account key. Matching on e-mail domain and company name recovers the true lead-to-account key with precision 100.0% and recall 97.6%; 2.4% of leads stay unmatched (personal e-mail domains, unknown firms). They are kept and scored on lead-level features; the account queue and the monitors, which work by account, leave them out. The whole funnel is SQL in dbt (staging, marts, contracts and tests), and the same SQL builds the features for training and for serving.</p>
+</section>
+<section id="scoring-and-the-censoring-mistake" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="scoring-and-the-censoring-mistake">4. Scoring, and the censoring mistake</h2>
+<p>Four scores, fitted with what was known on 2024-01-01 and judged against the true no-call chance of an opportunity within 90 days:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Score</th>
+<th>What it is</th>
+<th>AUC vs truth</th>
+<th>Lift at K vs truth</th>
+<th>Calibration slope</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S0</td>
+<td>the marketing automation points rule in use</td>
+<td>0.567</td>
+<td>4.49</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>S1</td>
+<td>points table fitted to data</td>
+<td>0.621</td>
+<td>3.52</td>
+<td>1.30</td>
+</tr>
+<tr class="odd">
+<td>S2, naive labels</td>
+<td>LightGBM, open windows counted as negatives</td>
+<td>0.602</td>
+<td>4.45</td>
+<td>0.44</td>
+</tr>
+<tr class="even">
+<td>S2</td>
+<td>LightGBM on censored labels (deployed)</td>
+<td>0.625</td>
+<td>4.86</td>
+<td>1.00</td>
+</tr>
+<tr class="odd">
+<td>S3</td>
+<td>discrete-time hazard</td>
+<td>0.627</td>
+<td>5.56</td>
+<td>1.11</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The censoring mistake.</strong> On the label cut, naive labels put the positive rate at 6.1%, against 7.5% once every window has matured. The naive model ranks about as well but is badly calibrated (slope 0.44); treating open windows as censored fixes it (slope 1.00).</li>
+<li><strong>A label leak, found and fixed.</strong> The first version of the labels dropped every snapshot of an unmatched lead unless the lead converted later, which selects on the outcome. After the fix, S2’s calibration slope went from 0.27 to 1.00 and its lift at K from 3.23 to 4.86. A test reproduces the leak.</li>
+<li><strong>Account score.</strong> Accounts are ranked by their best lead: AUC 0.620, lift at K 4.29.</li>
+<li><strong>Value.</strong> A two-part value model sets deal size (size elasticity 0.46) but cannot rank expected ARR (Spearman 0.001 against the truth): in this world the chance of winning sets the order, not firm size. Expected value is the score’s chance times the deal size, never the value model alone.</li>
+</ul>
+</section>
+<section id="propensity-against-uplift" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="propensity-against-uplift">5. Propensity against uplift</h2>
+<p><strong>The truth first.</strong> With every account’s true effect known, calling the top 300 accounts a week by true uplift for eight quarters adds $33.41M of ARR won within 180 days, against $32.29M by true propensity (difference $1.11M, SE $535K, 20 worlds), each against making no calls. The legacy rule (the points queue, from which reps pick with their own judgement) adds $10.31M and random calling $3.52M: the legacy rule leaves $23.10M on the table.</p>
+<p><strong>Then what the data can teach</strong> (pilot worlds, eight quarters, 20 worlds, every rule with the same 10% holdout and 5% exploration). Two true measures: the sum of the true uplift of the accounts each rule called (each call’s own effect), and the ARR the rule added against making no calls, the measure above, which also counts calls that overlap in time:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rule</th>
+<th>Sum of true uplift of accounts called</th>
+<th>Realized ARR against no calls</th>
+<th>Holdout estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>points (score only, no rep’s pick)</td>
+<td>$1.92M (SE $46K)</td>
+<td>$1.67M (SE $168K)</td>
+<td>$1.92M (SE $254K)</td>
+</tr>
+<tr class="even">
+<td>propensity (S2)</td>
+<td>$1.86M (SE $47K)</td>
+<td>$1.51M (SE $133K)</td>
+<td>$1.87M (SE $215K)</td>
+</tr>
+<tr class="odd">
+<td>uplift (T-learner)</td>
+<td>$1.83M (SE $48K)</td>
+<td>$1.38M (SE $108K)</td>
+<td>$1.91M (SE $196K)</td>
+</tr>
+<tr class="even">
+<td>value-weighted uplift</td>
+<td>$1.94M (SE $45K)</td>
+<td>$1.48M (SE $122K)</td>
+<td>$2.05M (SE $172K)</td>
+</tr>
+<tr class="odd">
+<td>random</td>
+<td>$822K (SE $22K)</td>
+<td>$532K (SE $78K)</td>
+<td>$561K (SE $174K)</td>
+</tr>
+</tbody>
+</table>
+<p>The learned rules do not beat the points rule. On realized ARR, paired by world, uplift minus points is -$285K (SE $151K) and value-weighted uplift minus points -$186K (SE $180K); on the sum of call effects, value-weighted uplift sits within one SE of points. The learned propensity and uplift lists overlap by 8.6% (the true lists by 10.3%), so the two rules call different accounts; the uplift models are not good enough to turn that into more ARR. A call raises the chance of an opportunity by 390% but expected ARR by only 84% (relative increases), so optimizing for opportunities created would overstate what calls are worth. And under the random rule that produced the training data, 33.7% of the accounts left off a week’s list are called in a later week, inside their outcome window: “not called this week” is a weak control.</p>
+<p>The app’s routing grid, run apart at a smaller scale (2,000 accounts, 10 to 40 calls a week, exploration up to 20%, 20 worlds), tells the same story: the points rule has the highest true incremental ARR in 18 of 20 cells. The holdout estimates are much noisier than the truth: their Monte Carlo SE is about 5.1 times the truth’s.</p>
+<p><strong>Uplift learners</strong>, Qini against the true ARR uplift:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Learner</th>
+<th>Randomized data</th>
+<th>Observational data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T-learner</td>
+<td>0.137</td>
+<td>0.079</td>
+</tr>
+<tr class="even">
+<td>X-learner</td>
+<td>0.204</td>
+<td>0.042</td>
+</tr>
+<tr class="odd">
+<td>DR-learner</td>
+<td>0.150</td>
+<td>0.147</td>
+</tr>
+<tr class="even">
+<td>causal forest (first 5 worlds only)</td>
+<td>0.265</td>
+<td>0.256</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A check that failed: causal forest parity.</strong> R’s grf and Python’s econml, fitted on the same randomized data, had to agree above 0.9. They did not: 0.56 for ARR and 0.89 for opportunities. Each package refitted with another seed agrees with itself at 0.995 and 0.999 (grf) and at 0.870 and 0.895 (econml, 400 trees). With 2,000 trees econml’s self-agreement rose to 0.92 and 0.92, while its agreement with grf stayed at 0.31 and 0.88. The miss is not Monte Carlo noise: with 97.8% of ARR outcomes at zero, the two forests rank accounts differently. The criterion is unchanged and the check is reported as failed.</p>
+</section>
+<section id="the-feedback-loop" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-feedback-loop">6. The feedback loop</h2>
+<p>The uplift rule retrains every quarter on the outcomes of the accounts it chose. Exploration, a share of capacity called at random, is the textbook remedy:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Exploration</th>
+<th>Sum of true uplift of accounts called, 8 quarters</th>
+<th>Cost against none</th>
+<th>Qini in the 8th quarter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0%</td>
+<td>$1.86M</td>
+<td>$0</td>
+<td>-0.091</td>
+</tr>
+<tr class="even">
+<td>5%</td>
+<td>$1.84M</td>
+<td>$20K</td>
+<td>-0.083</td>
+</tr>
+<tr class="odd">
+<td>10%</td>
+<td>$1.83M</td>
+<td>$45K</td>
+<td>-0.102</td>
+</tr>
+<tr class="even">
+<td>20%</td>
+<td>$1.82M</td>
+<td>$102K</td>
+<td>-0.093</td>
+</tr>
+</tbody>
+</table>
+<p>Exploration cost money and did not fix the learning: the Qini stays below random at every share. A diagnostic declared before it ran tested one explanation: the rule learns from called accounts against every other eligible account, and many of those controls get called later, inside their outcome window. Using only the holdout as controls raised the 8th-quarter Qini by 0.070 (SE 0.022) at 10% exploration, which supports the hypothesis, but the rule stays below random (-0.032). The holdout comes only from inside the list, so effects on explored accounts outside it are extrapolated.</p>
+</section>
+<section id="the-model-in-production" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-model-in-production">7. The model in production</h2>
+<p>Plain task functions sit behind one command line; Airflow DAGs and a Kubeflow pipeline are thin wrappers over the same functions. The model is registered in MLflow, released as a GitHub asset and pinned by version; the image serves it with FastAPI.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Piece</th>
+<th>Where it ran</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lint, types, unit and integration tests; dbt build and source freshness on a pilot world</td>
+<td>GitHub Actions, every push</td>
+</tr>
+<tr class="even">
+<td>Airflow 2.10: <code>airflow dags test</code> on each DAG</td>
+<td>GitHub Actions</td>
+</tr>
+<tr class="odd">
+<td>Kubeflow pipeline</td>
+<td><strong>compiled, not executed</strong> (no Kubeflow cluster ran it)</td>
+</tr>
+<tr class="even">
+<td>Docker image on Kubernetes (kind) with 2 replicas and an autoscaler</td>
+<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50428135511">run</a>): 954 requests in 30 s at concurrency 8, 0 errors, p50 250 ms, p95 361 ms, p99 437 ms</td>
+</tr>
+<tr class="odd">
+<td>Promotion gate on a pull request</td>
+<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50429570716">run</a>): on a test pull request the gate rejected the challenger and failed its check</td>
+</tr>
+<tr class="even">
+<td>Training, registry, release</td>
+<td>laptop</td>
+</tr>
+</tbody>
+</table>
+<p>The daily queue draws its holdout and exploration as the simulator does and marks each row’s arm (call, holdout, explore). The weekly command runs the label-free monitors M1 to M4 and asks for a retrain on an M4 alarm, following the best retrain policy on average in section 8; M5 and M6 need label windows and run in the monitoring study.</p>
+<p>The same challenger passed the gate on the laptop’s full world and failed it on CI’s pilot world: a gate that compares two good models on one world moves by more than the gap between them. It needs a margin, or several worlds or weeks.</p>
+</section>
+<section id="monitoring-with-delayed-labels" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="monitoring-with-delayed-labels">8. Monitoring with delayed labels</h2>
+<p>The deployed score runs from January 2024 to December 2025 under six monitors, in 100 simulated worlds (2,000 accounts each). Each world carries one drift and has a twin without it; a monitor detects the drift when it rings in the drift world and not in the twin. Settings were fixed on worlds without drift, before any drift result was read.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Monitor</th>
+<th>Labels</th>
+<th>What it watches</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M1</td>
+<td>none</td>
+<td>input drift: PSI and chi-square per feature, Benjamini-Hochberg across features</td>
+</tr>
+<tr class="even">
+<td>M2</td>
+<td>none</td>
+<td>score drift: PSI and Kolmogorov-Smirnov</td>
+</tr>
+<tr class="odd">
+<td>M3</td>
+<td>none</td>
+<td>data quality: schema, missing share, new categories, volume, freshness</td>
+</tr>
+<tr class="even">
+<td>M4</td>
+<td>none</td>
+<td>expected precision of the top of the queue from the model’s own probabilities</td>
+</tr>
+<tr class="odd">
+<td>M5</td>
+<td>30-day partial label</td>
+<td>confidence sequence on the miss rate of the top of the queue, valid over all looks</td>
+</tr>
+<tr class="even">
+<td>M6</td>
+<td>matured, 90 and 180 days</td>
+<td>AUC, and observed over expected by sector</td>
+</tr>
+</tbody>
+</table>
+<p>Share of worlds in which each monitor detected each drift (median delay in days), and false alarms a year:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Drift</th>
+<th>Kind</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+<th>M6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>D1 consent, March 2024</td>
+<td>benign</td>
+<td>100% (80 d)</td>
+<td>80% (332 d)</td>
+<td>100% (38 d)</td>
+<td>85% (80 d)</td>
+<td>0%</td>
+<td>14% (346 d)</td>
+</tr>
+<tr class="even">
+<td>D2 paid social, July 2024 (†)</td>
+<td>harmful</td>
+<td>100% (28 d)</td>
+<td>6% (88 d)†</td>
+<td>100% (7 d)</td>
+<td>33% (210 d)†</td>
+<td>0%</td>
+<td>20% (196 d)†</td>
+</tr>
+<tr class="odd">
+<td>D3 title optional, October 2024</td>
+<td>benign</td>
+<td>10% (440 d)</td>
+<td>37% (265 d)</td>
+<td>100% (27 d)</td>
+<td>34% (230 d)</td>
+<td>0%</td>
+<td>1% (216 d)</td>
+</tr>
+<tr class="even">
+<td>D4 budget freeze, February 2025</td>
+<td>harmful</td>
+<td>0%</td>
+<td>1% (142 d)</td>
+<td>0%</td>
+<td>2% (104 d)</td>
+<td>0%</td>
+<td>3% (163 d)</td>
+</tr>
+<tr class="odd">
+<td>D5 price, June 2025</td>
+<td>harmful</td>
+<td>0%</td>
+<td>0%</td>
+<td>0%</td>
+<td>0%</td>
+<td>0%</td>
+<td>0%</td>
+</tr>
+<tr class="even">
+<td>False alarms a year</td>
+<td></td>
+<td>1.89</td>
+<td>1.25</td>
+<td>0.42</td>
+<td>2.06</td>
+<td>0.00</td>
+<td>0.24</td>
+</tr>
+</tbody>
+</table>
+<p>† D2’s twin is not an exact copy before the start: switching the paid social source off also changes which leads are drawn as duplicates over the whole history, so the D2 world trains its own model on slightly different data. M1 and M3 read the new source directly; the marked M2, M4 and M6 cells may count alarms unrelated to it.</p>
+<p><strong>The prediction, written before the run:</strong> “M1 rings on the tracking change (D1, benign) and not on the budget freeze (D4, harmful); M5 catches the freeze a few weeks late.” The first half held: 100% against 0%. <strong>The second half failed.</strong> M5 never rang, on the freeze or on any drift. No monitor saw the freeze in more than 3% of worlds, and no monitor saw the price rise in any world: neither drift changes the inputs, and the labels that would show them are few and late.</p>
+<p><strong>Why M5 stayed silent</strong>, from a diagnostic run after the result and declared before running (the first 10 worlds, the freeze world against its twin with the freeze off, monitors unchanged). At the size of these worlds M5 had no room to ring. A miss rate cannot pass 1, and the source miss rate of the top of the queue was 88% to 93%, so a stream could rise only 6.8 points to 11.6 points above it, while ringing needed 14.8 points on average in the pooled stream. In every stream M5 tracked at the end of 2025 (24 of 24, pooled and by sector) the excess needed was larger than the room left; in 5 of the 10 pooled streams the source’s own interval, fixed at deployment, already was. The other drift worlds share that source and stream size, which fits M5 never ringing on any drift and raising no false alarm. The frozen sectors were never tracked on their own (fewer than 50 entries in every world). Whether the freeze moved the 30-day label at all, the diagnostic cannot say: its 41 pairs held 6 positive labels, too few to tell. The prediction stays failed and M5 stays as designed; a power check on worlds without drift, before the study, would have shown that it could not ring at this size. The freeze shows when one knows where to look: the pilot gate found it in calibration by sector (-0.425, SE 0.066, on larger worlds), the measure M6 watches, yet M6 saw it in 3% of worlds here.</p>
+<p>The label-free monitors ring on changes that do not hurt the model: M3 caught both benign drifts (100% and 100%). On the harmful drift that reaches the inputs, the paid social source, M3 rang after a median 7 days and M1 after 28.</p>
+<p><strong>Retraining</strong>, valued by the sum of the true ARR uplift of the accounts each policy’s model would queue:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Policy</th>
+<th>When it retrains</th>
+<th>Retrains</th>
+<th>Against never retraining</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R0</td>
+<td>never</td>
+<td>0.0</td>
+<td>$957K in total</td>
+</tr>
+<tr class="even">
+<td>R1</td>
+<td>every quarter</td>
+<td>8.0</td>
+<td>-$38K (SE $35K)</td>
+</tr>
+<tr class="odd">
+<td>R2</td>
+<td>on an M1 or M3 alarm</td>
+<td>19.9</td>
+<td>-$21K (SE $36K)</td>
+</tr>
+<tr class="even">
+<td>R3</td>
+<td>on an M4 or M5 alarm</td>
+<td>1.6</td>
+<td>$4K (SE $26K)</td>
+</tr>
+<tr class="odd">
+<td>R4</td>
+<td>challenger in shadow, promoted when it beats the champion on matured labels</td>
+<td>0.0</td>
+<td>never promoted, same as R0</td>
+</tr>
+</tbody>
+</table>
+<p>No policy beats never retraining beyond Monte Carlo noise. The retrain DAG follows the best on average, R3, with no calendar.</p>
+</section>
+<section id="real-drift-bank-marketing" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="real-drift-bank-marketing">9. Real drift: Bank Marketing</h2>
+<p>41,188 telemarketing contacts of a Portuguese bank, May 2008 to November 2010. Call duration is dropped (it is known only after the call). The bank never contacted at random, so no uplift is estimated here.</p>
+<ul>
+<li><strong>Random splits hide drift.</strong> Trained on the first 70% of contacts in time and tested on the rest, the model has AUC 0.557; on random splits, 0.803 (sd 0.006). The positive rate went from 5.6% to 24.5% through the 2008 to 2009 crisis.</li>
+<li><strong>Monitors on real drift.</strong> Deploying at every month with enough history gives 24 deployments; calibration broke in 11. Here the inputs moved with the outcome (interest rates and employment are features), so M1 rang before the break in 4 of them and in the month of the break in 6. M6 mostly rang after the break (9 times), and M4 and M5 never rang.</li>
+</ul>
+</section>
+<section id="the-pilot-gate-as-written-and-what-missed" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-pilot-gate-as-written-and-what-missed">The pilot gate, as written, and what missed</h2>
+<p>Before the full runs, five predictions were written down with pass criteria and run on pilot worlds (seed 32, 3 worlds). Two missed.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Prediction</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>S2 beats the points rule on lift at K</td>
+<td>passed (difference 0.178, SE 0.019)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>true top K by propensity and by uplift overlap under 50%</td>
+<td>passed (24.6%)</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>the uplift rule’s Qini falls from Q1 to Q4 of 2024 as the loop feeds on itself</td>
+<td><strong>missed</strong>: Q4 minus Q1 was -0.033 (SE 0.096); it started below random (-0.069)</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>the February 2025 freeze lowers the pooled AUC by at least 0.05 while input drift stays low</td>
+<td><strong>missed</strong>: the pooled AUC rose 0.011 (SE 0.005)</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>calling raises the chance of an opportunity more than expected ARR</td>
+<td>passed (409% against 81%, relative increases)</td>
+</tr>
+</tbody>
+</table>
+<p>Check 3 was replaced, after the miss, by an exploration check (10% exploration against none, 8th quarter), which also failed (-0.011, SE 0.011) and led to the diagnostic in section 6. Check 4 became calibration by sector, run on worlds of a new seed (33, 20 worlds): -0.425 (SE 0.066), passed. The revised checks were chosen after the misses; nothing in the world was tuned.</p>
+</section>
+<section id="limits" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limits">10. Limits</h2>
+<ul>
+<li>The world is one plausible B2B SaaS seller and every rate is an assumption. The claims are about which method recovers the truth in this world.</li>
+<li>Learned uplift rules lose to the points rule here; a world with a stronger, more learnable effect could reverse that.</li>
+<li>The monitoring study ran 100 worlds of 2,000 accounts, where the per-sector test has little power; M5 is reported as designed, not changed after its prediction failed. A diagnostic run after the result on 10 worlds showed it had no room to ring at this size; larger streams are not tested here.</li>
+<li>The daily queue keeps no memory between runs: the simulator’s 13-week cool-down after a call and 26-week lock of a holdout account need a CRM field in a real deployment.</li>
+<li>Bank Marketing has no random contact, so no uplift is estimated on it.</li>
+<li>Kubernetes ran on kind inside CI, not on a cloud cluster; Kubeflow was compiled, not executed.</li>
+</ul>
+</section>
+<section id="what-the-truth-holds" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="what-the-truth-holds">What the truth holds</h2>
+<p>Revealed after the results: D1, 30% of web sessions stop being exported (consent; benign). D2, a paid social program brings a low-intent lead source (harmful). D3, job title becomes optional and 25% of new leads have none (benign). D4, a budget freeze in NAICS 52 and 44-45 cuts conversion with inputs unchanged (harmful). D5, deal value rises 15%. Sure things have high intent and get the highest scores, and a call changes little for them; persuadables have medium intent and a good fit, and a call raises their chance a lot. That is why propensity and uplift lists differ.</p>
+</section>
+<section id="applied-to-your-business" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="applied-to-your-business">Applied to your business</h2>
+<p>Any team that routes sales or service calls under a fixed capacity faces the same three questions: who will buy, who will buy because of the call, and how to know the model still works when the outcome arrives months later. The same work applies to inside sales, renewals, collections and customer success. It starts with the <a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.</p>
+</section>
+<section id="code" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/b2b-lead-scoring-mlops">github.com/rhozon/b2b-lead-scoring-mlops</a>
+<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/workflows/ci.yml/badge.svg"></a>
+</p>
+<p>With Python 3.12:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.world <span class="at">--scale</span> full <span class="at">--seed</span> 32               <span class="co"># about 1 min</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.truth <span class="at">--scale</span> full <span class="at">--reps</span> 20               <span class="co"># about 51 min</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">dbt</span> build <span class="at">--project-dir</span> warehouse <span class="at">--profiles-dir</span> warehouse</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_scoring                                <span class="co"># about 6 min</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_uplift                                 <span class="co"># about 26 min</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_loop                                   <span class="co"># about 13 min</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_monitoring_mc <span class="at">--reps</span> 100               <span class="co"># about 486 min</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_bank                                   <span class="co"># about 6 min</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.export_app</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-m</span> <span class="st">"not slow"</span> <span class="kw">&amp;&amp;</span> <span class="ex">pytest</span> <span class="at">-m</span> slow</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The suite has <strong>164 tests</strong>: the generator against its configured rates, the truth by intervention, leakage of hidden state, as-of features, the estimators on small worlds, the monitors, the API, the CLI against the API, and the app’s JavaScript against Python. Every number on this page is filled from the repository’s <code>results/</code>.</p>
+</section>
+<section id="references" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Athey, S., Tibshirani, J. and Wager, S. (2019). Generalized random forests. <em>The Annals of Statistics</em>. <a href="https://doi.org/10.1214/18-AOS1709">doi:10.1214/18-AOS1709</a></li>
+<li>Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. <em>Journal of the Royal Statistical Society Series B</em>. <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">doi:10.1111/j.2517-6161.1995.tb02031.x</a></li>
+<li>Breck, E., Cai, S., Nielsen, E., Salib, M. and Sculley, D. (2017). The ML test score: a rubric for ML production readiness and technical debt reduction. <em>IEEE Big Data</em>. <a href="https://doi.org/10.1109/BigData.2017.8258038">doi:10.1109/BigData.2017.8258038</a></li>
+<li>Chapelle, O. (2014). Modeling delayed feedback in display advertising. <em>KDD</em>. <a href="https://doi.org/10.1145/2623330.2623634">doi:10.1145/2623330.2623634</a></li>
+<li>Deng, A., Xu, Y., Kohavi, R. and Walker, T. (2013). Improving the sensitivity of online controlled experiments by utilizing pre-experiment data. <em>WSDM</em>. <a href="https://doi.org/10.1145/2433396.2433413">doi:10.1145/2433396.2433413</a></li>
+<li>Devriendt, F., Moldovan, D. and Verbeke, W. (2018). A literature survey and experimental evaluation of the state-of-the-art in uplift modeling. <em>Big Data</em>. <a href="https://doi.org/10.1089/big.2017.0104">doi:10.1089/big.2017.0104</a></li>
+<li>González-Flores, L., Rubiano-Moreno, J. and Sosa-Gómez, G. (2025). The relevance of lead prioritization: a B2B lead scoring model based on machine learning. <em>Frontiers in Artificial Intelligence</em>. <a href="https://doi.org/10.3389/frai.2025.1554325">doi:10.3389/frai.2025.1554325</a></li>
+<li>Guduguntla, V., Das, D. and Soni, K. (2026). VALOR: value-aware revenue uplift modeling with treatment-gated representation for B2B sales. <em>Lecture Notes in Computer Science</em>. <a href="https://doi.org/10.1007/978-3-032-37685-5_15">doi:10.1007/978-3-032-37685-5_15</a></li>
+<li>Hanley, J. A. and McNeil, B. J. (1982). The meaning and use of the area under a receiver operating characteristic (ROC) curve. <em>Radiology</em>. <a href="https://doi.org/10.1148/radiology.143.1.7063747">doi:10.1148/radiology.143.1.7063747</a></li>
+<li>Howard, S. R., Ramdas, A., McAuliffe, J. and Sekhon, J. (2021). Time-uniform, nonparametric, nonasymptotic confidence sequences. <em>The Annals of Statistics</em>. <a href="https://doi.org/10.1214/20-AOS1991">doi:10.1214/20-AOS1991</a></li>
+<li>Johari, R., Koomen, P., Pekelis, L. and Walsh, D. (2022). Always valid inference: continuous monitoring of A/B tests. <em>Operations Research</em>. <a href="https://doi.org/10.1287/opre.2021.2135">doi:10.1287/opre.2021.2135</a></li>
+<li>Kennedy, E. H. (2023). Towards optimal doubly robust estimation of heterogeneous causal effects. <em>Electronic Journal of Statistics</em>. <a href="https://doi.org/10.1214/23-EJS2157">doi:10.1214/23-EJS2157</a></li>
+<li>Kivimäki, J., Nurminen, J. K., Białek, J. and Kuberski, W. (2025). Confidence-based estimators for predictive performance in model monitoring. <em>Journal of Artificial Intelligence Research</em>. <a href="https://doi.org/10.1613/jair.1.16709">doi:10.1613/jair.1.16709</a></li>
+<li>Kreuzberger, D., Kühl, N. and Hirschl, S. (2023). Machine learning operations (MLOps): overview, definition, and architecture. <em>IEEE Access</em>. <a href="https://doi.org/10.1109/ACCESS.2023.3262138">doi:10.1109/ACCESS.2023.3262138</a></li>
+<li>Künzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). Metalearners for estimating heterogeneous treatment effects using machine learning. <em>PNAS</em>. <a href="https://doi.org/10.1073/pnas.1804597116">doi:10.1073/pnas.1804597116</a></li>
+<li>Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and Mullainathan, S. (2017). The selective labels problem. <em>KDD</em>. <a href="https://doi.org/10.1145/3097983.3098066">doi:10.1145/3097983.3098066</a></li>
+<li>Moro, S., Cortez, P. and Rita, P. (2014). A data-driven approach to predict the success of bank telemarketing. <em>Decision Support Systems</em>. <a href="https://doi.org/10.1016/j.dss.2014.03.001">doi:10.1016/j.dss.2014.03.001</a></li>
+<li>Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. <em>Statistics in Medicine</em>. <a href="https://doi.org/10.1002/sim.8086">doi:10.1002/sim.8086</a></li>
+<li>Perdomo, J., Zrnic, T., Mendler-Dünner, C. and Hardt, M. (2020). Performative prediction. <em>ICML</em>. <a href="https://doi.org/10.48550/arXiv.2002.06673">doi:10.48550/arXiv.2002.06673</a></li>
+<li>Podkopaev, A. and Ramdas, A. (2022). Tracking the risk of a deployed model and detecting harmful distribution shifts. <em>ICLR</em>. <a href="https://doi.org/10.48550/arXiv.2110.06177">doi:10.48550/arXiv.2110.06177</a></li>
+<li>Rabanser, S., Günnemann, S. and Lipton, Z. C. (2019). Failing loudly: an empirical study of methods for detecting dataset shift. <em>NeurIPS</em>. <a href="https://doi.org/10.48550/arXiv.1810.11953">doi:10.48550/arXiv.1810.11953</a></li>
+<li>Wu, M., Andreev, P. and Benyoucef, M. (2026). Profiling before scoring: a two-stage predictive model for B2B lead prioritization. <em>Journal of Personal Selling &amp; Sales Management</em>. <a href="https://doi.org/10.1080/08853134.2026.2633231">doi:10.1080/08853134.2026.2633231</a></li>
+</ul>
+<p>Data: Moro, S., Rita, P. and Cortez, P. (2014). Bank Marketing. UCI Machine Learning Repository, CC BY 4.0. <a href="https://doi.org/10.24432/C5K306">doi:10.24432/C5K306</a>. U.S. Census Bureau, Statistics of U.S. Businesses 2022 (public domain).</p>
+<p>No work found in this search evaluates the whole chain against a known truth and in incremental pipeline: scoring, routing under capacity, a randomized holdout, retraining on data the rule itself produced and monitoring with delayed labels. The gap is one of integration, not of a new method, and it is “not found in this search”.</p>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrician &amp; Data Scientist · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
