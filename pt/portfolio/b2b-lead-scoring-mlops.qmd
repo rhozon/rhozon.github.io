@@ -12,7 +12,7 @@ toc: false
 <p style="font-size:1.1rem;">Pontuação de leads e contas, do modelo ao pipeline incremental, em produção e monitorada</p>
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout aleatório · Ciclo de realimentação · Monitoramento com rótulo atrasado · Sequências de confiança · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 164 testes
+Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout aleatório · Ciclo de realimentação · Monitoramento com rótulo atrasado · Sequências de confiança · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 187 testes
 </p>
 :::
 
@@ -84,10 +84,10 @@ cada decisão de retreino; e um planejador de holdout.
 
 ```{=html}
 <link rel="stylesheet" href="../../assets/case32/sim.css?v=1">
-<div id="lsm-app" data-src="../../assets/case32/data.json?v=1"></div>
+<div id="lsm-app" data-src="../../assets/case32/data.json?v=2"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../../assets/case32/core.js?v=1"></script>
-<script src="../../assets/case32/sim.js?v=1"></script>
+<script src="../../assets/case32/sim.js?v=2"></script>
 ```
 :::
 
@@ -222,8 +222,8 @@ por versão; a imagem o serve com FastAPI.
 | Lint, tipos, testes unitários e de integração; build e frescor das fontes no dbt num mundo piloto | GitHub Actions, a cada push |
 | Airflow 2.10: `airflow dags test` em cada DAG | GitHub Actions |
 | Pipeline do Kubeflow | **compilado, não executado** (nenhum cluster Kubeflow o rodou) |
-| Imagem Docker no Kubernetes (kind) com 2 réplicas e autoescala | GitHub Actions ([execução](https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50620595636)): 1.812 requisições em 30 s com concorrência 8, 0 erros, p50 130 ms, p95 186 ms, p99 225 ms |
-| Portão de promoção, execução manual | GitHub Actions ([execução](https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50623377130)): numa execução manual o portão rejeitou o desafiante e falhou sua checagem |
+| Imagem Docker no Kubernetes (kind) com 2 réplicas e autoescala | GitHub Actions ([execução](https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50858394393)): 2.245 requisições em 30 s com concorrência 8, 0 erros, p50 105 ms, p95 149 ms, p99 174 ms |
+| Portão de promoção, execução manual | GitHub Actions ([execução](https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50854859025)): numa execução manual o portão rejeitou o desafiante e falhou sua checagem |
 | Treino, registro, publicação | notebook |
 
 A fila diária sorteia seu holdout e sua exploração como o simulador e marca o braço de cada linha (ligar, holdout,
@@ -411,7 +411,7 @@ python -m scripts.export_app
 pytest -m "not slow" && pytest -m slow
 ```
 
-A suíte tem **164 testes**: o gerador contra as taxas configuradas, a verdade por intervenção, vazamento
+A suíte tem **187 testes**: o gerador contra as taxas configuradas, a verdade por intervenção, vazamento
 de estado oculto, variáveis na data de corte, os estimadores em mundos pequenos, os monitores, a API, a linha de
 comando contra a API e o JavaScript do app contra o Python. Todo número desta página sai da pasta `results/` do
 repositório.

@@ -228,7 +228,7 @@ Case Study 32 · December 2026
 Lead and account scoring from model to incremental pipeline, in production and monitored
 </p>
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdout · Feedback loop · Delayed-label monitoring · Confidence sequences · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 164 tests
+Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdout · Feedback loop · Delayed-label monitoring · Confidence sequences · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 187 tests
 </p>
 </section>
 </div>
@@ -307,10 +307,10 @@ Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdo
 <h2 class="anchored" data-anchor-id="try-it">Try it</h2>
 <p>The app runs on the same results as this page. The funnel by source and stage; this week’s sales queue with each account’s score, estimated and true effect of a call and the reasons; routing rules under any capacity and exploration share; the monitoring timeline of 2024 and 2025 with each monitor’s state and each retrain decision; and a holdout planner.</p>
 <link rel="stylesheet" href="../assets/case32/sim.css?v=1">
-<div id="lsm-app" data-src="../assets/case32/data.json?v=1"></div>
+<div id="lsm-app" data-src="../assets/case32/data.json?v=2"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../assets/case32/core.js?v=1"></script>
-<script src="../assets/case32/sim.js?v=1"></script>
+<script src="../assets/case32/sim.js?v=2"></script>
 </section>
 <section id="funnel-and-matching" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="funnel-and-matching">3. Funnel and matching</h2>
@@ -541,11 +541,11 @@ Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdo
 </tr>
 <tr class="even">
 <td>Docker image on Kubernetes (kind) with 2 replicas and an autoscaler</td>
-<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50620595636">run</a>): 1,812 requests in 30 s at concurrency 8, 0 errors, p50 130 ms, p95 186 ms, p99 225 ms</td>
+<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50858394393">run</a>): 2,245 requests in 30 s at concurrency 8, 0 errors, p50 105 ms, p95 149 ms, p99 174 ms</td>
 </tr>
 <tr class="odd">
 <td>Promotion gate, run by hand</td>
-<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50623377130">run</a>): a manual run of the gate rejected the challenger and failed its check</td>
+<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50854859025">run</a>): a manual run of the gate rejected the challenger and failed its check</td>
 </tr>
 <tr class="even">
 <td>Training, registry, release</td>
@@ -838,7 +838,7 @@ Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdo
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_bank                                   <span class="co"># about 6 min</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.export_app</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-m</span> <span class="st">"not slow"</span> <span class="kw">&amp;&amp;</span> <span class="ex">pytest</span> <span class="at">-m</span> slow</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The suite has <strong>164 tests</strong>: the generator against its configured rates, the truth by intervention, leakage of hidden state, as-of features, the estimators on small worlds, the monitors, the API, the CLI against the API, and the app’s JavaScript against Python. Every number on this page is filled from the repository’s <code>results/</code>.</p>
+<p>The suite has <strong>187 tests</strong>: the generator against its configured rates, the truth by intervention, leakage of hidden state, as-of features, the estimators on small worlds, the monitors, the API, the CLI against the API, and the app’s JavaScript against Python. Every number on this page is filled from the repository’s <code>results/</code>.</p>
 </section>
 <section id="references" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="references">References</h2>

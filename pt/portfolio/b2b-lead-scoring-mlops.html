@@ -228,7 +228,7 @@ Estudo de Caso 32 · Dezembro de 2026
 Pontuação de leads e contas, do modelo ao pipeline incremental, em produção e monitorada
 </p>
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout aleatório · Ciclo de realimentação · Monitoramento com rótulo atrasado · Sequências de confiança · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 164 testes
+Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout aleatório · Ciclo de realimentação · Monitoramento com rótulo atrasado · Sequências de confiança · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 187 testes
 </p>
 </section>
 </div>
@@ -307,10 +307,10 @@ Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout alea
 <h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
 <p>O app roda sobre os mesmos resultados desta página. O funil por origem e etapa; a fila de vendas da semana com a nota de cada conta, o efeito estimado e o verdadeiro da ligação e os motivos; regras de distribuição sob qualquer capacidade e fração de exploração; a linha do tempo do monitoramento em 2024 e 2025, com o estado de cada monitor e cada decisão de retreino; e um planejador de holdout.</p>
 <link rel="stylesheet" href="../../assets/case32/sim.css?v=1">
-<div id="lsm-app" data-src="../../assets/case32/data.json?v=1"></div>
+<div id="lsm-app" data-src="../../assets/case32/data.json?v=2"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../../assets/case32/core.js?v=1"></script>
-<script src="../../assets/case32/sim.js?v=1"></script>
+<script src="../../assets/case32/sim.js?v=2"></script>
 </section>
 <section id="funil-e-pareamento" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="funil-e-pareamento">3. Funil e pareamento</h2>
@@ -541,11 +541,11 @@ Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout alea
 </tr>
 <tr class="even">
 <td>Imagem Docker no Kubernetes (kind) com 2 réplicas e autoescala</td>
-<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50620595636">execução</a>): 1.812 requisições em 30 s com concorrência 8, 0 erros, p50 130 ms, p95 186 ms, p99 225 ms</td>
+<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50858394393">execução</a>): 2.245 requisições em 30 s com concorrência 8, 0 erros, p50 105 ms, p95 149 ms, p99 174 ms</td>
 </tr>
 <tr class="odd">
 <td>Portão de promoção, execução manual</td>
-<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50623377130">execução</a>): numa execução manual o portão rejeitou o desafiante e falhou sua checagem</td>
+<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/50854859025">execução</a>): numa execução manual o portão rejeitou o desafiante e falhou sua checagem</td>
 </tr>
 <tr class="even">
 <td>Treino, registro, publicação</td>
@@ -841,7 +841,7 @@ Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout alea
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_bank                                   <span class="co"># cerca de 6 min</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.export_app</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-m</span> <span class="st">"not slow"</span> <span class="kw">&amp;&amp;</span> <span class="ex">pytest</span> <span class="at">-m</span> slow</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
-<p>A suíte tem <strong>164 testes</strong>: o gerador contra as taxas configuradas, a verdade por intervenção, vazamento de estado oculto, variáveis na data de corte, os estimadores em mundos pequenos, os monitores, a API, a linha de comando contra a API e o JavaScript do app contra o Python. Todo número desta página sai da pasta <code>results/</code> do repositório.</p>
+<p>A suíte tem <strong>187 testes</strong>: o gerador contra as taxas configuradas, a verdade por intervenção, vazamento de estado oculto, variáveis na data de corte, os estimadores em mundos pequenos, os monitores, a API, a linha de comando contra a API e o JavaScript do app contra o Python. Todo número desta página sai da pasta <code>results/</code> do repositório.</p>
 </section>
 <section id="referências" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="referências">Referências</h2>
