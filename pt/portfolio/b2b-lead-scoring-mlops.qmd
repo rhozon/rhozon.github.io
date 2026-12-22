@@ -12,7 +12,7 @@ toc: false
 <p style="font-size:1.1rem;">Pontuação de leads e contas, do modelo ao pipeline incremental, em produção e monitorada</p>
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout aleatório · Ciclo de realimentação · Monitoramento com rótulo atrasado · Sequências de confiança · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 187 testes
+Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout aleatório · Ciclo de realimentação · Monitoramento com rótulo atrasado · Sequências de confiança · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 189 testes
 </p>
 :::
 
@@ -128,6 +128,18 @@ oportunidade em 90 dias:
   0,46), mas não ordena a receita esperada (Spearman 0,001 contra a verdade):
   neste mundo a chance de ganhar define a ordem, não o porte. Valor esperado é a chance da nota vezes o tamanho do
   negócio, nunca o modelo de valor sozinho.
+* **Segmentos para marketing.** Uma mistura gaussiana sobre porte, engajamento e pontos de marketing, com o número
+  de segmentos escolhido pelo BIC, divide as 21.926 contas conhecidas em 2024-01-01 em 6
+  perfis. Eles servem a campanhas, não à fila de vendas, e nenhum estimador os lê.
+
+| Segmento | O que o separa da conta média | Parte das contas |
+|----|--------------------------|--------|
+| 1 | Abaixo da média em formulários preenchidos e presença em webinars | 63% |
+| 2 | Acima da média em formulários preenchidos e cargos engajados; abaixo em presença em webinars | 17% |
+| 3 | Acima da média em presença em webinars | 13% |
+| 4 | Acima da média em presença em webinars, contatos conhecidos e cliques em e-mail | 4% |
+| 5 | Acima da média em formulários preenchidos, visitas ao site e visitas a páginas rastreadas | 2% |
+| 6 | Acima da média em pontos de marketing, visitas a páginas rastreadas e visitas ao site | 1% |
 :::
 
 ::: {.rh-section}
@@ -208,6 +220,27 @@ as outras elegíveis, e muitos desses controles recebem ligação depois, dentro
 holdout como controle subiu o Qini do 8º trimestre em 0,070 (EP 0,022) com
 exploração de 10%, o que apoia a hipótese, mas a regra continua abaixo do acaso (-0,032). O holdout sai só
 de dentro da lista, então o efeito nas contas exploradas fora dela é extrapolado.
+
+**O que o holdout custa e o que ele consegue dizer.** Na regra de uplift com 5% de exploração, o holdout de 10% abriu
+mão de US$ 25 mil de uplift verdadeiro em ARR por trimestre, o efeito que suas contas teriam se
+fossem ligadas. O que isso compra depende da pergunta.
+
+* **Ligar funciona?** Sim, e o holdout mostra. No primeiro mundo do estudo de uplift, as contas ligadas da lista da
+  regra aleatória tiveram taxa de oportunidade em até 90 dias 13,0 pontos acima das do holdout (intervalo sempre
+  válido de 10,2 a 15,8 pontos, para uma taxa base de 3,2%). Lido toda semana,
+  contando as contas inscritas até ali assim que seus desfechos eram conhecidos, o intervalo sempre válido (Johari
+  et al. 2022) fica acima de zero a partir da leitura 14 de 79, e o intervalo fixo, válido
+  para uma leitura só, a partir da leitura 5. Na última leitura o intervalo sempre válido é
+  1,6 vezes mais largo: essa largura é o preço de olhar toda semana.
+* **Qual regra é melhor?** Não dentro de um trimestre. A regra de pontos superou a de uplift aprendida em
+  US$ 36 mil por trimestre em ARR realizado (EP US$ 19 mil), da mesma ordem que o custo do holdout,
+  enquanto a estimativa do holdout de uma regra em um trimestre, num mundo, tem erro padrão de cerca de
+  US$ 172 mil, 5 vezes essa diferença. Neste tamanho o holdout não se paga escolhendo entre
+  regras tão próximas; o que ele compra rápido é saber se as ligações acrescentam alguma coisa.
+* **CUPED** (Deng et al. 2013), com o engajamento de cada conta nas 13 semanas antes da decisão como covariável,
+  reduziu a variância do desfecho nas contas do holdout em só 0,8% (EP 0,4%): o engajamento
+  antes da ligação diz pouco sobre abrir oportunidade nos 90 dias seguintes, então o CUPED não encurta o holdout
+  aqui.
 :::
 
 ::: {.rh-section}
@@ -302,9 +335,9 @@ fila:
 | Política | Quando retreina | Retreinos | Contra nunca retreinar |
 |---|---|---|---|
 | R0 | nunca | 0,0 | US$ 957 mil no total |
-| R1 | todo trimestre | 8,0 | -US$ 38 mil (EP US$ 35 mil) |
-| R2 | num alarme do M1 ou do M3 | 19,9 | -US$ 21 mil (EP US$ 36 mil) |
-| R3 | num alarme do M4 ou do M5 | 1,6 | US$ 4 mil (EP US$ 26 mil) |
+| R1 | todo trimestre | 7,0 | -US$ 28 mil (EP US$ 37 mil) |
+| R2 | num alarme do M1 ou do M3 | 18,9 | -US$ 17 mil (EP US$ 36 mil) |
+| R3 | num alarme do M4 ou do M5 | 1,4 | US$ 3 mil (EP US$ 26 mil) |
 | R4 | desafiante na sombra, promovido quando vence o campeão nos rótulos maduros | 0,0 | nunca promovido, igual ao R0 |
 
 Nenhuma política supera nunca retreinar além do ruído de Monte Carlo. O DAG de retreino segue a melhor na média, a
@@ -405,13 +438,13 @@ dbt build --project-dir warehouse --profiles-dir warehouse
 python -m scripts.run_scoring                                # cerca de 6 min
 python -m scripts.run_uplift                                 # cerca de 26 min
 python -m scripts.run_loop                                   # cerca de 13 min
-python -m scripts.run_monitoring_mc --reps 100               # cerca de 486 min
+python -m scripts.run_monitoring_mc --reps 100               # cerca de 455 min
 python -m scripts.run_bank                                   # cerca de 6 min
 python -m scripts.export_app
 pytest -m "not slow" && pytest -m slow
 ```
 
-A suíte tem **187 testes**: o gerador contra as taxas configuradas, a verdade por intervenção, vazamento
+A suíte tem **189 testes**: o gerador contra as taxas configuradas, a verdade por intervenção, vazamento
 de estado oculto, variáveis na data de corte, os estimadores em mundos pequenos, os monitores, a API, a linha de
 comando contra a API e o JavaScript do app contra o Python. Todo número desta página sai da pasta `results/` do
 repositório.

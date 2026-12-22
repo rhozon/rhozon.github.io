@@ -228,7 +228,7 @@ Estudo de Caso 32 · Dezembro de 2026
 Pontuação de leads e contas, do modelo ao pipeline incremental, em produção e monitorada
 </p>
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout aleatório · Ciclo de realimentação · Monitoramento com rótulo atrasado · Sequências de confiança · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 187 testes
+Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout aleatório · Ciclo de realimentação · Monitoramento com rótulo atrasado · Sequências de confiança · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 189 testes
 </p>
 </section>
 </div>
@@ -379,7 +379,54 @@ Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout alea
 <li><strong>Um vazamento de rótulo, achado e corrigido.</strong> A primeira versão dos rótulos descartava todo retrato de um lead sem par, a não ser que ele convertesse depois, o que seleciona pelo desfecho. Depois da correção, a inclinação de calibração do S2 foi de 0,27 para 1,00 e o lift no K de 3,23 para 4,86. Um teste reproduz o vazamento.</li>
 <li><strong>Nota da conta.</strong> As contas são ordenadas pelo melhor lead: AUC 0,620, lift no K 4,29.</li>
 <li><strong>Valor.</strong> Um modelo de valor em duas partes acerta o tamanho do negócio (elasticidade ao porte 0,46), mas não ordena a receita esperada (Spearman 0,001 contra a verdade): neste mundo a chance de ganhar define a ordem, não o porte. Valor esperado é a chance da nota vezes o tamanho do negócio, nunca o modelo de valor sozinho.</li>
+<li><strong>Segmentos para marketing.</strong> Uma mistura gaussiana sobre porte, engajamento e pontos de marketing, com o número de segmentos escolhido pelo BIC, divide as 21.926 contas conhecidas em 2024-01-01 em 6 perfis. Eles servem a campanhas, não à fila de vendas, e nenhum estimador os lê.</li>
 </ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 68%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Segmento</th>
+<th>O que o separa da conta média</th>
+<th>Parte das contas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Abaixo da média em formulários preenchidos e presença em webinars</td>
+<td>63%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Acima da média em formulários preenchidos e cargos engajados; abaixo em presença em webinars</td>
+<td>17%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Acima da média em presença em webinars</td>
+<td>13%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Acima da média em presença em webinars, contatos conhecidos e cliques em e-mail</td>
+<td>4%</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Acima da média em formulários preenchidos, visitas ao site e visitas a páginas rastreadas</td>
+<td>2%</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Acima da média em pontos de marketing, visitas a páginas rastreadas e visitas ao site</td>
+<td>1%</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="propensão-contra-uplift" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="propensão-contra-uplift">5. Propensão contra uplift</h2>
@@ -515,6 +562,12 @@ Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout alea
 </tbody>
 </table>
 <p>A exploração custou dinheiro e não consertou o aprendizado: o Qini fica abaixo do acaso em toda fração. Um diagnóstico declarado antes de rodar testou uma explicação: a regra aprende comparando as contas ligadas com todas as outras elegíveis, e muitos desses controles recebem ligação depois, dentro da janela do desfecho. Usar só o holdout como controle subiu o Qini do 8º trimestre em 0,070 (EP 0,022) com exploração de 10%, o que apoia a hipótese, mas a regra continua abaixo do acaso (-0,032). O holdout sai só de dentro da lista, então o efeito nas contas exploradas fora dela é extrapolado.</p>
+<p><strong>O que o holdout custa e o que ele consegue dizer.</strong> Na regra de uplift com 5% de exploração, o holdout de 10% abriu mão de US$ 25 mil de uplift verdadeiro em ARR por trimestre, o efeito que suas contas teriam se fossem ligadas. O que isso compra depende da pergunta.</p>
+<ul>
+<li><strong>Ligar funciona?</strong> Sim, e o holdout mostra. No primeiro mundo do estudo de uplift, as contas ligadas da lista da regra aleatória tiveram taxa de oportunidade em até 90 dias 13,0 pontos acima das do holdout (intervalo sempre válido de 10,2 a 15,8 pontos, para uma taxa base de 3,2%). Lido toda semana, contando as contas inscritas até ali assim que seus desfechos eram conhecidos, o intervalo sempre válido (Johari et al.&nbsp;2022) fica acima de zero a partir da leitura 14 de 79, e o intervalo fixo, válido para uma leitura só, a partir da leitura 5. Na última leitura o intervalo sempre válido é 1,6 vezes mais largo: essa largura é o preço de olhar toda semana.</li>
+<li><strong>Qual regra é melhor?</strong> Não dentro de um trimestre. A regra de pontos superou a de uplift aprendida em US$ 36 mil por trimestre em ARR realizado (EP US$ 19 mil), da mesma ordem que o custo do holdout, enquanto a estimativa do holdout de uma regra em um trimestre, num mundo, tem erro padrão de cerca de US$ 172 mil, 5 vezes essa diferença. Neste tamanho o holdout não se paga escolhendo entre regras tão próximas; o que ele compra rápido é saber se as ligações acrescentam alguma coisa.</li>
+<li><strong>CUPED</strong> (Deng et al.&nbsp;2013), com o engajamento de cada conta nas 13 semanas antes da decisão como covariável, reduziu a variância do desfecho nas contas do holdout em só 0,8% (EP 0,4%): o engajamento antes da ligação diz pouco sobre abrir oportunidade nos 90 dias seguintes, então o CUPED não encurta o holdout aqui.</li>
+</ul>
 </section>
 <section id="o-modelo-em-produção" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="o-modelo-em-produção">7. O modelo em produção</h2>
@@ -722,20 +775,20 @@ Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout alea
 <tr class="even">
 <td>R1</td>
 <td>todo trimestre</td>
-<td>8,0</td>
-<td>-US$ 38 mil (EP US$ 35 mil)</td>
+<td>7,0</td>
+<td>-US$ 28 mil (EP US$ 37 mil)</td>
 </tr>
 <tr class="odd">
 <td>R2</td>
 <td>num alarme do M1 ou do M3</td>
-<td>19,9</td>
-<td>-US$ 21 mil (EP US$ 36 mil)</td>
+<td>18,9</td>
+<td>-US$ 17 mil (EP US$ 36 mil)</td>
 </tr>
 <tr class="even">
 <td>R3</td>
 <td>num alarme do M4 ou do M5</td>
-<td>1,6</td>
-<td>US$ 4 mil (EP US$ 26 mil)</td>
+<td>1,4</td>
+<td>US$ 3 mil (EP US$ 26 mil)</td>
 </tr>
 <tr class="odd">
 <td>R4</td>
@@ -837,11 +890,11 @@ Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout alea
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_scoring                                <span class="co"># cerca de 6 min</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_uplift                                 <span class="co"># cerca de 26 min</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_loop                                   <span class="co"># cerca de 13 min</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_monitoring_mc <span class="at">--reps</span> 100               <span class="co"># cerca de 486 min</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_monitoring_mc <span class="at">--reps</span> 100               <span class="co"># cerca de 455 min</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_bank                                   <span class="co"># cerca de 6 min</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.export_app</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-m</span> <span class="st">"not slow"</span> <span class="kw">&amp;&amp;</span> <span class="ex">pytest</span> <span class="at">-m</span> slow</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
-<p>A suíte tem <strong>187 testes</strong>: o gerador contra as taxas configuradas, a verdade por intervenção, vazamento de estado oculto, variáveis na data de corte, os estimadores em mundos pequenos, os monitores, a API, a linha de comando contra a API e o JavaScript do app contra o Python. Todo número desta página sai da pasta <code>results/</code> do repositório.</p>
+<p>A suíte tem <strong>189 testes</strong>: o gerador contra as taxas configuradas, a verdade por intervenção, vazamento de estado oculto, variáveis na data de corte, os estimadores em mundos pequenos, os monitores, a API, a linha de comando contra a API e o JavaScript do app contra o Python. Todo número desta página sai da pasta <code>results/</code> do repositório.</p>
 </section>
 <section id="referências" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="referências">Referências</h2>

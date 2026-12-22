@@ -12,7 +12,7 @@ toc: false
 <p style="font-size:1.1rem;">Lead and account scoring from model to incremental pipeline, in production and monitored</p>
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdout · Feedback loop · Delayed-label monitoring · Confidence sequences · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 187 tests
+Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdout · Feedback loop · Delayed-label monitoring · Confidence sequences · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 189 tests
 </p>
 :::
 
@@ -123,6 +123,18 @@ opportunity within 90 days:
 * **Value.** A two-part value model sets deal size (size elasticity 0.46) but cannot rank
   expected ARR (Spearman 0.001 against the truth): in this world the chance of winning sets the
   order, not firm size. Expected value is the score's chance times the deal size, never the value model alone.
+* **Segments for marketing.** A Gaussian mixture on firm size, engagement and the marketing points, with the
+  number of segments chosen by BIC, splits the 21,926 accounts known on 2024-01-01 into 6
+  profiles. They serve campaigns, not the sales queue, and no estimator reads them.
+
+| Segment | What sets it apart from the average account | Share of accounts |
+|----|--------------------------|--------|
+| 1 | Low form fills, low webinar attendance | 63% |
+| 2 | High form fills, low webinar attendance, high roles engaged | 17% |
+| 3 | High webinar attendance | 13% |
+| 4 | High webinar attendance, high known contacts, high e-mail clicks | 4% |
+| 5 | High form fills, high web visits, high tracked page visits | 2% |
+| 6 | High marketing points, high tracked page visits, high web visits | 1% |
 :::
 
 ::: {.rh-section}
@@ -202,6 +214,27 @@ account, and many of those controls get called later, inside their outcome windo
 controls raised the 8th-quarter Qini by 0.070 (SE 0.022) at 10% exploration,
 which supports the hypothesis, but the rule stays below random (-0.032). The holdout comes only from inside the
 list, so effects on explored accounts outside it are extrapolated.
+
+**What the holdout costs and what it can tell.** Under the uplift rule with 5% exploration, the 10% holdout gave up
+$25K of true ARR uplift a quarter, the effect its accounts would have had if called. What that
+buys depends on the question.
+
+* **Do calls work?** Yes, and the holdout shows it. In the first world of the uplift study, called accounts on the
+  random rule's list opened an opportunity within 90 days 13.0 points more often than held-out ones
+  (always-valid interval 10.2 to 15.8 points, against a base rate of 3.2%). Read
+  every week, counting the accounts enrolled so far once their outcomes were known, the always-valid interval
+  (Johari et al. 2022) stays above zero from look 14 of 79 on, and the fixed interval,
+  valid for a single look, from look 5. At the last look the always-valid interval is
+  1.6 times as wide: that width is the price of looking every week.
+* **Which rule is better?** Not within a quarter. The points rule beat the learned uplift rule by $36K a
+  quarter in realized ARR (SE $19K), the same order as the holdout's cost, while one quarter's
+  holdout estimate of a rule in one world has a standard error of about $172K, 5
+  times that gap. At this size the holdout does not pay for itself by choosing between rules this close; what it
+  buys quickly is knowing whether calls add anything at all.
+* **CUPED** (Deng et al. 2013), with each account's engagement in the 13 weeks before the decision as covariate,
+  cut the variance of the outcome among held-out accounts by only 0.8% (SE 0.4%): engagement
+  before the call says little about whether an opportunity opens in the next 90 days, so CUPED does not shorten
+  the holdout here.
 :::
 
 ::: {.rh-section}
@@ -291,9 +324,9 @@ after a median 7 days and M1 after 28.
 | Policy | When it retrains | Retrains | Against never retraining |
 |---|---|---|---|
 | R0 | never | 0.0 | $957K in total |
-| R1 | every quarter | 8.0 | -$38K (SE $35K) |
-| R2 | on an M1 or M3 alarm | 19.9 | -$21K (SE $36K) |
-| R3 | on an M4 or M5 alarm | 1.6 | $4K (SE $26K) |
+| R1 | every quarter | 7.0 | -$28K (SE $37K) |
+| R2 | on an M1 or M3 alarm | 18.9 | -$17K (SE $36K) |
+| R3 | on an M4 or M5 alarm | 1.4 | $3K (SE $26K) |
 | R4 | challenger in shadow, promoted when it beats the champion on matured labels | 0.0 | never promoted, same as R0 |
 
 No policy beats never retraining beyond Monte Carlo noise. The retrain DAG follows the best on average, R3, with
@@ -391,13 +424,13 @@ dbt build --project-dir warehouse --profiles-dir warehouse
 python -m scripts.run_scoring                                # about 6 min
 python -m scripts.run_uplift                                 # about 26 min
 python -m scripts.run_loop                                   # about 13 min
-python -m scripts.run_monitoring_mc --reps 100               # about 486 min
+python -m scripts.run_monitoring_mc --reps 100               # about 455 min
 python -m scripts.run_bank                                   # about 6 min
 python -m scripts.export_app
 pytest -m "not slow" && pytest -m slow
 ```
 
-The suite has **187 tests**: the generator against its configured rates, the truth by intervention,
+The suite has **189 tests**: the generator against its configured rates, the truth by intervention,
 leakage of hidden state, as-of features, the estimators on small worlds, the monitors, the API, the CLI against the
 API, and the app's JavaScript against Python. Every number on this page is filled from the repository's `results/`.
 :::
