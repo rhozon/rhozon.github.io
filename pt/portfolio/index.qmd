@@ -14,12 +14,13 @@ Cada caso segue os mesmos cinco blocos: a pergunta de negócio, os dados, o mét
 esse, o resultado e o código. O que muda é o que pode ser mostrado. Vinte e cinco são
 totalmente públicos, com repositório, testes e resultados. Dois descrevem pesquisa de
 doutorado em avaliação por pares, então o método está aqui e os resultados ficam retidos até
-os periódicos se pronunciarem. Quatro rodam sobre dados sintéticos: um porque o projeto por
+os periódicos se pronunciarem. Cinco rodam sobre dados sintéticos: um porque o projeto por
 trás dele está sob NDA, outro porque nenhuma empresa publica venda de adicionais por loja,
-outro porque nenhum fabricante publica registros de falha de colheitadeira, e outro porque
-nenhuma empresa publica dados de CRM com ligações de vendas sorteadas. Nos três últimos, um
-mundo simulado com verdade conhecida, preso a séries públicas de preço, clima, calendário de
-colheita e contagem de empresas, faz esse papel. Cada página diz qual é o caso, logo no
+outro porque nenhum fabricante publica registros de falha de colheitadeira, outro porque
+nenhuma empresa publica dados de CRM com ligações de vendas sorteadas, e outro porque nenhuma
+base aberta junta gasto por canal, venda por região e o efeito incremental verdadeiro. Nos
+quatro últimos, um mundo simulado com verdade conhecida, preso a séries públicas de preço,
+clima, calendário de colheita, contagem de empresas e demanda do varejo, faz esse papel. Cada página diz qual é o caso, logo no
 topo.
 
 ```{=html}
@@ -352,6 +353,19 @@ topo.
       Análise de sobrevivência &middot; Inferência causal &middot; Variáveis instrumentais &middot; Dados sintéticos
     </p>
     <p><a href="combine-harvester-failures.html">Ler o caso </a></p>
+  </div>
+
+  <div class="rh-card">
+    <h3><a href="marketing-measurement-benchmark.html">Qual Canal Vende de Verdade?</a></h3>
+    <p>Um varejista online de casa e eletro simulado, com verdade conhecida, preso a séries reais de
+    demanda do IBGE nas 27 UFs. Último clique, atribuição de Markov, experimentos geográficos e modelos
+    bayesianos de mix de marketing calibrados por experimento são medidos contra a mesma verdade, e a
+    verba que cada um recomenda é medida pelo arrependimento. Logs reais de display mostram o que o dado
+    simulado não mostra. Com um app que roda no navegador.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Atribuição &middot; Experimentos geográficos &middot; Modelos de mix de marketing &middot; Valor da informação &middot; Dados sintéticos
+    </p>
+    <p><a href="marketing-measurement-benchmark.html">Ler o caso </a></p>
   </div>
 
   <div class="rh-card">

@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Um varejista online brasileiro de casa e eletro, simulado sobre séries reais de demanda do IBGE, com sete canais pagos de efeito verdadeiro conhecido. Atribuição por último clique, Markov e Shapley, experimentos geográficos com controle sintético e modelos bayesianos de mix de marketing calibrados por experimento são medidos contra a mesma verdade, e a verba que cada um recomenda é medida pelo arrependimento, com um app que roda no navegador.">
+
+<title>Qual canal vende de verdade? Atribuição, experimentos geográficos e modelos de mix de marketing contra uma verdade conhecida, Estudo de Caso – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="Qual canal vende de verdade? Atribuição, experimentos geográficos e modelos de mix de marketing contra uma verdade conhecida, Estudo de Caso">
+<meta property="og:description" content="Um varejista online brasileiro de casa e eletro, simulado sobre séries reais de demanda do IBGE, com sete canais pagos de efeito verdadeiro conhecido. Atribuição por último clique, Markov e Shapley, experimentos geográficos com controle sintético e modelos bayesianos de mix de marketing calibrados por experimento são medidos contra a mesma verdade, e a verba que cada um recomenda é medida pelo arrependimento, com um app que roda no navegador.">
+<meta property="og:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Qual canal vende de verdade? Atribuição, experimentos geográficos e modelos de mix de marketing contra uma verdade conhecida, Estudo de Caso">
+<meta name="twitter:description" content="Um varejista online brasileiro de casa e eletro, simulado sobre séries reais de demanda do IBGE, com sete canais pagos de efeito verdadeiro conhecido. Atribuição por último clique, Markov e Shapley, experimentos geográficos com controle sintético e modelos bayesianos de mix de marketing calibrados por experimento são medidos contra a mesma verdade, e a verba que cada um recomenda é medida pelo arrependimento, com um app que roda no navegador.">
+<meta name="twitter:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Procurar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/index.html"> 
+<span class="menu-text">Início</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/experience.html"> 
+<span class="menu-text">Experiência</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/research.html"> 
+<span class="menu-text">Pesquisa</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/portfolio/index.html"> 
+<span class="menu-text">Portfólio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/teaching.html"> 
+<span class="menu-text">Ensino</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/oquant.html"> 
+<span class="menu-text">Consultoria</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV Completo</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/contact.html"> 
+<span class="menu-text">Contato</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">EN</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Estudo de Caso 31 · Dezembro de 2026
+</div>
+<section id="qual-canal-vende-de-verdade" class="level1">
+<h1>Qual canal vende de verdade?</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Mensuração de marketing · Atribuição multitoque · Experimentos geográficos · Controle sintético · Modelos de mix de marketing · Stan · Calibração por experimento · Arrependimento da verba · Valor da informação · Privacidade diferencial · dbt · Estudo de simulação · R · Python · JavaScript · 289 testes
+</p>
+</section>
+</div>
+<div class="rh-section">
+<p><strong>A empresa, os canais, a verba e os clientes deste case são simulados.</strong> As séries que ancoram o mundo são reais: população e acesso à internet por UF (IBGE), a demanda mensal de móveis e eletrodomésticos por UF de 2022 a 2025 (Pesquisa Mensal de Comércio do IBGE) e a enchente de maio de 2024 no Rio Grande do Sul. Nenhuma base aberta junta gasto por canal, venda por região e o efeito incremental verdadeiro, então o case monta um varejista em que o efeito verdadeiro de cada canal é conhecido e mede cada método contra ele. Os números abaixo dizem o quanto um método recupera essa verdade, não como um canal real se sai, e todo R$ é do mundo simulado.</p>
+</div>
+<section id="a-pergunta-de-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-pergunta-de-negócio">A pergunta de negócio</h2>
+<p>Um varejista online de casa e eletro vende nas 27 UFs. Em 2024, nas 52 semanas a partir de 8 de janeiro que o painel cobre, faturou R$ 2,98 bi e comprou R$ 116,4 mi de mídia em sete canais pagos: TV, vídeo online, redes sociais, retargeting, busca genérica, busca de marca e afiliados. O diretor de mídia faz a mesma pergunta de três jeitos.</p>
+<ul>
+<li><strong>Crédito.</strong> Quanto da venda cada canal leva pelas regras de atribuição?</li>
+<li><strong>Causa.</strong> Quanto cada canal causa de fato, e como isso muda com a verba?</li>
+<li><strong>Decisão.</strong> Com a mesma verba, para onde o dinheiro deve ir em 2025, e qual teste geográfico rodar a seguir para decidir melhor?</li>
+</ul>
+<p>Crédito não é causa. O canal que aparece no fim da compra leva o crédito, a verba segue a demanda, e a resposta observacional pode errar a experimental por muito (Gordon et al., 2023). Com um gerador, a resposta é conhecida e cada método pode ser corrigido como uma prova. O que o case afirma é sobre métodos, num mundo montado com as armadilhas que um varejista real tem. Ele não afirma nada sobre o retorno de nenhum canal real.</p>
+</section>
+<section id="a-verdade-por-intervenção" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-verdade-por-intervenção">A verdade, por intervenção</h2>
+<p>O gerador roda o varejista semana a semana de janeiro de 2022 a dezembro de 2025 e, no último trimestre de 2024, as jornadas diárias de cerca de 2 milhões de pessoas. Cada verdade sai de ligar ou desligar alguma coisa no gerador com os mesmos números aleatórios, em 20 mundos:</p>
+<ul>
+<li>o iROAS de cada canal desligado em 2024 (venda perdida por real não gasto, contada até 13 semanas depois de 2024 e até o fim de 2025) e o ROAS marginal de 10% a mais de verba;</li>
+<li>a curva de resposta da venda de 2024 à verba de cada canal, de 0 a 2 vezes o que foi comprado;</li>
+<li>o lift verdadeiro de cada teste geográfico de 2024;</li>
+<li>as compras incrementais de cada canal nas jornadas;</li>
+<li>o melhor plano de 2025 dentro das travas do planejamento, e a venda verdadeira de 2025 de cada plano.</li>
+</ul>
+<p>Para a verdade, 2024 são as 53 semanas que começam nele, então a verba de mídia, R$ 118,1 mi em média nos 20 mundos, conta também a semana de 1º de janeiro, que o painel deixa de fora.</p>
+<p>O gerador, os desenhos dos testes e as verdades foram congelados numa tag do git antes de qualquer estimador tocar o mundo completo. A resposta agregada fica de propósito fora da família que os modelos ajustam: a saturação acontece por pessoa, com exposição desigual, TV e vídeo são lembrados por semanas com uma memória em forma de corcova, e a TV transborda para as UFs vizinhas. A fatia das compras sem rastreio sobe de 25% no começo de 2022 para 55% no fim de 2024, e a verba segue a demanda.</p>
+</section>
+<section id="experimente" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
+<p>No Planejador, mexa na verba de 2025 de cada canal e veja a venda incremental que cada modelo prevê, com intervalos de 80% e 95% calculados no navegador a partir de 400 sorteios da posteriori; depois aperte Otimizar ou troque entre o modelo ingênuo, o causal e o calibrado. A verdade e o arrependimento aparecem só nos planos marcados, os que rodaram no mundo. As outras abas põem crédito contra causa, desenham um teste geográfico numa grade das 27 UFs, empurram perda de rastreio e ruído de privacidade para dentro da atribuição, desligam a limpeza do dado e mostram viés e cobertura por cenário do Monte Carlo.</p>
+<link rel="stylesheet" href="../../assets/case31/sim.css?v=1">
+<div id="mmb-app" data-src="../../assets/case31/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/case31/core.js?v=1"></script>
+<script src="../../assets/case31/sim.js?v=1"></script>
+<p><a href="../../assets/case31/sample-52w.csv" download="">Baixe o painel observado de 2024 (CSV)</a>: 27 UFs por 52 semanas, 1.404 linhas com venda, pedidos, visitas, buscas pela marca, o índice de demanda do varejo, profundidade de promoção, verba por canal e GRP de TV. O estado escondido (demanda de base, promoções da concorrência, memória da marca, rótulos verdadeiros das campanhas, jornadas sem rastreio) não está nele.</p>
+</section>
+<section id="crédito-não-é-causa" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="crédito-não-é-causa">1. Crédito não é causa</h2>
+<p>A tabela ordena os sete canais de cinco jeitos: a verdade, o modelo ingênuo (M1, uma regressão log-log nacional), o modelo calibrado (M6), o último clique (A1) e o modelo de Markov (A6). Para a verdade e os dois modelos, é a fatia da venda incremental de 2024 (iROAS vezes a verba de 2024 da verdade); para as duas regras de atribuição, a fatia das conversões creditadas nas jornadas observadas. Posição entre parênteses.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Canal</th>
+<th>Verdade</th>
+<th>M1</th>
+<th>M6</th>
+<th>Último clique (A1)</th>
+<th>Markov (A6)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TV</td>
+<td>23,7% (1)</td>
+<td>0,2% (7)</td>
+<td>7,6% (5)</td>
+<td>0,0% (7)</td>
+<td>25,4% (1)</td>
+</tr>
+<tr class="even">
+<td>Vídeo online</td>
+<td>16,7% (4)</td>
+<td>0,4% (6)</td>
+<td>12,3% (3)</td>
+<td>0,1% (6)</td>
+<td>8,4% (6)</td>
+</tr>
+<tr class="odd">
+<td>Redes sociais</td>
+<td>21,9% (2)</td>
+<td>1,6% (5)</td>
+<td>25,4% (2)</td>
+<td>0,4% (5)</td>
+<td>11,0% (5)</td>
+</tr>
+<tr class="even">
+<td>Retargeting</td>
+<td>17,6% (3)</td>
+<td>3,7% (3)</td>
+<td>36,3% (1)</td>
+<td>6,1% (4)</td>
+<td>17,7% (3)</td>
+</tr>
+<tr class="odd">
+<td>Busca genérica</td>
+<td>13,7% (5)</td>
+<td>2,7% (4)</td>
+<td>2,9% (7)</td>
+<td>19,8% (2)</td>
+<td>20,1% (2)</td>
+</tr>
+<tr class="even">
+<td>Busca de marca</td>
+<td>0,4% (7)</td>
+<td>8,2% (2)</td>
+<td>10,2% (4)</td>
+<td>53,8% (1)</td>
+<td>12,1% (4)</td>
+</tr>
+<tr class="odd">
+<td>Afiliados</td>
+<td>5,9% (6)</td>
+<td>83,3% (1)</td>
+<td>5,3% (6)</td>
+<td>19,7% (3)</td>
+<td>5,3% (7)</td>
+</tr>
+</tbody>
+</table>
+<p>Nas próprias jornadas, a verdade é a fatia das compras incrementais. Ali o último clique dá à busca de marca 53,8% do crédito contra 0,6% de verdade, e à TV 0% contra 16,2%; a correlação de postos com a verdade é de -0,64. O modelo de Markov (Anderl et al., 2016) tem o menor erro de fatia (erro absoluto médio de 0,073 contra 0,203 do último clique), mas a correlação de postos dele com a verdade é de só 0,04. Os valores de Shapley nos caminhos ficam no meio (0,126 e -0,29). Com 70% das compras sem rastreio, o erro do Markov quase não muda (0,077). Um teste de ghost ads para o retargeting (Johnson et al., 2017) estima -190 compras incrementais, com intervalo de -922 a 542, contra 458 de verdade: cobre, mas com uma largura com a qual ninguém decidiria nada. Em 100 mundos do cenário base do Monte Carlo, o último clique superestima a fatia da busca de marca em 0,541, em média.</p>
+</section>
+<section id="as-armadilhas" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="as-armadilhas">2. As armadilhas</h2>
+<ul>
+<li><strong>Busca de marca e afiliados seguem a demanda.</strong> Quem já decidiu comprar busca o nome da marca e passa pelos sites de cashback. O iROAS verdadeiro da busca de marca em 2024 é de 0,32, perto do que um grande experimento de campo achou (Blake et al., 2015); o M1 diz 29,05 (13,21 a 44,89). Os afiliados rendem 2,01 de verdade; o M1 diz 141,11. A verba de afiliados é a comissão vezes a venda que o próprio programa se atribui, e os cliques deles seguem a demanda, então, neste mundo, o efeito deles não se separa da demanda com dado observacional. O M5 e o M6 deixam os afiliados fora do bloco de mídia: o iROAS deles fica na priori, sem atualização pelos dados, e o custo é a taxa de comissão.</li>
+<li><strong>A verba segue a venda.</strong> O time divide a verba de cada canal entre as UFs pela venda do ano anterior e entre as semanas pela mesma semana do ano anterior, então a verba é alta onde e quando a venda já seria alta. O M5 põe a busca pela marca como mediadora e o índice de demanda do varejo como controle, como pede um grafo causal da busca paga (Chen et al., 2018).</li>
+<li><strong>Os canais andam juntos.</strong> Todo canal segue o mesmo plano sazonal, e as ondas nacionais põem TV e vídeo no ar juntos nas semanas antes das grandes datas do calendário, o que deixa pouca variação para uma regressão separar um do outro (Dew et al., 2024).</li>
+<li><strong>A enchente de 2024 no RS.</strong> O índice de demanda do RS foi de 91,5 em abril para 125,1 em junho de 2024, um choque real mantido no dado, e o time reforçou a verba lá em junho. O RS fica fora dos grupos tratado e de controle dos testes que vieram depois.</li>
+<li><strong>Perda de sinal.</strong> A fatia das compras sem rastreio sobe de 25% no começo de 2022 para 55% no fim de 2024, mais em TV, vídeo e redes sociais do que em busca. Os canais que começam a compra são justamente os que os caminhos perdem.</li>
+</ul>
+</section>
+<section id="experimentos-geográficos-desenho-poder-transbordamento-e-estimador" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="experimentos-geográficos-desenho-poder-transbordamento-e-estimador">3. Experimentos geográficos: desenho, poder, transbordamento e estimador</h2>
+<p>Três testes rodaram em 2024, cada um desenhado só com dado anterior a ele. As UFs tratadas foram sorteadas dentro de grupos de UFs parecidas, o poder veio de testes placebo nas mesmas semanas de 2023, e cada desenho usa o controle sintético aumentado (Ben-Michael et al., 2021) com 300 sorteios placebo. O iROAS esperado vem de efeitos publicados: busca de marca perto de zero (Blake et al., 2015), a mediana da elasticidade de curto prazo da publicidade para redes sociais (Sethuraman et al., 2011) e a mediana da elasticidade da TV para a TV (Shapiro et al., 2021).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Teste</th>
+<th>Mudança</th>
+<th>UFs tratadas</th>
+<th>Semanas</th>
+<th>Menor iROAS detectável</th>
+<th>iROAS esperado</th>
+<th>Poder no esperado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T1</td>
+<td>Busca de marca desligada</td>
+<td>6</td>
+<td>6, a partir de 4 de março</td>
+<td>22,5</td>
+<td>0</td>
+<td>0,10</td>
+</tr>
+<tr class="even">
+<td>T2</td>
+<td>Redes sociais com 50% a mais</td>
+<td>10</td>
+<td>8, a partir de 5 de agosto</td>
+<td>15,6</td>
+<td>6,65</td>
+<td>0,283</td>
+</tr>
+<tr class="odd">
+<td>T3</td>
+<td>TV desligada, com uma faixa de 7 UFs vizinhas</td>
+<td>10</td>
+<td>6, a partir de 7 de outubro</td>
+<td>7,41</td>
+<td>1,14</td>
+<td>0,125</td>
+</tr>
+</tbody>
+</table>
+<p>Os três tinham pouco poder, e o desenho disse isso antes de eles rodarem. O ruído veio como previsto. Os lifts verdadeiros foram de R$ 0,055 mi, R$ 1,24 mi e R$ 1,08 mi. Diferenças em diferenças (G1), controle sintético (G3, Abadie et al., 2010) e controle sintético aumentado (G4) cobrem o lift verdadeiro nos três testes, mas nenhum p-valor placebo fica abaixo de 0,10, e o T1 estima um lift de cerca de R$ -2,1 mi contra R$ 0,055 mi de verdade. No T3, o G4 estima R$ 0,86 mi (-3,65 a 6,08) e um iROAS de 1,27 contra 1,30 de verdade. Lewis e Rao (2015) mostram por quê: o efeito da publicidade é pequeno perto do ruído da venda.</p>
+<ul>
+<li><strong>Transbordamento.</strong> A TV vaza para as UFs vizinhas. Sem a faixa de proteção, as vizinhas que perdem o transbordamento durante o teste entram como controle e puxam para baixo o contrafactual e o lift: o lift do T3 pelo G4 cai R$ 1,40 mi, e o grupo de doadoras cresce de 9 para 16 UFs.</li>
+<li><strong>Testes anteriores ficam mascarados.</strong> Cada análise posterior mascara as semanas e UFs dos testes anteriores, então o T1 não vaza para o T2 e o T3.</li>
+<li><strong>Verba observada.</strong> Um método geográfico divide o lift pela verba alterada como o dado mostra. No desligamento da TV ela fica de 18% a 22% abaixo da verba alterada de verdade, porque verba e exposição se ligam com ruído de preço; no T2 a diferença é de 4,1% e no T1 de 2,4%. O T3 ainda tem um viés placebo residual de +1,43 de iROAS (0,48 desvio padrão do placebo), que não foi corrigido.</li>
+<li><strong>Qual estimador.</strong> Em 100 mundos do cenário base do Monte Carlo, o intervalo do G4 cobre o lift verdadeiro em 89%, 93% e 68% dos mundos no T1, T2 e T3; o do G3 em 81%, 79% e 70%; o do G1 em 83%, 85% e 72%. Os erros padrão do Monte Carlo ficam entre 3 e 5 pontos. Todos ficam devendo no teste de TV, com viés de R$ 1,3 mi a 1,5 mi.</li>
+</ul>
+<p>A grade de desenhos do app não tem faixa de proteção e faz a média sobre conjuntos de UFs tratadas, então as células de TV dela são otimistas: o desvio padrão placebo do próprio T3 foi 1,64 vez o da célula correspondente, em venda. A diferença vem da faixa de proteção e do conjunto de UFs, não do estimador: nos sorteios placebo do próprio T3, o controle sintético simples e o aumentado dão o mesmo desvio padrão.</p>
+</section>
+<section id="modelos-de-mix-de-marketing-contra-a-verdade" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="modelos-de-mix-de-marketing-contra-a-verdade">4. Modelos de mix de marketing contra a verdade</h2>
+<p>A tabela mostra três modelos: o M1, a regressão nacional ingênua; o M5, um modelo bayesiano hierárquico por UF em Stan (o M4) com os controles que o grafo causal pede e os afiliados só na priori; e o M6, o M5 com os testes geográficos de 2024 como priori do iROAS, cada um sobre as próprias UFs e semanas do teste. O M4 em si entra só nas contagens de cobertura abaixo. O M5 e o M6 não sorteiam a forma da memória e da saturação: cada canal tem uma grade pequena de formas, fixada antes de qualquer ajuste e ordenada por semanas guardadas, e os melhores conjuntos são ajustados e combinados por pesos de stacking. Os ajustes principais usam o mapeamento verdadeiro de campanha para canal, que os embeddings mais o revisor simulado reproduzem exatamente; a seção 7 mostra o custo de mapeamentos piores.</p>
+<p>iROAS verdadeiro de 2024 com os efeitos que vêm depois, e a média e o intervalo de 95% de cada modelo; em negrito quando o intervalo cobre a verdade.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Canal</th>
+<th>Verdade</th>
+<th>M1</th>
+<th>M5</th>
+<th>M6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TV</td>
+<td>4,04</td>
+<td>0,15 (-0,75 a 1,06)</td>
+<td><strong>3,97 (3,35 a 4,62)</strong></td>
+<td>1,19 (0,91 a 1,47)</td>
+</tr>
+<tr class="even">
+<td>Vídeo online</td>
+<td>6,93</td>
+<td>0,89 (-2,11 a 3,90)</td>
+<td>3,32 (1,75 a 4,99)</td>
+<td>4,70 (3,17 a 6,28)</td>
+</tr>
+<tr class="odd">
+<td>Redes sociais</td>
+<td>7,17</td>
+<td><strong>2,64 (-3,21 a 8,50)</strong></td>
+<td><strong>6,05 (-1,79 a 14,81)</strong></td>
+<td><strong>7,65 (0,09 a 16,39)</strong></td>
+</tr>
+<tr class="even">
+<td>Retargeting</td>
+<td>10,95</td>
+<td><strong>11,43 (0,01 a 22,85)</strong></td>
+<td><strong>21,18 (9,64 a 32,07)</strong></td>
+<td><strong>20,83 (9,60 a 31,95)</strong></td>
+</tr>
+<tr class="odd">
+<td>Busca genérica</td>
+<td>5,69</td>
+<td><strong>5,51 (-4,17 a 15,18)</strong></td>
+<td>1,09 (0,13 a 3,61)</td>
+<td>1,11 (0,13 a 3,63)</td>
+</tr>
+<tr class="even">
+<td>Busca de marca</td>
+<td>0,32</td>
+<td>29,05 (13,21 a 44,89)</td>
+<td><strong>1,86 (0,15 a 7,58)</strong></td>
+<td>6,69 (0,46 a 15,68)</td>
+</tr>
+<tr class="odd">
+<td>Afiliados</td>
+<td>2,01</td>
+<td>141,11 (127,45 a 154,77)</td>
+<td><strong>1,65 (0,14 a 7,07)</strong></td>
+<td><strong>1,65 (0,15 a 7,37)</strong></td>
+</tr>
+</tbody>
+</table>
+<p>O M1 cobre 3 dos 7 canais, o M4 cobre 2, o M5 cobre 5 e o M6 cobre 3; as contagens do M5 e do M6 incluem os afiliados, cobertos só pela priori. No ROAS marginal de 10% a mais de verba, o M1 cobre 3, o M4 cobre 1, o M5 cobre 4 e o M6 cobre 4. O M4 quebrou a regra de convergência que o Monte Carlo aplica (R-hat acima de 1,01, ESS bulk abaixo de 400 ou mais de 1% de sorteios divergentes) nos dois conjuntos de formas combinados, com R-hat de 1,011 e 1,012; as contagens dele aparecem como saíram. A calibração por experimento não comprou acerto em tudo aqui:</p>
+<ul>
+<li><strong>O M6 e a busca de marca.</strong> O M6 erra a busca de marca (6,69 contra 0,32), e o M1 também. Com os afiliados só na priori, a busca de marca absorve a demanda, e o T1 tem ruído demais para puxá-la de volta.</li>
+<li><strong>TV.</strong> Os dois conjuntos de formas que o M5 e o M6 combinam diferem só na forma da TV e preveem as semanas guardadas igualmente bem. No último ajuste, o M5 pôs quase todo o peso num conjunto e o M6 no outro. O intervalo de TV do M6, que cobria a verdade antes desse novo ajuste (1,44, de 0,92 a 4,13), agora não cobre (1,19, de 0,91 a 1,47): o M6 passou de 4 para 3 canais cobertos em 7. O ROAS marginal de TV do M5 foi de 1,61 (1,00 a 2,75) para 2,48 (2,08 a 2,90), contra 1,95 de verdade, e de 5 para 4 em 7. Quase toda a queda é de TV. Ela está relatada como é, sem ajuste feito depois de ver a verdade.</li>
+<li><strong>Curvas.</strong> Na verba de 2024, a TV soma de verdade R$ 148,8 mi à venda do ano; o M5 diz 142,5 (120,2 a 165,7) e o M6 41,5 (32,0 a 51,6). Os dois modelos veem a busca genérica em R$ 15 mi a 16 mi contra R$ 82,1 mi de verdade, e o retargeting em R$ 205 mi a 208 mi contra R$ 105,3 mi. A aba Canais desenha cada curva contra a verdade.</li>
+</ul>
+<p>O programa em Stan passa na calibração baseada em simulação (Talts et al., 2018; Modrák et al., 2025): em 100 simulações, o menor p-valor de uniformidade é 0,154, contra um limite de 0,01 dividido pelos 8 parâmetros conferidos, 0,00125. Os intervalos preditivos de 90% do M5 e do M6 contêm 90% e 91% das semanas, e os modelos são comparados por validação cruzada deixando um de fora (Vehtari et al., 2017). Um ajuste rodado de novo com o mesmo dado e a mesma semente repete os sorteios bit a bit, a menos que se perca uma cadeia da primeira etapa, o que os diagnósticos sinalizam e uma máquina ocupada torna mais provável; nenhum ajuste publicado perdeu uma, mas a rodada preditiva a priori do M6 perdeu. Uma versão anterior do pipeline não repetia ajustes com semente; a causa foi achada e corrigida, e todo ajuste desta página foi refeito depois da correção.</p>
+</section>
+<section id="verba-alocação-arrependimento-e-o-próximo-teste" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="verba-alocação-arrependimento-e-o-próximo-teste">5. Verba: alocação, arrependimento e o próximo teste</h2>
+<p>Cada plano mexe na verba de 2025 de cada canal até 30% para mais ou para menos do plano de 2025 do time para ele, que é o orçamento de 2024 crescido até 2025, com a busca de marca limitada a 1,25 vez o plano. Depois, cada plano rodou no mundo, então a venda incremental verdadeira de 2025 de cada um é conhecida; o arrependimento é o quanto ele deixa na mesa contra o melhor plano dentro das mesmas travas.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Plano</th>
+<th>Regra</th>
+<th>Venda incremental verdadeira de 2025 (R$ mi)</th>
+<th>Arrependimento (R$ mi)</th>
+<th>Arrependimento</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Atual</td>
+<td>o plano do time</td>
+<td>580,34</td>
+<td>61,65</td>
+<td>9,60%</td>
+</tr>
+<tr class="even">
+<td>O1</td>
+<td>ROAS do último clique</td>
+<td>582,88</td>
+<td>59,12</td>
+<td>9,21%</td>
+</tr>
+<tr class="odd">
+<td>O2</td>
+<td>M5, média da posteriori</td>
+<td>582,72</td>
+<td>59,27</td>
+<td>9,23%</td>
+</tr>
+<tr class="even">
+<td>O3</td>
+<td>M6, média da posteriori</td>
+<td>602,05</td>
+<td>39,94</td>
+<td>6,22%</td>
+</tr>
+<tr class="odd">
+<td>O4</td>
+<td>M6, percentil 20</td>
+<td>604,01</td>
+<td>37,98</td>
+<td>5,92%</td>
+</tr>
+<tr class="even">
+<td>O5</td>
+<td>o melhor plano, pela verdade</td>
+<td>641,99</td>
+<td>0</td>
+<td>0%</td>
+</tr>
+</tbody>
+</table>
+<p>Os erros padrão do Monte Carlo vão de R$ 0,60 mi a 0,71 mi. O plano do M5 sobe a TV para 1,27 vez o plano e corta busca genérica, busca de marca e afiliados até o piso de 0,7; o do M6 faz o contrário com a TV, que vai ao piso, e sobe redes sociais, afiliados e busca de marca. Planejar pelo percentil 20 do M6, e não pela média, foi o que menos perdeu: o plano cauteloso mexeu menos e perdeu menos.</p>
+<p><strong>Qual teste a seguir.</strong> O valor esperado da informação amostral (Ades et al., 2004) de cada teste candidato para 2025, calculado pelo M6, põe um teste de afiliados em primeiro (R$ 1,92 mi) e um de redes sociais em segundo (R$ 1,08 mi); a busca de marca vale R$ 0,31 mi e um teste de TV cerca de R$ 963. Os quatro testes rodaram no mundo e o M6 foi atualizado com cada um. Do arrependimento de R$ 39,94 mi do O3, o teste de afiliados cortou R$ 4,98 mi, o de redes sociais R$ 5,65 mi, o de busca de marca R$ 1,17 mi e o de TV R$ 0,18 mi. O ranking escolheu o par certo, mas na ordem errada. Dos dois primeiros, o modelo esperava ganhos de só R$ 0,99 mi e R$ 0,32 mi.</p>
+</section>
+<section id="a-previsão-de-2025" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-previsão-de-2025">6. A previsão de 2025</h2>
+<p>A previsão semanal do M6 para a venda nacional de 2025 tem MASE de 0,341 (MAPE de 2,9%), contra 0,758 da suavização exponencial e 0,773 do ingênuo sazonal. Os intervalos são estreitos demais: o de 80% contém 26 das 52 semanas (50%) e o de 95%, 38 (73%). Um MMM existe para responder o que a verba causa, e este não é um previsor em cuja faixa se possa confiar. Em cada plano de 2025, a previsão da venda do ano fica de 1,1% a 2,2% abaixo da venda esperada do mundo. A rodada semanal lê essa mesma previsão contra os intervalos de 80% e 95% e disparou alerta em nove semanas no de 80% e em uma no de 95%, como registra o runbook do repositório (<code>docs/runbook.md</code>).</p>
+</section>
+<section id="qualidade-do-dado-e-nomes-de-campanha" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="qualidade-do-dado-e-nomes-de-campanha">7. Qualidade do dado e nomes de campanha</h2>
+<p>As exportações brutas trazem os defeitos das plataformas reais: verba duplicada, centavos lidos como reais, UTC contra o horário de Brasília, rastreio quebrado, cliques de robô, nomes de campanha bagunçados e reapresentações tardias. Os modelos dbt sobre DuckDB corrigem cada defeito e testam cada correção contra uma conciliação. Ajustado sobre as tabelas sem as correções, o M5 cobre 2 dos 7 canais em vez de 5, com a TV em 1,43 contra 4,04 de verdade, e o intervalo preditivo de 90% dele contém só 62% das semanas. Os dois conjuntos de formas combinados desse ajuste quebraram a regra de convergência, com 88 e 82 sorteios divergentes em 8.000, e os números dele aparecem como saíram.</p>
+<p>O nome da campanha decide em que canal cai a verba dela. Das 155 campanhas, 46 têm rótulo conhecido e 109 são classificadas. Dentro dos canais de cada plataforma, regras sobre os nomes acertam 73,4% e um pequeno modelo multilíngue de embeddings de texto, 67,9%; ignorando em que plataforma a campanha roda, os dois caem para 18,3% e 10,1%. Uma referência que não lê nome nenhum, só com a priori da plataforma, aposta sempre no canal mais comum da plataforma. Ela acerta os mesmos 67,9%, com o mesmo F1 macro (0,599) e os mesmos 32,1% das campanhas classificadas no canal errado, então os embeddings não acrescentaram nada. Nas 155 campanhas, os mapeamentos por regras e por embeddings põem 23,9% e 22,6% no canal errado, e o iROAS de TV do M5 vai de 3,97 com os rótulos verdadeiros para 5,94 com as regras e 5,91 com os embeddings.</p>
+<p>Um revisor simulado dá o rótulo certo a toda campanha em que o modelo de embeddings tem dúvida, 61 das 109. Essas 61 são todas as campanhas classificadas de busca e de display, as únicas em plataformas com mais de um canal, então um revisor perfeito rotula todos os casos ambíguos. Isso devolve o mapeamento aos rótulos verdadeiros e o M5 aos 5 em 7. O ajuste sobre o mapeamento por regras também quebrou a regra de convergência, no R-hat (1,015 e 1,011 nos dois conjuntos de formas), e também aparece como saiu.</p>
+</section>
+<section id="mensuração-responsável" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="mensuração-responsável">8. Mensuração responsável</h2>
+<ul>
+<li><strong>Privacidade.</strong> A seção 1 usa as jornadas brutas. A atribuição também é avaliada depois de uma liberação de sala limpa, em que grupos com menos de 50 jornadas são suprimidos e as contagens que ficam recebem ruído de Laplace com épsilon 1 e 0,1 (Dwork e Roth, 2014); o app mostra as duas. O limite de 50 foi aplicado a jornadas e a pessoas-semana, não a pessoas, como o desenho pedia.</li>
+<li><strong>Regiões.</strong> O painel publicado aqui é por UF e semana. Nenhuma linha por pessoa é publicada, e o estado escondido não está nem no painel nem no app.</li>
+<li><strong>Documentação.</strong> O repositório tem um model card (Mitchell et al., 2019), um datasheet do dado simulado (Gebru et al., 2021), um runbook da rodada semanal e registros de decisão das principais escolhas de desenho.</li>
+<li><strong>Monitoramento.</strong> A rodada semanal confere a previsão contra os intervalos de 80% e 95% e alerta depois de três semanas seguidas fora, e os diagnósticos de convergência de cada ajuste ficam junto dos resultados.</li>
+</ul>
+</section>
+<section id="dado-real-de-display-criteo" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="dado-real-de-display-criteo">9. Dado real de display (Criteo)</h2>
+<p>Uma seção curta usa uma base real e pública, a Criteo Attribution Modeling for Bidding Dataset (Diemert et al., 2017, CC BY-NC-SA 4.0), para o que o dado simulado não consegue mostrar. Ela é lida no lugar; nenhuma linha dela está no repositório.</p>
+<ul>
+<li><strong>As contagens vêm do arquivo, não do README dele.</strong> O arquivo tem 16.468.027 impressões, 675 campanhas e 435.810 ids de conversão; o README fala em 700 campanhas e 45 mil conversões.</li>
+<li><strong>Os campos.</strong> Nenhuma impressão sem clique converte, o custo por pedido está preenchido em toda linha (inclusive nas 15.661.831 sem conversão), e o tempo desde o último clique é igual ao intervalo até o clique anterior do usuário na mesma campanha em 99,95% dos cliques que têm um anterior no arquivo.</li>
+<li><strong>Propensão.</strong> Uma logística ridge para P(conversão | clique) nas 5.947.563 linhas clicadas, com as campanhas divididas em 60/20/20 entre ajuste, recalibração e teste, tem AUC de 0,796 (0,753 a 0,834) em campanhas que nunca viu. A inclinação de calibração é de 1,33 crua e 1,06 depois da recalibração, com intercepto de 0,17 (-0,02 a 0,31).</li>
+<li><strong>Crédito dentro do display.</strong> Nenhuma das 101.730 jornadas completas com dois cliques ou mais passa por mais de uma campanha, então uma regra de crédito não consegue mover conversões entre campanhas aqui. As regras só mudam qual clique, e de que idade, leva o crédito: o último clique dá 43,0% do crédito a cliques com menos de uma hora, uma regra de posição 40/20/40 dá 38,4%.</li>
+<li><strong>Privacidade.</strong> Suprimir campanhas com menos de 50 usuários que converteram derruba 156 das 675 campanhas e 1,3% das conversões. Com ruído de Laplace, as contagens liberadas mantêm correlação de postos de 0,9999 com as cruas em épsilon 1 e de 0,993 em 0,1, e as 20 maiores campanhas continuam as 20 maiores. O ruído protege uma conversão, não um usuário: quem converte tem em média 1,15 conversão por campanha, e 2,03 na campanha com mais.</li>
+</ul>
+</section>
+<section id="quanto-o-mundo-único-se-mexe" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="quanto-o-mundo-único-se-mexe">10. Quanto o mundo único se mexe</h2>
+<p>Todo número de mundo único acima vem de um só mundo. Um estudo de Monte Carlo, desenhado como Morris et al.&nbsp;(2019) descrevem, sorteia mundos novos em seis cenários e mede cada um contra a própria verdade: a (base), b (verba planejada pela previsão de venda), c (colinearidade alta), d (perda de rastreio pesada e ruído de privacidade), e (resposta fora da forma dos modelos) e f (um anunciante de 5 UFs em 2 anos). Cada mundo sorteia de novo os seus testes geográficos; as jornadas dele têm 200 mil pessoas.</p>
+<ul>
+<li>Os métodos rápidos têm 100 mundos nos cenários a até c e 92 nos cenários d até f, um corte para caber numa rodada de 12 horas.</li>
+<li>A parte bayesiana é rala. No cenário a, o M5 e o M6 têm 4 mundos cada, e 3 deles quebraram a regra de convergência, então um é avaliado; o M4 tem os 2 mundos de uma primeira rodada rápida. No f, o M5 tem 8 mundos, 7 avaliados. Os cenários b a e não têm mundo bayesiano. Esses ajustes rodaram numa versão anterior do código, antes de os ajustes com semente se repetirem bit a bit.</li>
+<li>O mapeamento de campanhas em todo mundo é o verdadeiro, então o Monte Carlo não mede o custo dos nomes.</li>
+<li>O cenário f não tem testes geográficos: um anunciante de 5 UFs não consegue rodar este desenho, e nenhum desenho menor foi inventado depois de ver os dados.</li>
+</ul>
+<p>Os achados do mundo único se mantêm onde o Monte Carlo consegue testá-los. O último clique superestima a fatia da busca de marca em 0,48 a 0,54 em todo cenário. O G4 cobre o lift do T3 em 66% a 70% dos mundos nos cenários a até e. O intervalo do M1 para afiliados erra a verdade em todo mundo de cinco cenários e em 83% dos mundos do cenário c.</p>
+</section>
+<section id="o-piloto-que-falhou-num-critério" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="o-piloto-que-falhou-num-critério">11. O piloto que falhou num critério</h2>
+<p>Antes do estudo completo, um mundo piloto com três canais foi medido contra quatro critérios escritos antes de qualquer estimativa. O segundo pedia que o controle sintético recuperasse um teste de redes sociais desligadas e que o M6 acertasse o iROAS das redes sociais com erro de até 25% em cada mundo. Ele falhou nas quatro rodadas do piloto. Na primeira, com as mesmas seis UFs tratadas em todo mundo, o viés do controle sintético foi de cerca de metade do lift verdadeiro. Com as UFs sorteadas a cada mundo, ele caiu para 6% a 7% do lift, com 19 de 20 intervalos cobrindo, mas o erro médio do M6 por mundo foi de 47%, 41%, 68% e 69% nas quatro rodadas, contra o limite de 25%. As mudanças entre as rodadas (UFs sorteadas a cada mundo, a grade fixa de formas, a priori dos experimentos sobre as próprias UFs e semanas de cada teste) seguiram para o estudo completo; o critério não foi afrouxado. O estudo seguiu e conta a falha aqui como achado: um teste ruidoso não crava o iROAS de um canal em todo mundo.</p>
+</section>
+<section id="o-que-já-existe-e-o-que-este-case-acrescenta" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="o-que-já-existe-e-o-que-este-case-acrescenta">12. O que já existe e o que este case acrescenta</h2>
+<p>Seis estudos recentes foram lidos por inteiro. Heusch (2026a) monta um benchmark sintético com verba endógena e testes de desligamento exatos; Heusch (2026b) estima parâmetros de resposta a partir de experimentos geográficos; Chen e Lim (2026) mostram quando o ajuste preditivo engana a escolha do modelo; Quintero e Lesaffre (2026) estudam como o padrão de gasto e o tamanho do painel afetam a recuperação do ROI; Orduz e De Rosa (2026) medem o arrependimento da verba no ciclo de ajustar e gastar; e Konitzer (2026) mostra como atribuição e MMM dão o crédito ao canal que colhe a demanda. Cada peça deste case existe em pelo menos um deles.</p>
+<p>Não encontrado nesta busca: um único estudo que, num mesmo mundo simulado, meça atribuição, análise de experimento geográfico e MMM contra os mesmos estimandos obtidos por intervenção, e acrescente calibração por experimento, arrependimento na decisão de verba e o valor da informação para escolher o próximo teste geográfico. Konitzer (2026, Sec. 6), Orduz e De Rosa (2026) e Heusch (2026a, Sec. V e VI) chegam mais perto.</p>
+</section>
+<section id="recomendação-em-uma-página-para-o-diretor-de-mídia" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="recomendação-em-uma-página-para-o-diretor-de-mídia">Recomendação em uma página para o diretor de mídia</h2>
+<p>Neste mundo simulado, o memorando diria o seguinte.</p>
+<ol type="1">
+<li>Não defina verba pelo último clique. Ele dá 53,8% do crédito à busca de marca, um canal que causa 0,6% das compras incrementais, e o plano dele perde 9,21% do que o melhor plano ganha.</li>
+<li>Planeje pelo modelo calibrado, e com cautela. O plano do percentil 20 do M6 baixou o arrependimento de 9,60% para 5,92% da venda incremental do melhor plano, o melhor entre os planos que um time conseguiria calcular.</li>
+<li>Trate os números de TV e de busca de marca de cada modelo como perguntas em aberto. Os dois modelos discordam sobre a TV por um fator de três, e o calibrado ainda superestima a busca de marca em vinte vezes.</li>
+<li>Rode os próximos testes em afiliados e redes sociais. São os que mais valem, e no mundo eles baixaram o arrependimento em R$ 4,98 mi e R$ 5,65 mi. Dimensione-os para detectar o efeito esperado; nenhum teste de 2024 tinha poder para isso.</li>
+<li>Leia a previsão semanal do MMM pelo nível, não pela faixa: o intervalo de 80% conteve metade das semanas.</li>
+</ol>
+</section>
+<section id="limites" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limites">Limites</h2>
+<ul>
+<li>Todo número de mundo único vem de um só mundo; o Monte Carlo mede o quanto eles se mexem, e a parte bayesiana dele é rala.</li>
+<li>O M6 erra a busca de marca, e o intervalo de TV dele deixou de cobrir a verdade depois do último ajuste.</li>
+<li>O M4, o M5 sobre as tabelas sem as correções e o M5 sobre o mapeamento por regras quebraram a regra de convergência nos dois conjuntos de formas combinados e aparecem como saíram, enquanto o Monte Carlo só avalia mundos cujos ajustes passam nela. No M5, no M6 e no M5 só com a priori da plataforma, um dos dois conjuntos também a quebrou, com menos de 0,1% do peso do stacking.</li>
+<li>Os afiliados entram no M5 e no M6 só pela priori: o dado não separa o efeito deles da demanda, então a venda média deles fica na base.</li>
+<li>As células de teste do M6 continuam na verossimilhança enquanto a priori do experimento também as informa, então os intervalos dele são otimistas.</li>
+<li>Os testes geográficos são ruidosos, o T3 por desenho, e o iROAS geográfico usa a verba alterada como o dado mostra.</li>
+<li>O limite de privacidade foi aplicado a jornadas e pessoas-semana, não a pessoas.</li>
+<li>A PMC publica a demanda de móveis e eletrodomésticos de só 12 UFs. As outras 15 (AC, AL, AM, AP, MA, MS, MT, PA, PB, PI, RN, RO, RR, SE, TO) usam o índice do varejo total reescalado para o padrão nacional de móveis e eletrodomésticos, uma aproximação.</li>
+<li>O piloto falhou no segundo critério nas quatro rodadas.</li>
+<li>O mundo foi montado com armadilhas conhecidas. Um método que vai bem aqui passou por estas armadilhas, não por todas as que um varejista real tem.</li>
+</ul>
+</section>
+<section id="aplicado-ao-seu-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="aplicado-ao-seu-negócio">Aplicado ao seu negócio</h2>
+<p>Toda empresa que compra mídia em vários canais enfrenta a mesma divisão: o relatório que dá crédito não é a medida que decide. O mesmo trabalho vale para varejo, bancos, telecom, educação e marcas de consumo: quais canais causam venda, como o efeito se curva com a verba, qual teste geográfico vale rodar a seguir e quanto do que o painel diz é demanda, rastreio ou pipeline. Começa pelo <a href="../oquant.html#packages">Diagnóstico de Dados e IA</a> e roda no seu ambiente.</p>
+</section>
+<section id="código" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="código">Código</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/marketing-measurement-benchmark">github.com/rhozon/marketing-measurement-benchmark</a>
+</p>
+<p>Com Python 3.12, R 4.4.1 e CmdStan 2.40.0 (os dados gerados vão para <code>$MIX_DATA</code>):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span>                                                 <span class="co"># num ambiente virtual, com o nevergrad instalado também</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">MIX_DATA</span><span class="op">=</span>~/data/marketing-measurement</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">MIX_PYTHON</span><span class="op">=</span><span class="va">$(</span><span class="ex">python</span> <span class="at">-c</span> <span class="st">"import sys; print(sys.executable)"</span><span class="va">)</span>      <span class="co"># o interpretador que o R chama</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-X</span> utf8 <span class="at">-m</span> scripts.truth <span class="at">--world</span> world-v1 <span class="at">--reps</span> 20 <span class="at">--jobs</span> 6    <span class="co"># a verdade, cerca de 21 minutos</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-X</span> utf8 scripts/make_raw.py <span class="at">--world</span> <span class="va">$MIX_DATA</span>/world-v1/a/rep_0 <span class="at">--out</span> <span class="va">$MIX_DATA</span>/world-v1/a/raw</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-X</span> utf8 scripts/build_marts.py ...                               <span class="co"># braços cuidadoso e descuidado, ver docs/runbook.md</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> r</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">"renv::restore()"</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'targets::tar_config_set(store = file.path(Sys.getenv("MIX_DATA"), "targets", "case31"))'</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> geo_analysis.R</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> attribution.R</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> classify.R                                                      <span class="co"># depois de scripts/embed_campaigns.py</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">env</span> <span class="at">-u</span> MIX_DATA Rscript <span class="at">-e</span> <span class="st">"targets::tar_make()"</span>                        <span class="co"># MMM, previsão, verba: horas</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> criteo.R                                                        <span class="co"># com o arquivo da Criteo em $MIX_DATA/criteo</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> export_app.R <span class="at">--data-only</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A suíte tem <strong>289 testes</strong>: 93 em Python (as âncoras, o mundo, a verdade, a camada bruta e seus defeitos, os mundos do Monte Carlo, a DAG; um teste lento roda à parte), 183 em R com 1.203 expectativas, e 13 em JavaScript, que conferem o app contra a saída do R. A integração contínua roda, a cada push, a suíte Python sem o único teste lento, o build do dbt num mundo pequeno, a importação da DAG do Airflow e a suíte R com os testes lentos em 3 réplicas.</p>
+</section>
+<section id="referências" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="referências">Referências</h2>
+<ul>
+<li>Abadie, A., Diamond, A. and Hainmueller, J. (2010). Synthetic control methods for comparative case studies. <em>Journal of the American Statistical Association</em>. <a href="https://doi.org/10.1198/jasa.2009.ap08746">doi:10.1198/jasa.2009.ap08746</a></li>
+<li>Ades, A. E., Lu, G. and Claxton, K. (2004). Expected value of sample information calculations in medical decision modeling. <em>Medical Decision Making</em>. <a href="https://doi.org/10.1177/0272989X04263162">doi:10.1177/0272989X04263162</a></li>
+<li>Anderl, E., Becker, I., von Wangenheim, F. and Schumann, J. H. (2016). Mapping the customer journey: lessons learned from graph-based online attribution modeling. <em>International Journal of Research in Marketing</em>. <a href="https://doi.org/10.1016/j.ijresmar.2016.03.001">doi:10.1016/j.ijresmar.2016.03.001</a></li>
+<li>Ben-Michael, E., Feller, A. and Rothstein, J. (2021). The augmented synthetic control method. <em>Journal of the American Statistical Association</em>. <a href="https://doi.org/10.1080/01621459.2021.1929245">doi:10.1080/01621459.2021.1929245</a></li>
+<li>Blake, T., Nosko, C. and Tadelis, S. (2015). Consumer heterogeneity and paid search effectiveness: a large-scale field experiment. <em>Econometrica</em>. <a href="https://doi.org/10.3982/ECTA12423">doi:10.3982/ECTA12423</a></li>
+<li>Chen, A., Chan, D., Perry, M., Jin, Y., Sun, Y., Wang, Y. and Koehler, J. (2018). Bias correction for paid search in media mix modeling. <a href="https://arxiv.org/abs/1807.03292">arXiv:1807.03292</a></li>
+<li>Chen, H. and Lim, A. (2026). When predictive fit misleads: selecting marketing mix models using experimental RoAS benchmarks. <a href="https://arxiv.org/abs/2611.06111">arXiv:2611.06111</a></li>
+<li>Dew, R., Padilla, N. and Shchetkina, A. (2024). Your MMM is broken: identification of nonlinear and time-varying effects in marketing mix models. <em>SSRN</em>. <a href="https://doi.org/10.2139/ssrn.4928268">doi:10.2139/ssrn.4928268</a></li>
+<li>Diemert, E., Meynet, J., Galland, P. and Lefortier, D. (2017). Attribution modeling increases efficiency of bidding in display advertising. <em>ADKDD 2017</em>. <a href="https://doi.org/10.1145/3124749.3124752">doi:10.1145/3124749.3124752</a></li>
+<li>Dwork, C. and Roth, A. (2014). The algorithmic foundations of differential privacy. <em>Foundations and Trends in Theoretical Computer Science</em>. <a href="https://doi.org/10.1561/0400000042">doi:10.1561/0400000042</a></li>
+<li>Gebru, T. et al.&nbsp;(2021). Datasheets for datasets. <em>Communications of the ACM</em>. <a href="https://doi.org/10.1145/3458723">doi:10.1145/3458723</a></li>
+<li>Gordon, B. R., Moakler, R. and Zettelmeyer, F. (2023). Close enough? A large-scale exploration of non-experimental approaches to advertising measurement. <em>Marketing Science</em>. <a href="https://doi.org/10.1287/mksc.2022.1413">doi:10.1287/mksc.2022.1413</a></li>
+<li>Heusch, N. (2026a). A synthetic benchmark dataset with endogenous marketing spend for validating marketing mix models. <a href="https://arxiv.org/abs/2608.21130">arXiv:2608.21130</a></li>
+<li>Heusch, N. (2026b). Structural estimation of marketing mix model parameters from geo-experiments. <a href="https://arxiv.org/abs/2608.21128">arXiv:2608.21128</a></li>
+<li>Johnson, G. A., Lewis, R. A. and Nubbemeyer, E. I. (2017). Ghost ads: improving the economics of measuring online ad effectiveness. <em>Journal of Marketing Research</em>. <a href="https://doi.org/10.1509/jmr.15.0297">doi:10.1509/jmr.15.0297</a></li>
+<li>Konitzer, T. B. (2026). Media measurement and the assisted own goal: attribution, marketing-mix models, and individual-level incrementality. <a href="https://arxiv.org/abs/2607.09608">arXiv:2607.09608</a></li>
+<li>Lewis, R. A. and Rao, J. M. (2015). The unfavorable economics of measuring the returns to advertising. <em>The Quarterly Journal of Economics</em>. <a href="https://doi.org/10.1093/qje/qjv023">doi:10.1093/qje/qjv023</a></li>
+<li>Mitchell, M. et al.&nbsp;(2019). Model cards for model reporting. <em>FAT* 2019</em>. <a href="https://doi.org/10.1145/3287560.3287596">doi:10.1145/3287560.3287596</a></li>
+<li>Modrák, M. et al.&nbsp;(2025). Simulation-based calibration checking for Bayesian computation: the choice of test quantities shapes sensitivity. <em>Bayesian Analysis</em>. <a href="https://doi.org/10.1214/23-BA1404">doi:10.1214/23-BA1404</a></li>
+<li>Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. <em>Statistics in Medicine</em>. <a href="https://doi.org/10.1002/sim.8086">doi:10.1002/sim.8086</a></li>
+<li>Orduz, J. C. and De Rosa, R. (2026). Earning and learning in marketing mix models: how budget decisions shape what your model can learn, and what a small exploration budget buys. <a href="https://arxiv.org/abs/2612.13736">arXiv:2612.13736</a></li>
+<li>Quintero, A. and Lesaffre, E. (2026). Spending patterns, panel size, and ROI recovery in Bayesian marketing mix models: a simulation study. <a href="https://arxiv.org/abs/2612.22312">arXiv:2612.22312</a></li>
+<li>Sethuraman, R., Tellis, G. J. and Briesch, R. A. (2011). How well does advertising work? Generalizations from meta-analysis of brand advertising elasticities. <em>Journal of Marketing Research</em>. <a href="https://doi.org/10.1509/jmkr.48.3.457">doi:10.1509/jmkr.48.3.457</a></li>
+<li>Shapiro, B. T., Hitsch, G. J. and Tuchman, A. E. (2021). TV advertising effectiveness and profitability: generalizable results from 288 brands. <em>Econometrica</em>. <a href="https://doi.org/10.3982/ECTA17674">doi:10.3982/ECTA17674</a></li>
+<li>Talts, S., Betancourt, M., Simpson, D., Vehtari, A. and Gelman, A. (2018). Validating Bayesian inference algorithms with simulation-based calibration. <a href="https://arxiv.org/abs/1804.06788">arXiv:1804.06788</a></li>
+<li>Vehtari, A., Gelman, A. and Gabry, J. (2017). Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. <em>Statistics and Computing</em>. <a href="https://doi.org/10.1007/s11222-016-9696-4">doi:10.1007/s11222-016-9696-4</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrista &amp; Cientista de Dados · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

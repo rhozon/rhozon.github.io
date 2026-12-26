@@ -1,0 +1,511 @@
+---
+title: ""
+pagetitle: "Which Channel Really Sells? Attribution, Geo Experiments and Marketing Mix Models Against a Known Truth, Case Study"
+description: "A simulated Brazilian online home-and-appliance retailer, tied to real IBGE demand series, with seven paid channels whose true effects are known. Last click, Markov and Shapley attribution, geo experiments with synthetic control, and Bayesian marketing mix models calibrated by experiments are scored against the same truth, and the budget each one recommends is scored by its regret, with an app that runs in the browser."
+toc: false
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Case Study 31 · December 2026</div>
+# Which Channel Really Sells?
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic control · Marketing mix models · Stan · Calibration by experiments · Budget regret · Value of information · Differential privacy · dbt · Simulation study · R · Python · JavaScript · 289 tests
+</p>
+:::
+
+::: {.rh-section}
+**The company, its channels, spend and customers in this case are simulated.** The series that anchor the
+world are real: population and internet access by UF (IBGE), the monthly demand for furniture and appliances
+by UF from 2022 to 2025 (IBGE's monthly retail survey) and the May 2024 flood in Rio Grande do Sul. No open
+dataset joins spend by channel, sales by region and the incremental truth, so the case builds a retailer in
+which every channel's true effect is known and scores each method against it. The numbers below say how well a
+method recovers that truth, not how any real channel performs, and every R$ is of the simulated world.
+:::
+
+::: {.rh-section}
+## The business question
+
+An online home-and-appliance retailer sells in all 27 UFs. In 2024, over the 52 weeks from 8 January that its
+panel covers, it sold R$ 2.98 bi and bought R$ 116.4 mi of media in seven paid channels: TV, online video, social, retargeting, generic search, brand search and affiliates.
+Its media director asks the same thing three ways.
+
+* **Credit.** How much of the sales does each channel take under the attribution rules?
+* **Cause.** How much does each channel truly cause, and how does that change with spend?
+* **Decision.** With the same budget, where should money move in 2025, and which geo test should run next to
+  decide better?
+
+Credit is not cause. The channel that shows up at the end of a purchase gets the credit, spend follows demand,
+and an observational answer can miss the experimental one by a wide margin (Gordon et al., 2023). With a
+generator the answer is known, so each method can be graded. What the case claims is about methods, in a world
+built to have the traps a real retailer has. It claims nothing about the returns of any real channel.
+:::
+
+::: {.rh-section}
+## The truth, by intervention
+
+The generator runs the retailer week by week from January 2022 to December 2025 and, for the last quarter of
+2024, the daily journeys of about 2 million people. Each truth is computed by switching something on or off in
+the generator with the same random numbers, over 20 worlds:
+
+* the iROAS of each channel switched off in 2024 (sales lost per R$ not spent, counted up to 13 weeks after
+  2024 and up to the end of 2025), and its marginal ROAS for 10% more spend;
+* the response curve of 2024 sales to each channel's spend, from 0 to 2 times what was bought;
+* the true lift of each 2024 geo test;
+* the incremental purchases of each channel in the journeys;
+* the best 2025 plan under the planning limits, and the true 2025 sales of every plan.
+
+For the truth, 2024 is all 53 weeks that start in it, so its media spend, R$ 118.1 mi on average over the 20
+worlds, also counts the week of 1 January that the panel leaves out.
+
+The generator, the test designs and the truths were frozen under a git tag before any estimator touched the
+full world. The aggregate response is deliberately outside the family the models fit: saturation happens per
+person on uneven exposure, TV and video are remembered over weeks with a hump-shaped memory, and TV spills over
+to neighbouring UFs. The untracked share of purchases rises from 25% at the start of 2022 to 55% at the end of
+2024, and spend follows demand.
+:::
+
+::: {.rh-section}
+## Try it
+
+In the Planner, move each channel's 2025 budget and watch the incremental sales each model predicts, with 80%
+and 95% intervals computed in the browser from 400 posterior draws, then press Optimize or switch between the
+naive, causal and calibrated models. The truth and the regret show only for the marked plans, the ones run in
+the world. The other tabs set credit against cause, design a geo test on a grid of the 27 UFs, push tracking
+loss and privacy noise into the attribution, switch the data cleaning off, and show bias and coverage per
+Monte Carlo scenario.
+
+```{=html}
+<link rel="stylesheet" href="../assets/case31/sim.css?v=1">
+<div id="mmb-app" data-src="../assets/case31/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../assets/case31/core.js?v=1"></script>
+<script src="../assets/case31/sim.js?v=1"></script>
+```
+
+<a href="../assets/case31/sample-52w.csv" download>Download the observed 2024 panel (CSV)</a>: 27 UFs by 52
+weeks, 1,404 rows of sales, orders, visits, brand queries, the retail demand index, promotion depth, spend by
+channel and TV GRP. The hidden state (base demand, competitor promotions, brand memory, true campaign labels,
+untracked journeys) is not in it.
+:::
+
+::: {.rh-section}
+## 1. Credit is not cause
+
+The table ranks the seven channels five ways: the truth, the naive model (M1, a national log-log regression),
+the calibrated model (M6), last click (A1) and the Markov model (A6). For the truth and the two models it is the
+share of 2024 incremental sales (iROAS times the truth's 2024 spend); for the two attribution rules, the share of
+conversions credited in the observed journeys. Rank in parentheses.
+
+| Channel | Truth | M1 | M6 | Last click (A1) | Markov (A6) |
+|---|---|---|---|---|---|
+| TV | 23.7% (1) | 0.2% (7) | 7.6% (5) | 0.0% (7) | 25.4% (1) |
+| Online video | 16.7% (4) | 0.4% (6) | 12.3% (3) | 0.1% (6) | 8.4% (6) |
+| Social | 21.9% (2) | 1.6% (5) | 25.4% (2) | 0.4% (5) | 11.0% (5) |
+| Retargeting | 17.6% (3) | 3.7% (3) | 36.3% (1) | 6.1% (4) | 17.7% (3) |
+| Generic search | 13.7% (5) | 2.7% (4) | 2.9% (7) | 19.8% (2) | 20.1% (2) |
+| Brand search | 0.4% (7) | 8.2% (2) | 10.2% (4) | 53.8% (1) | 12.1% (4) |
+| Affiliates | 5.9% (6) | 83.3% (1) | 5.3% (6) | 19.7% (3) | 5.3% (7) |
+
+In the journeys themselves the truth is the share of incremental purchases. There, last click gives brand search
+53.8% of the credit against a true 0.6%, and TV 0% against 16.2%; its rank correlation with the truth is -0.64.
+The Markov model (Anderl et al., 2016) has the smallest share error (mean absolute error 0.073 against last
+click's 0.203), yet its rank correlation with the truth is 0.04. Shapley values on paths land in between (0.126
+and -0.29). With 70% of purchases untracked the Markov error barely moves (0.077). A ghost-ads holdout for retargeting (Johnson et al., 2017) estimates -190
+incremental purchases, with an interval of -922 to 542, against a true 458: it covers, at a width no one would
+act on. Over 100 Monte Carlo worlds of the base scenario, last click overstates brand search's share by 0.541 on
+average.
+:::
+
+::: {.rh-section}
+## 2. The traps
+
+* **Brand search and affiliates follow demand.** People who already decided to buy search the brand name and
+  pass through cashback sites. Brand search's true iROAS over 2024 is 0.32, close to what a large field
+  experiment found (Blake et al., 2015); M1 puts it at 29.05 (13.21 to 44.89). Affiliates truly return 2.01;
+  M1 says 141.11. Affiliate spend is the commission rate times the sales the program attributes to itself, and
+  their clicks follow demand, so in this world their effect cannot be told apart from demand with observational
+  data. M5 and M6 keep them out of the media block: their iROAS keeps its prior with no data update and their
+  cost is the commission rate.
+* **Spend follows sales.** The team splits each channel's budget across UFs by last year's sales and across
+  weeks by the same week of last year, so spend is high where and when sales would be high anyway. M5 adds brand queries as a mediator and the retail demand index
+  as a control, as a causal graph of paid search asks (Chen et al., 2018).
+* **Channels move together.** Every channel follows the same seasonal plan, and national bursts put TV and
+  video on air together in the weeks before the main calendar events, which leaves a regression little
+  variation to tell them apart (Dew et al., 2024).
+* **The 2024 flood in RS.** The RS demand index went from 91.5 in April to 125.1 in June 2024, a real shock kept
+  in the data, and the team pushed spend there in June. RS is left out of the treated and control groups of
+  the tests run after it.
+* **Signal loss.** The untracked share of purchases rises from 25% at the start of 2022 to 55% at the end of 2024,
+  more for TV, video and social than for search, so the channels that start purchases are the ones the paths lose.
+:::
+
+::: {.rh-section}
+## 3. Geo experiments: design, power, spillover and the estimator
+
+Three tests ran in 2024, each designed on pre-period data only. Treated UFs were drawn within strata of similar UFs,
+power came from placebo tests on the same weeks of 2023, and each design uses augmented synthetic control (Ben-Michael et al., 2021)
+with 300 placebo draws. The expected iROAS comes from published effect sizes: brand search near zero (Blake et
+al., 2015), the median short-term advertising elasticity for social (Sethuraman et al., 2011) and the median TV
+elasticity for TV (Shapiro et al., 2021).
+
+| Test | Change | UFs treated | Weeks | Smallest detectable iROAS | Expected iROAS | Power at expected |
+|---|---|---|---|---|---|---|
+| T1 | Brand search off | 6 | 6, from March 4 | 22.5 | 0 | 0.10 |
+| T2 | Social up 50% | 10 | 8, from August 5 | 15.6 | 6.65 | 0.283 |
+| T3 | TV off, with a buffer of 7 neighbouring UFs | 10 | 6, from October 7 | 7.41 | 1.14 | 0.125 |
+
+All three were underpowered, and the design said so before they ran. The noise came out as predicted. The true
+lifts were R$ 0.055 mi, R$ 1.24 mi and R$ 1.08 mi. Difference in differences (G1), synthetic control (G3,
+Abadie et al., 2010) and augmented synthetic control (G4) cover the true lift in all three tests, but no
+placebo p-value is below 0.10, and T1 estimates a lift of about R$ -2.1 mi against a true R$ 0.055 mi. For T3,
+G4 estimates R$ 0.86 mi (-3.65 to 6.08) and an iROAS of 1.27 against a true 1.30. Lewis and Rao (2015) show
+why: advertising effects are small against the noise of sales.
+
+* **Spillover.** TV leaks into neighbouring UFs. Without the buffer, the neighbours that lose TV spillover during
+  the test serve as controls and pull the counterfactual and the lift down: G4's T3 lift falls by R$ 1.40
+  mi, and the donor pool grows from 9 to 16 UFs.
+* **Earlier tests are masked.** Each later analysis masks the weeks and UFs of the tests before it, so T1 does
+  not leak into T2 and T3.
+* **Observed spend.** A geo method divides the lift by the spend changed as the data show it. For the TV
+  switch-off that falls 18% to 22% short of the true spend changed, because spend and exposure are linked with
+  price noise; for T2 the gap is 4.1% and for T1 2.4%. T3 also has a residual placebo bias of +1.43 iROAS (0.48
+  placebo SD), left uncorrected.
+* **Which estimator.** Over 100 Monte Carlo worlds of the base scenario, G4's interval covers the true lift in 89%, 93% and 68% of
+  worlds for T1, T2 and T3; G3 in 81%, 79% and 70%; G1 in 83%, 85% and 72%. Monte Carlo standard errors are 3 to
+  5 points. Every method falls short on the TV test, with a bias of R$ 1.3 mi to 1.5 mi.
+
+The grid of designs in the app has no buffer and averages over sets of treated UFs, so its TV cells are
+optimistic: T3's own placebo SD was 1.64 times that of the matching grid cell in sales. The gap comes from the
+buffer and the set of UFs, not the estimator: on T3's own placebo draws, plain and augmented synthetic control
+give the same placebo SD.
+:::
+
+::: {.rh-section}
+## 4. Marketing mix models against the truth
+
+The table shows three models: M1, the naive national regression; M5, a hierarchical Bayesian model by UF in Stan
+(M4) plus the controls the causal graph asks for, with affiliates on their prior only; and M6, M5 with the 2024
+geo tests as priors on its iROAS, each over the test's own UFs and weeks. M4 itself enters only the coverage
+counts below. M5 and M6 do not sample the memory and
+saturation shapes: each channel has a small grid of shapes, fixed before any fit and ranked on held-out weeks,
+and the best sets are fitted and combined by stacking weights. The main fits use the true campaign-to-channel
+mapping, which the embeddings plus the simulated reviewer reproduce exactly; section 7 shows the cost of worse
+mappings.
+
+True iROAS over 2024 and its after-effects, with each model's mean and 95% interval; bold where the interval
+covers the truth.
+
+| Channel | Truth | M1 | M5 | M6 |
+|---|---|---|---|---|
+| TV | 4.04 | 0.15 (-0.75 to 1.06) | **3.97 (3.35 to 4.62)** | 1.19 (0.91 to 1.47) |
+| Online video | 6.93 | 0.89 (-2.11 to 3.90) | 3.32 (1.75 to 4.99) | 4.70 (3.17 to 6.28) |
+| Social | 7.17 | **2.64 (-3.21 to 8.50)** | **6.05 (-1.79 to 14.81)** | **7.65 (0.09 to 16.39)** |
+| Retargeting | 10.95 | **11.43 (0.01 to 22.85)** | **21.18 (9.64 to 32.07)** | **20.83 (9.60 to 31.95)** |
+| Generic search | 5.69 | **5.51 (-4.17 to 15.18)** | 1.09 (0.13 to 3.61) | 1.11 (0.13 to 3.63) |
+| Brand search | 0.32 | 29.05 (13.21 to 44.89) | **1.86 (0.15 to 7.58)** | 6.69 (0.46 to 15.68) |
+| Affiliates | 2.01 | 141.11 (127.45 to 154.77) | **1.65 (0.14 to 7.07)** | **1.65 (0.15 to 7.37)** |
+
+M1 covers 3 of 7 channels, M4 2, M5 5 and M6 3; the counts of M5 and M6 include affiliates, covered by the prior
+alone. For the marginal ROAS of 10% more spend, M1 covers 3, M4 1, M5 4
+and M6 4. M4 broke the convergence rule the Monte Carlo applies (R-hat above 1.01, bulk ESS below 400 or over 1%
+divergent draws) in both of its stacked shape sets, with R-hat 1.011 and 1.012; its counts are shown as they came
+out. Calibration by experiments did not buy accuracy across the board here:
+
+* **M6 and brand search.** M6 misses brand search (6.69 against 0.32), and so does M1. With affiliates on their
+  prior only, brand search absorbs demand, and T1 is too noisy to pull it back.
+* **TV.** The two shape sets that M5 and M6 stack differ only in TV's shape and predict the held-out weeks
+  equally well. In the last refit M5 put almost all its weight on one set and M6 on the other. M6's TV interval,
+  which covered the truth before the refit (1.44, 0.92 to 4.13), now does not (1.19, 0.91 to 1.47): M6 went from
+  4 to 3 of 7 channels covered. M5's marginal ROAS for TV went from 1.61 (1.00 to 2.75) to 2.48 (2.08 to 2.90)
+  against a true 1.95, and from 5 to 4 of 7. Almost all of the drop is TV. It is reported as it is, not tuned
+  away after seeing the truth.
+* **Curves.** At the 2024 spend, TV truly adds R$ 148.8 mi to the year's sales; M5 says 142.5 (120.2 to 165.7)
+  and M6 41.5 (32.0 to 51.6). Both models see generic search at R$ 15 mi to 16 mi against a true R$ 82.1 mi and
+  retargeting at R$ 205 mi to 208 mi against R$ 105.3 mi. The Channels tab draws every curve against the truth.
+
+The Stan program passes simulation-based calibration (Talts et al., 2018; Modrák et al., 2025): over 100
+simulations the smallest uniformity p-value is 0.154, against a threshold of 0.01 over the 8 parameters checked,
+0.00125. The 90% posterior predictive intervals of M5 and M6 hold 90% and 91% of the weeks, and models are
+compared by leave-one-out cross-validation (Vehtari et al., 2017). A fit run again with the same data and seed
+repeats its draws bit for bit unless a first-stage chain is lost, which the diagnostics flag and a busy machine
+makes more likely; no committed fit lost one, but M6's prior predictive run did. An earlier version of the pipeline did not repeat seeded fits; the cause was found and fixed, and every
+fit on this page was refitted after the fix.
+:::
+
+::: {.rh-section}
+## 5. Budget: allocation, regret and the next test
+
+Each plan moves each channel's 2025 budget within 30% either way of the team's 2025 plan for it, which is its
+2024 budget grown to 2025, with brand search capped at 1.25 times its plan. Every plan was then run in the world,
+so its true 2025 incremental sales are known; regret is what it gives up against the best plan under the same
+limits.
+
+| Plan | Rule | True 2025 incremental sales (R$ mi) | Regret (R$ mi) | Regret |
+|---|---|---|---|---|
+| Current | the team's plan | 580.34 | 61.65 | 9.60% |
+| O1 | last click's ROAS | 582.88 | 59.12 | 9.21% |
+| O2 | M5, posterior mean | 582.72 | 59.27 | 9.23% |
+| O3 | M6, posterior mean | 602.05 | 39.94 | 6.22% |
+| O4 | M6, 20th percentile | 604.01 | 37.98 | 5.92% |
+| O5 | the best plan, from the truth | 641.99 | 0 | 0% |
+
+Monte Carlo standard errors are R$ 0.60 mi to 0.71 mi. M5's plan moves TV up to 1.27 times its plan and cuts
+generic search, brand search and affiliates to the floor of 0.7; M6's plan does the opposite with TV, to the
+floor, and raises social, affiliates and brand search. Planning on M6's 20th percentile rather than its mean
+gave up the least: the cautious plan moved less and lost less.
+
+**Which test next.** The expected value of sample information (Ades et al., 2004) of each candidate 2025 test,
+computed from M6, ranks an affiliate test first (R$ 1.92 mi) and a social test second (R$ 1.08 mi); brand search
+is worth R$ 0.31 mi and a TV test about R$ 963. All four tests were then run in the world and M6 updated with
+each. From O3's regret of R$ 39.94 mi, the affiliate test cut R$ 4.98 mi, the social test R$ 5.65 mi, the brand
+search test R$ 1.17 mi and the TV test R$ 0.18 mi. The ranking picked the right pair and put it in the wrong order.
+From the top two the model expected gains of only R$ 0.99 mi and R$ 0.32 mi.
+:::
+
+::: {.rh-section}
+## 6. The 2025 forecast
+
+M6's weekly forecast of 2025 national sales has a MASE of 0.341 (MAPE 2.9%), against 0.758 for exponential
+smoothing and 0.773 for the seasonal naive. Its intervals are too narrow: the 80% interval holds 26 of the 52
+weeks (50%) and the 95% interval 38 (73%). An MMM is built to answer what spend causes, and this one is not a
+forecaster to trust for ranges. Under each 2025 plan its forecast of the year's sales falls 1.1% to 2.2% below the
+world's expected sales. The weekly run reads the same forecast against the 80% and 95% intervals and raised an
+alert in nine weeks at 80% and in one at 95%, as the repository's runbook (`docs/runbook.md`) records.
+:::
+
+::: {.rh-section}
+## 7. Data quality and campaign names
+
+The raw exports carry the defects of real platforms: duplicated spend, cents read as reais, UTC against Brasília
+time, broken tracking, bot clicks, messy campaign names and late restatements. The dbt models on DuckDB fix them
+and test each fix against a reconciliation. Fitted on marts without the fixes, M5 covers 2 of 7 channels instead
+of 5, with TV at 1.43 against a true 4.04, and its 90% predictive interval holds only 62% of the weeks. Both
+stacked shape sets of that fit broke the convergence rule, with 88 and 82 divergent draws of 8,000, and its
+numbers are shown as they came out.
+
+Campaign names decide which channel a campaign's spend lands in. Of 155 campaigns, 46 have a known label and 109
+are scored. Within each platform's own channels, rules on names get 73.4% right and a small multilingual
+text-embedding model 67.9%; ignoring which platform a campaign runs on, the two fall to 18.3% and 10.1%. A
+baseline that reads no name, the platform prior only, always guesses the platform's most common channel. It gets the
+same 67.9%, with the same macro F1 (0.599) and the same 32.1% of the scored campaigns in the wrong channel, so the
+embeddings added nothing. Over all 155 campaigns, the rules and embeddings mappings put 23.9% and 22.6% in the wrong
+channel, and M5's TV iROAS moves from 3.97 with the true labels to 5.94 with the rules and 5.91 with the embeddings.
+
+A simulated reviewer gives the true label to every campaign the embedding model is unsure of, 61 of 109. Those 61
+are all the scored search and display campaigns, the only ones whose platform holds more than one channel, so a
+perfect reviewer labels every ambiguous case. That brings the mapping back to the true labels and M5 back to 5 of 7.
+The fit on the rules mapping broke the convergence rule too, on R-hat (1.015 and 1.011 in its two shape sets),
+and is likewise shown as it came out.
+:::
+
+::: {.rh-section}
+## 8. Responsible measurement
+
+* **Privacy.** Section 1 uses the raw journeys. Attribution is also scored after a clean-room release, where groups
+  with fewer than 50 journeys are suppressed and kept counts get Laplace noise at epsilon 1 and 0.1 (Dwork and
+  Roth, 2014); the app shows both. The threshold
+  of 50 was applied to journeys and to person-weeks, not to people as the design asked.
+* **Regions.** The panel published here is by UF and week. No person-level row is published, and the hidden
+  state is in neither the panel nor the app.
+* **Documentation.** The repository has a model card (Mitchell et al., 2019), a datasheet for the simulated data
+  (Gebru et al., 2021), a runbook for the weekly run and decision records for the main design choices.
+* **Monitoring.** The weekly run checks the forecast against its 80% and 95% intervals and alerts after three
+  weeks in a row outside, and every fit's convergence diagnostics are kept next to its results.
+:::
+
+::: {.rh-section}
+## 9. Real display data (Criteo)
+
+A short section uses a public real dataset, the Criteo Attribution Modeling for Bidding Dataset (Diemert et al.,
+2017, CC BY-NC-SA 4.0), for what simulated data cannot show. It is read in place; no row of it is in the
+repository.
+
+* **Counts come from the file, not its README.** The file has 16,468,027 impressions, 675 campaigns and 435,810
+  conversion ids; the README says 700 campaigns and 45K conversions.
+* **The fields.** No unclicked impression converts, the cost per order is set on every row (15,661,831 rows
+  without a conversion included), and the time since the last click equals the gap to the user's previous click
+  on the same campaign in 99.95% of the clicks that have one in the file.
+* **Propensity.** A ridge logistic model of P(conversion | click) on the 5,947,563 clicked rows, with campaigns
+  split 60/20/20 into fit, recalibration and test, has an AUC of 0.796 (0.753 to 0.834) on campaigns it never
+  saw. Its calibration slope is 1.33 raw and 1.06 after recalibration, with an intercept of 0.17 (-0.02 to
+  0.31).
+* **Credit within display.** None of the 101,730 complete journeys with two or more clicks spans more than one
+  campaign, so a credit rule cannot move conversions between campaigns here. The rules differ only in which
+  click, and how old a click, takes the credit: last click gives 43.0% of the credit to clicks under an hour
+  old, a 40/20/40 position rule 38.4%.
+* **Privacy.** Suppressing campaigns with fewer than 50 converting users drops 156 of 675 campaigns and 1.3% of
+  conversions. With Laplace noise the released counts keep a rank correlation of 0.9999 with the raw ones at
+  epsilon 1 and 0.993 at 0.1, and the top 20 campaigns stay the top 20. The noise protects one conversion, not
+  one user: converting users average 1.15 conversions per campaign, and 2.03 in the campaign with the
+  most.
+:::
+
+::: {.rh-section}
+## 10. How much the single world moves
+
+Every single-world number above comes from one world. A Monte Carlo study, designed as Morris et al. (2019)
+describe, draws new worlds in six scenarios and scores each against its own truth: a (base), b (spend planned
+from the sales forecast), c (high collinearity), d (heavy tracking loss and privacy noise), e (a response outside
+the models' shape) and f (a 5-UF advertiser over 2 years). Each world draws its geo tests again; its journeys
+have 200,000 people.
+
+* The fast methods have 100 worlds in a to c and 92 in d to f, cut to fit a 12 hour run.
+* The Bayesian part is thin. In scenario a, M5 and M6 have 4 worlds each and 3 of them broke the convergence
+  rule, so one is scored; M4 has the 2 worlds of a quick first run. In f, M5 has 8 worlds, 7 scored. Scenarios b
+  to e have no Bayesian world. These fits ran on an earlier version of the code, before seeded fits repeated bit
+  for bit.
+* The campaign mapping in every world is the true one, so the Monte Carlo does not measure the cost of names.
+* Scenario f has no geo tests: a 5-UF advertiser cannot run this design, and no smaller design was invented after
+  seeing the data.
+
+The single-world findings hold where the Monte Carlo can test them. Last click overstates brand search's share
+by 0.48 to 0.54 in every scenario. G4 covers T3's lift in 66% to 70% of worlds in a to e. M1's affiliate
+interval misses the truth in every world of five scenarios and in 83% of scenario c's.
+:::
+
+::: {.rh-section}
+## 11. The pilot that failed a criterion
+
+Before the full study, a pilot world with three channels was scored against four criteria written down before
+any estimate. The second asked that the synthetic control recover a social switch-off test and that M6 get
+social's iROAS within 25% of the truth in each world. It failed in all four pilot runs. In the first, with the
+same six UFs treated in every world, the synthetic control's bias was about half the true lift. With the UFs
+drawn per world it fell to 6% to 7% of the lift, with 19 of 20 intervals covering, but M6's mean error per world was
+47%, 41%, 68% and 69% in the four runs, against the 25% limit. The changes between runs (UFs drawn per world, the
+fixed grid of shapes, the experiment priors over each test's own UFs and weeks) carried into the full study; the
+criterion was not loosened. The study went on and reports the failure here as a finding: one noisy test does not
+pin a channel's iROAS in every world.
+:::
+
+::: {.rh-section}
+## 12. What exists and what this case adds
+
+Six recent studies were read in full. Heusch (2026a) builds a synthetic benchmark with endogenous spend and exact
+go-dark tests; Heusch (2026b) estimates response parameters from geo experiments; Chen and Lim (2026) show when
+predictive fit misleads model selection; Quintero and Lesaffre (2026) study how spending patterns and panel size
+drive ROI recovery; Orduz and De Rosa (2026) measure budget regret in the refit and spend loop; and Konitzer
+(2026) shows how attribution and MMM credit the channel that harvests demand. Each piece of this case exists in at
+least one of them.
+
+Not found in this search: a single study that, in one simulated world, scores attribution, geo-experiment
+analysis and MMM against the same estimands obtained by intervention, and adds calibration by experiments, regret
+in the budget decision and the value of information for choosing the next geo test. Konitzer (2026, Sec. 6),
+Orduz and De Rosa (2026) and Heusch (2026a, Sec. V and VI) come closest.
+:::
+
+::: {.rh-section}
+## A one-page memo to the media director
+
+In this simulated world, the memo would read as follows.
+
+1. Do not set budgets on last click. It gives brand search 53.8% of the credit for a channel that causes 0.6% of
+   incremental purchases, and its plan loses 9.21% of what the best plan earns.
+2. Plan on the calibrated model, and plan cautiously. M6's 20th percentile plan cut the regret from 9.60% to 5.92%
+   of the best plan's incremental sales, the best of the plans a team could compute.
+3. Treat each model's TV and brand search numbers as open questions. The two models disagree on TV by a factor of
+   three, and the calibrated one still overstates brand search twentyfold.
+4. Run the next tests on affiliates and social. They are the ones worth most, and in the world they cut the regret
+   by R$ 4.98 mi and R$ 5.65 mi. Size them to detect the expected effect; none of the 2024 tests had the power
+   to.
+5. Read the MMM's weekly forecast for its level, not its ranges: its 80% interval held half the weeks.
+:::
+
+::: {.rh-section}
+## Limits
+
+* Every single-world number comes from one world; the Monte Carlo measures how much they move, and its Bayesian
+  part is thin.
+* M6 misses brand search, and its TV interval stopped covering the truth after the last refit.
+* M4, M5 on marts without the fixes and M5 on the rules mapping broke the convergence rule in both stacked shape
+  sets and are shown as they came out, while the Monte Carlo scores only worlds whose fits pass it. In M5, M6 and
+  M5 on the platform prior only, one of the two sets broke it too, with under 0.1% of the stacking weight.
+* Affiliates enter M5 and M6 through their prior only: the data cannot separate their effect from demand, so their
+  average sales sit in the base.
+* M6's test cells stay in its likelihood while the experiment prior also informs them, so its intervals are
+  optimistic.
+* The geo tests are noisy, T3 by design, and the geo iROAS uses the spend changed as the data show it.
+* The privacy threshold was applied to journeys and person-weeks, not to people.
+* The PMC publishes furniture and appliance demand for only 12 UFs. The other 15 (AC, AL, AM, AP, MA, MS, MT, PA,
+  PB, PI, RN, RO, RR, SE, TO) use their total retail index rescaled to the national furniture and appliance
+  pattern, a proxy.
+* The pilot failed its second criterion in all four runs.
+* The world was built to have known traps. A method that does well here passed these traps, not every trap a real
+  retailer has.
+:::
+
+::: {.rh-section}
+## Applied to your business
+
+Any company that buys media in several channels faces the same split: the report that credits is not the
+measurement that decides. The same work applies to retail, banking, telecom, education and consumer brands: which
+channels cause sales, how the effect bends with spend, which geo test is worth running next and how much of what
+the dashboard says is demand, tracking or the pipeline. It starts with the
+<a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.
+:::
+
+::: {.rh-section}
+## Code
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/marketing-measurement-benchmark">github.com/rhozon/marketing-measurement-benchmark</a>
+</p>
+```
+
+With Python 3.12, R 4.4.1 and CmdStan 2.40.0 (generated data go to `$MIX_DATA`):
+
+```bash
+pip install -e ".[dev]"                                                 # in a virtual environment, with nevergrad installed too
+export MIX_DATA=~/data/marketing-measurement
+export MIX_PYTHON=$(python -c "import sys; print(sys.executable)")      # the interpreter R calls
+python -X utf8 -m scripts.truth --world world-v1 --reps 20 --jobs 6    # the truth, about 21 minutes
+python -X utf8 scripts/make_raw.py --world $MIX_DATA/world-v1/a/rep_0 --out $MIX_DATA/world-v1/a/raw
+python -X utf8 scripts/build_marts.py ...                               # careful and careless arms, see docs/runbook.md
+cd r
+Rscript -e "renv::restore()"
+Rscript -e 'targets::tar_config_set(store = file.path(Sys.getenv("MIX_DATA"), "targets", "case31"))'
+Rscript geo_analysis.R
+Rscript attribution.R
+Rscript classify.R                                                      # after scripts/embed_campaigns.py
+env -u MIX_DATA Rscript -e "targets::tar_make()"                        # MMM, forecast, budget: hours
+Rscript criteo.R                                                        # with the Criteo file under $MIX_DATA/criteo
+Rscript export_app.R --data-only
+```
+
+The suite has **289 tests**: 93 in Python (the anchors, the world, the truth, the raw layer and its defects, the
+Monte Carlo worlds, the DAG; one slow test runs apart), 183 in R with 1,203 expectations, and 13 in JavaScript that check the app against
+R's output. CI runs, on every push, the Python suite without its one slow test, the dbt build on a tiny world,
+the Airflow DAG import and the R suite with its slow tests at 3 reps.
+:::
+
+::: {.rh-section}
+## References
+
+- Abadie, A., Diamond, A. and Hainmueller, J. (2010). Synthetic control methods for comparative case studies. *Journal of the American Statistical Association*. [doi:10.1198/jasa.2009.ap08746](https://doi.org/10.1198/jasa.2009.ap08746)
+- Ades, A. E., Lu, G. and Claxton, K. (2004). Expected value of sample information calculations in medical decision modeling. *Medical Decision Making*. [doi:10.1177/0272989X04263162](https://doi.org/10.1177/0272989X04263162)
+- Anderl, E., Becker, I., von Wangenheim, F. and Schumann, J. H. (2016). Mapping the customer journey: lessons learned from graph-based online attribution modeling. *International Journal of Research in Marketing*. [doi:10.1016/j.ijresmar.2016.03.001](https://doi.org/10.1016/j.ijresmar.2016.03.001)
+- Ben-Michael, E., Feller, A. and Rothstein, J. (2021). The augmented synthetic control method. *Journal of the American Statistical Association*. [doi:10.1080/01621459.2021.1929245](https://doi.org/10.1080/01621459.2021.1929245)
+- Blake, T., Nosko, C. and Tadelis, S. (2015). Consumer heterogeneity and paid search effectiveness: a large-scale field experiment. *Econometrica*. [doi:10.3982/ECTA12423](https://doi.org/10.3982/ECTA12423)
+- Chen, A., Chan, D., Perry, M., Jin, Y., Sun, Y., Wang, Y. and Koehler, J. (2018). Bias correction for paid search in media mix modeling. [arXiv:1807.03292](https://arxiv.org/abs/1807.03292)
+- Chen, H. and Lim, A. (2026). When predictive fit misleads: selecting marketing mix models using experimental RoAS benchmarks. [arXiv:2611.06111](https://arxiv.org/abs/2611.06111)
+- Dew, R., Padilla, N. and Shchetkina, A. (2024). Your MMM is broken: identification of nonlinear and time-varying effects in marketing mix models. *SSRN*. [doi:10.2139/ssrn.4928268](https://doi.org/10.2139/ssrn.4928268)
+- Diemert, E., Meynet, J., Galland, P. and Lefortier, D. (2017). Attribution modeling increases efficiency of bidding in display advertising. *ADKDD 2017*. [doi:10.1145/3124749.3124752](https://doi.org/10.1145/3124749.3124752)
+- Dwork, C. and Roth, A. (2014). The algorithmic foundations of differential privacy. *Foundations and Trends in Theoretical Computer Science*. [doi:10.1561/0400000042](https://doi.org/10.1561/0400000042)
+- Gebru, T. et al. (2021). Datasheets for datasets. *Communications of the ACM*. [doi:10.1145/3458723](https://doi.org/10.1145/3458723)
+- Gordon, B. R., Moakler, R. and Zettelmeyer, F. (2023). Close enough? A large-scale exploration of non-experimental approaches to advertising measurement. *Marketing Science*. [doi:10.1287/mksc.2022.1413](https://doi.org/10.1287/mksc.2022.1413)
+- Heusch, N. (2026a). A synthetic benchmark dataset with endogenous marketing spend for validating marketing mix models. [arXiv:2608.21130](https://arxiv.org/abs/2608.21130)
+- Heusch, N. (2026b). Structural estimation of marketing mix model parameters from geo-experiments. [arXiv:2608.21128](https://arxiv.org/abs/2608.21128)
+- Johnson, G. A., Lewis, R. A. and Nubbemeyer, E. I. (2017). Ghost ads: improving the economics of measuring online ad effectiveness. *Journal of Marketing Research*. [doi:10.1509/jmr.15.0297](https://doi.org/10.1509/jmr.15.0297)
+- Konitzer, T. B. (2026). Media measurement and the assisted own goal: attribution, marketing-mix models, and individual-level incrementality. [arXiv:2607.09608](https://arxiv.org/abs/2607.09608)
+- Lewis, R. A. and Rao, J. M. (2015). The unfavorable economics of measuring the returns to advertising. *The Quarterly Journal of Economics*. [doi:10.1093/qje/qjv023](https://doi.org/10.1093/qje/qjv023)
+- Mitchell, M. et al. (2019). Model cards for model reporting. *FAT\* 2019*. [doi:10.1145/3287560.3287596](https://doi.org/10.1145/3287560.3287596)
+- Modrák, M. et al. (2025). Simulation-based calibration checking for Bayesian computation: the choice of test quantities shapes sensitivity. *Bayesian Analysis*. [doi:10.1214/23-BA1404](https://doi.org/10.1214/23-BA1404)
+- Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. *Statistics in Medicine*. [doi:10.1002/sim.8086](https://doi.org/10.1002/sim.8086)
+- Orduz, J. C. and De Rosa, R. (2026). Earning and learning in marketing mix models: how budget decisions shape what your model can learn, and what a small exploration budget buys. [arXiv:2612.13736](https://arxiv.org/abs/2612.13736)
+- Quintero, A. and Lesaffre, E. (2026). Spending patterns, panel size, and ROI recovery in Bayesian marketing mix models: a simulation study. [arXiv:2612.22312](https://arxiv.org/abs/2612.22312)
+- Sethuraman, R., Tellis, G. J. and Briesch, R. A. (2011). How well does advertising work? Generalizations from meta-analysis of brand advertising elasticities. *Journal of Marketing Research*. [doi:10.1509/jmkr.48.3.457](https://doi.org/10.1509/jmkr.48.3.457)
+- Shapiro, B. T., Hitsch, G. J. and Tuchman, A. E. (2021). TV advertising effectiveness and profitability: generalizable results from 288 brands. *Econometrica*. [doi:10.3982/ECTA17674](https://doi.org/10.3982/ECTA17674)
+- Talts, S., Betancourt, M., Simpson, D., Vehtari, A. and Gelman, A. (2018). Validating Bayesian inference algorithms with simulation-based calibration. [arXiv:1804.06788](https://arxiv.org/abs/1804.06788)
+- Vehtari, A., Gelman, A. and Gabry, J. (2017). Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. *Statistics and Computing*. [doi:10.1007/s11222-016-9696-4](https://doi.org/10.1007/s11222-016-9696-4)
+:::
