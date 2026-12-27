@@ -10,7 +10,7 @@ toc: false
 # Which Channel Really Sells?
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic control · Marketing mix models · Stan · Calibration by experiments · Budget regret · Value of information · Differential privacy · dbt · Simulation study · R · Python · JavaScript · 338 tests
+Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic control · Marketing mix models · Stan · Calibration by experiments · Budget regret · Value of information · Differential privacy · dbt · Simulation study · R · Python · JavaScript · 339 tests
 </p>
 :::
 
@@ -473,8 +473,8 @@ Rscript criteo.R                                                        # with t
 Rscript export_app.R --data-only
 ```
 
-The suite has **338 tests**: 110 in Python (the anchors, the world, the truth, the raw layer and its defects, the
-Monte Carlo worlds, the DAG; one slow test runs apart), 211 in R with 1,348 expectations, and 17 in JavaScript that check the app against
+The suite has **339 tests**: 110 in Python (the anchors, the world, the truth, the raw layer and its defects, the
+Monte Carlo worlds, the DAG; one slow test runs apart), 212 in R with 1,349 expectations, and 17 in JavaScript that check the app against
 R's output. CI runs, on every push, the Python suite without its one slow test, the dbt build on a tiny world,
 the Airflow DAG import and the R suite with its slow tests at 3 reps.
 :::

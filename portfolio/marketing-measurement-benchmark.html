@@ -225,7 +225,7 @@ Case Study 31 · December 2026
 <section id="which-channel-really-sells" class="level1">
 <h1>Which Channel Really Sells?</h1>
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic control · Marketing mix models · Stan · Calibration by experiments · Budget regret · Value of information · Differential privacy · dbt · Simulation study · R · Python · JavaScript · 338 tests
+Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic control · Marketing mix models · Stan · Calibration by experiments · Budget regret · Value of information · Differential privacy · dbt · Simulation study · R · Python · JavaScript · 339 tests
 </p>
 </section>
 </div>
@@ -671,7 +671,7 @@ Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">env</span> <span class="at">-u</span> MIX_DATA Rscript <span class="at">-e</span> <span class="st">"targets::tar_make()"</span>                        <span class="co"># MMM, forecast, budget: hours</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> criteo.R                                                        <span class="co"># with the Criteo file under $MIX_DATA/criteo</span></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> export_app.R <span class="at">--data-only</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The suite has <strong>338 tests</strong>: 110 in Python (the anchors, the world, the truth, the raw layer and its defects, the Monte Carlo worlds, the DAG; one slow test runs apart), 211 in R with 1,348 expectations, and 17 in JavaScript that check the app against R’s output. CI runs, on every push, the Python suite without its one slow test, the dbt build on a tiny world, the Airflow DAG import and the R suite with its slow tests at 3 reps.</p>
+<p>The suite has <strong>339 tests</strong>: 110 in Python (the anchors, the world, the truth, the raw layer and its defects, the Monte Carlo worlds, the DAG; one slow test runs apart), 212 in R with 1,349 expectations, and 17 in JavaScript that check the app against R’s output. CI runs, on every push, the Python suite without its one slow test, the dbt build on a tiny world, the Airflow DAG import and the R suite with its slow tests at 3 reps.</p>
 </section>
 <section id="references" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="references">References</h2>

@@ -11,7 +11,7 @@ lang: pt-BR
 # Qual canal vende de verdade?
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Mensuração de marketing · Atribuição multitoque · Experimentos geográficos · Controle sintético · Modelos de mix de marketing · Stan · Calibração por experimento · Arrependimento da verba · Valor da informação · Privacidade diferencial · dbt · Estudo de simulação · R · Python · JavaScript · 338 testes
+Mensuração de marketing · Atribuição multitoque · Experimentos geográficos · Controle sintético · Modelos de mix de marketing · Stan · Calibração por experimento · Arrependimento da verba · Valor da informação · Privacidade diferencial · dbt · Estudo de simulação · R · Python · JavaScript · 339 testes
 </p>
 :::
 
@@ -480,8 +480,8 @@ Rscript criteo.R                                                        # com o 
 Rscript export_app.R --data-only
 ```
 
-A suíte tem **338 testes**: 110 em Python (as âncoras, o mundo, a verdade, a camada bruta e seus defeitos, os mundos
-do Monte Carlo, a DAG; um teste lento roda à parte), 211 em R com 1.348 expectativas, e 17 em JavaScript, que conferem o app contra a saída do R.
+A suíte tem **339 testes**: 110 em Python (as âncoras, o mundo, a verdade, a camada bruta e seus defeitos, os mundos
+do Monte Carlo, a DAG; um teste lento roda à parte), 212 em R com 1.349 expectativas, e 17 em JavaScript, que conferem o app contra a saída do R.
 A integração contínua roda, a cada push, a suíte Python sem o único teste lento, o build do dbt num mundo pequeno, a
 importação da DAG do Airflow e a suíte R com os testes lentos em 3 réplicas.
 :::

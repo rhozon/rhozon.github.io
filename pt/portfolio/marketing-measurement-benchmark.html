@@ -225,7 +225,7 @@ Estudo de Caso 31 · Dezembro de 2026
 <section id="qual-canal-vende-de-verdade" class="level1">
 <h1>Qual canal vende de verdade?</h1>
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Mensuração de marketing · Atribuição multitoque · Experimentos geográficos · Controle sintético · Modelos de mix de marketing · Stan · Calibração por experimento · Arrependimento da verba · Valor da informação · Privacidade diferencial · dbt · Estudo de simulação · R · Python · JavaScript · 338 testes
+Mensuração de marketing · Atribuição multitoque · Experimentos geográficos · Controle sintético · Modelos de mix de marketing · Stan · Calibração por experimento · Arrependimento da verba · Valor da informação · Privacidade diferencial · dbt · Estudo de simulação · R · Python · JavaScript · 339 testes
 </p>
 </section>
 </div>
@@ -671,7 +671,7 @@ Mensuração de marketing · Atribuição multitoque · Experimentos geográfico
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">env</span> <span class="at">-u</span> MIX_DATA Rscript <span class="at">-e</span> <span class="st">"targets::tar_make()"</span>                        <span class="co"># MMM, previsão, verba: horas</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> criteo.R                                                        <span class="co"># com o arquivo da Criteo em $MIX_DATA/criteo</span></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> export_app.R <span class="at">--data-only</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
-<p>A suíte tem <strong>338 testes</strong>: 110 em Python (as âncoras, o mundo, a verdade, a camada bruta e seus defeitos, os mundos do Monte Carlo, a DAG; um teste lento roda à parte), 211 em R com 1.348 expectativas, e 17 em JavaScript, que conferem o app contra a saída do R. A integração contínua roda, a cada push, a suíte Python sem o único teste lento, o build do dbt num mundo pequeno, a importação da DAG do Airflow e a suíte R com os testes lentos em 3 réplicas.</p>
+<p>A suíte tem <strong>339 testes</strong>: 110 em Python (as âncoras, o mundo, a verdade, a camada bruta e seus defeitos, os mundos do Monte Carlo, a DAG; um teste lento roda à parte), 212 em R com 1.349 expectativas, e 17 em JavaScript, que conferem o app contra a saída do R. A integração contínua roda, a cada push, a suíte Python sem o único teste lento, o build do dbt num mundo pequeno, a importação da DAG do Airflow e a suíte R com os testes lentos em 3 réplicas.</p>
 </section>
 <section id="referências" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="referências">Referências</h2>
