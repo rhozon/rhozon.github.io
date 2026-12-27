@@ -228,7 +228,7 @@ Case Study 32 · December 2026
 Lead and account scoring from model to incremental pipeline, in production and monitored
 </p>
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdout · Feedback loop · Delayed-label monitoring · Confidence sequences · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 189 tests
+Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdout · Feedback loop · Delayed-label monitoring · Confidence sequences · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 192 tests
 </p>
 </section>
 </div>
@@ -307,10 +307,10 @@ Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdo
 <h2 class="anchored" data-anchor-id="try-it">Try it</h2>
 <p>The app runs on the same results as this page. The funnel by source and stage; this week’s sales queue with each account’s score, estimated and true effect of a call and the reasons; routing rules under any capacity and exploration share; the monitoring timeline of 2024 and 2025 with each monitor’s state and each retrain decision; and a holdout planner.</p>
 <link rel="stylesheet" href="../assets/case32/sim.css?v=1">
-<div id="lsm-app" data-src="../assets/case32/data.json?v=2"></div>
+<div id="lsm-app" data-src="../assets/case32/data.json?v=3"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../assets/case32/core.js?v=1"></script>
-<script src="../assets/case32/sim.js?v=2"></script>
+<script src="../assets/case32/sim.js?v=3"></script>
 </section>
 <section id="funnel-and-matching" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="funnel-and-matching">3. Funnel and matching</h2>
@@ -589,8 +589,8 @@ Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdo
 <td>GitHub Actions</td>
 </tr>
 <tr class="odd">
-<td>Kubeflow pipeline</td>
-<td><strong>compiled, not executed</strong> (no Kubeflow cluster ran it)</td>
+<td>Kubeflow pipeline, on Kubeflow Pipelines 2.18.3 (kind) with a tiny world</td>
+<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/52139117828">run</a>): two runs succeeded, one with no alarm (the retrain was skipped) and one with the retrain asked by hand, whose challenger the gate rejected</td>
 </tr>
 <tr class="even">
 <td>Docker image on Kubernetes (kind) with 2 replicas and an autoscaler</td>
@@ -862,7 +862,7 @@ Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdo
 <li>The monitoring study ran 100 worlds of 2,000 accounts, where the per-sector test has little power; M5 is reported as designed, not changed after its prediction failed. A diagnostic run after the result on 10 worlds showed it had no room to ring at this size; larger streams are not tested here.</li>
 <li>The daily queue keeps no memory between runs: the simulator’s 13-week cool-down after a call and 26-week lock of a holdout account need a CRM field in a real deployment.</li>
 <li>Bank Marketing has no random contact, so no uplift is estimated on it.</li>
-<li>Kubernetes ran on kind inside CI, not on a cloud cluster; Kubeflow was compiled, not executed.</li>
+<li>Kubernetes and Kubeflow ran on kind inside CI, not on a cloud cluster; the Kubeflow runs used a tiny world, and their retrain was asked by hand, not by an alarm.</li>
 </ul>
 </section>
 <section id="what-the-truth-holds" class="level2 rh-section">
@@ -891,7 +891,7 @@ Lead scoring · Account scoring · Censored labels · Uplift · Randomized holdo
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_bank                                   <span class="co"># about 6 min</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.export_app</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-m</span> <span class="st">"not slow"</span> <span class="kw">&amp;&amp;</span> <span class="ex">pytest</span> <span class="at">-m</span> slow</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The suite has <strong>189 tests</strong>: the generator against its configured rates, the truth by intervention, leakage of hidden state, as-of features, the estimators on small worlds, the monitors, the API, the CLI against the API, and the app’s JavaScript against Python. Every number on this page is filled from the repository’s <code>results/</code>.</p>
+<p>The suite has <strong>192 tests</strong>: the generator against its configured rates, the truth by intervention, leakage of hidden state, as-of features, the estimators on small worlds, the monitors, the API, the CLI against the API, and the app’s JavaScript against Python. Every number on this page is filled from the repository’s <code>results/</code>.</p>
 </section>
 <section id="references" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="references">References</h2>

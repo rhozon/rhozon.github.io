@@ -228,7 +228,7 @@ Estudo de Caso 32 · Dezembro de 2026
 Pontuação de leads e contas, do modelo ao pipeline incremental, em produção e monitorada
 </p>
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout aleatório · Ciclo de realimentação · Monitoramento com rótulo atrasado · Sequências de confiança · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 189 testes
+Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout aleatório · Ciclo de realimentação · Monitoramento com rótulo atrasado · Sequências de confiança · dbt · MLflow · Airflow · FastAPI · Docker · Kubernetes · Python · SQL · JavaScript · 192 testes
 </p>
 </section>
 </div>
@@ -307,10 +307,10 @@ Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout alea
 <h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
 <p>O app roda sobre os mesmos resultados desta página. O funil por origem e etapa; a fila de vendas da semana com a nota de cada conta, o efeito estimado e o verdadeiro da ligação e os motivos; regras de distribuição sob qualquer capacidade e fração de exploração; a linha do tempo do monitoramento em 2024 e 2025, com o estado de cada monitor e cada decisão de retreino; e um planejador de holdout.</p>
 <link rel="stylesheet" href="../../assets/case32/sim.css?v=1">
-<div id="lsm-app" data-src="../../assets/case32/data.json?v=2"></div>
+<div id="lsm-app" data-src="../../assets/case32/data.json?v=3"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../../assets/case32/core.js?v=1"></script>
-<script src="../../assets/case32/sim.js?v=2"></script>
+<script src="../../assets/case32/sim.js?v=3"></script>
 </section>
 <section id="funil-e-pareamento" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="funil-e-pareamento">3. Funil e pareamento</h2>
@@ -589,8 +589,8 @@ Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout alea
 <td>GitHub Actions</td>
 </tr>
 <tr class="odd">
-<td>Pipeline do Kubeflow</td>
-<td><strong>compilado, não executado</strong> (nenhum cluster Kubeflow o rodou)</td>
+<td>Pipeline do Kubeflow, no Kubeflow Pipelines 2.18.3 (kind) com um mundo pequeno</td>
+<td>GitHub Actions (<a href="https://github.com/rhozon/b2b-lead-scoring-mlops/actions/runs/52139117828">execução</a>): duas execuções concluídas, uma sem alarme (o retreino foi pulado) e uma com o retreino pedido à mão, cujo desafiante o portão rejeitou</td>
 </tr>
 <tr class="even">
 <td>Imagem Docker no Kubernetes (kind) com 2 réplicas e autoescala</td>
@@ -865,7 +865,7 @@ Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout alea
 <li>O estudo de monitoramento rodou 100 mundos de 2.000 contas, onde o teste por setor tem pouco poder; o M5 aparece como foi desenhado, sem mudança depois que sua previsão falhou. Um diagnóstico rodado depois do resultado em 10 mundos mostrou que ele não tinha espaço para tocar neste tamanho; fluxos maiores não foram testados aqui.</li>
 <li>A fila diária não guarda memória entre rodadas: o intervalo de 13 semanas depois de uma ligação e a trava de 26 semanas de uma conta do holdout, que o simulador aplica, pedem um campo no CRM numa implantação real.</li>
 <li>A Bank Marketing não tem contato ao acaso, então nenhum uplift é estimado nela.</li>
-<li>O Kubernetes rodou no kind dentro do CI, não num cluster de nuvem; o Kubeflow foi compilado, não executado.</li>
+<li>O Kubernetes e o Kubeflow rodaram no kind dentro do CI, não num cluster de nuvem; as execuções do Kubeflow usaram um mundo pequeno, e o retreino nelas foi pedido à mão, não por um alarme.</li>
 </ul>
 </section>
 <section id="o-que-a-verdade-guarda" class="level2 rh-section">
@@ -894,7 +894,7 @@ Lead scoring · Account scoring · Rótulos censurados · Uplift · Holdout alea
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_bank                                   <span class="co"># cerca de 6 min</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.export_app</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-m</span> <span class="st">"not slow"</span> <span class="kw">&amp;&amp;</span> <span class="ex">pytest</span> <span class="at">-m</span> slow</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
-<p>A suíte tem <strong>189 testes</strong>: o gerador contra as taxas configuradas, a verdade por intervenção, vazamento de estado oculto, variáveis na data de corte, os estimadores em mundos pequenos, os monitores, a API, a linha de comando contra a API e o JavaScript do app contra o Python. Todo número desta página sai da pasta <code>results/</code> do repositório.</p>
+<p>A suíte tem <strong>192 testes</strong>: o gerador contra as taxas configuradas, a verdade por intervenção, vazamento de estado oculto, variáveis na data de corte, os estimadores em mundos pequenos, os monitores, a API, a linha de comando contra a API e o JavaScript do app contra o Python. Todo número desta página sai da pasta <code>results/</code> do repositório.</p>
 </section>
 <section id="referências" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="referências">Referências</h2>
