@@ -10,7 +10,7 @@ toc: false
 # Which Channel Really Sells?
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic control · Marketing mix models · Stan · Calibration by experiments · Budget regret · Value of information · Differential privacy · dbt · Simulation study · R · Python · JavaScript · 289 tests
+Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic control · Marketing mix models · Stan · Calibration by experiments · Budget regret · Value of information · Differential privacy · dbt · Simulation study · R · Python · JavaScript · 338 tests
 </p>
 :::
 
@@ -76,11 +76,11 @@ loss and privacy noise into the attribution, switch the data cleaning off, and s
 Monte Carlo scenario.
 
 ```{=html}
-<link rel="stylesheet" href="../assets/case31/sim.css?v=1">
-<div id="mmb-app" data-src="../assets/case31/data.json?v=1"></div>
+<link rel="stylesheet" href="../assets/case31/sim.css?v=2">
+<div id="mmb-app" data-src="../assets/case31/data.json?v=2"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../assets/case31/core.js?v=1"></script>
-<script src="../assets/case31/sim.js?v=1"></script>
+<script src="../assets/case31/sim.js?v=2"></script>
 ```
 
 <a href="../assets/case31/sample-52w.csv" download>Download the observed 2024 panel (CSV)</a>: 27 UFs by 52
@@ -473,8 +473,8 @@ Rscript criteo.R                                                        # with t
 Rscript export_app.R --data-only
 ```
 
-The suite has **289 tests**: 93 in Python (the anchors, the world, the truth, the raw layer and its defects, the
-Monte Carlo worlds, the DAG; one slow test runs apart), 183 in R with 1,203 expectations, and 13 in JavaScript that check the app against
+The suite has **338 tests**: 110 in Python (the anchors, the world, the truth, the raw layer and its defects, the
+Monte Carlo worlds, the DAG; one slow test runs apart), 211 in R with 1,348 expectations, and 17 in JavaScript that check the app against
 R's output. CI runs, on every push, the Python suite without its one slow test, the dbt build on a tiny world,
 the Airflow DAG import and the R suite with its slow tests at 3 reps.
 :::

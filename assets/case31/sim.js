@@ -13,6 +13,8 @@
     cur: '#94a3b8', plan: '#1d5fb0', ok: '#00785a', bad: '#c2410c',
     region: { N: '#0f766e', NE: '#b45309', CO: '#7c3aed', SE: '#1d5fb0', S: '#be123c' } };
 
+  // mcScen, the notes by scenario, states facts of the committed Monte Carlo run (time limit, replication
+  // counts): review it after a new run; tests/js/page.test.js checks it against results/mc.
   var T = PT ? {
     loading: 'Carregando...', failed: 'Não foi possível carregar os dados. Recarregue a página para tentar de novo.',
     tabs: ['Planejador', 'Canais', 'Teste geográfico', 'Atribuição', 'Qualidade', 'Métodos', 'Baixar dados'],
@@ -294,7 +296,7 @@
     ctls.appendChild(ctl(T.model, mS)); ctls.appendChild(ctl(T.objective, oS)); ctls.appendChild(ctl(T.totalMode, tS));
     pane.appendChild(ctls);
     var btns = el('div', 'mmb-btns');
-    var opt = el('button', 'main', esc(T.optimize)); btns.appendChild(opt);
+    var opt = el('button', 'mmb-main', esc(T.optimize)); btns.appendChild(opt);
     var rst = el('button', null, esc(T.reset)); btns.appendChild(rst);
     pane.appendChild(btns);
     var mk = el('div', 'mmb-btns'); mk.appendChild(el('span', 'mmb-lab', esc(T.marked)));
@@ -469,14 +471,15 @@
   function geoTab(D, pane) {
     var G = D.geo, chans = D.channels, tiles = rows(D.tiles), grid = G.grid;
     var ir = rows(D.channel_view.iroas);
-    function m6(c) { var r = ir.filter(function (x) { return x.method === 'M6' && x.horizon === 'total' && x.channel === c; })[0]; return r ? r.value : 0; }
+    function m6(c) { var r = ir.filter(function (x) { return x.method === 'M6' && x.horizon === 'total' && x.channel === c; })[0]; return r ? r.value : null; }
+    function expText(v) { return v === null ? '' : Number(v.toFixed(2)); }   // blank when M6 has no estimate
     var st = { ch: 'tv', weeks: 6, kind: 'off', up: 50, exp: m6('tv'), sel: {} };
     var ctls = el('div', 'mmb-ctls');
     var cS = select(chans.map(function (c) { return [c, T.ch[c]]; }), st.ch);
     var wS = select([4, 6, 8, 10].map(function (w) { return [w, String(w)]; }), st.weeks);
     var kS = select([['off', T.tests.off], ['up', T.tests.up]], st.kind);
     var uI = el('input'); uI.type = 'number'; uI.min = 10; uI.max = 200; uI.step = 10; uI.value = st.up;
-    var eI = el('input'); eI.type = 'number'; eI.step = 0.1; eI.value = Number(st.exp.toFixed(2));
+    var eI = el('input'); eI.type = 'number'; eI.step = 0.1; eI.value = expText(st.exp);
     [[T.channel, cS], [T.weeks, wS], [T.test, kS], [T.upBy, uI], [T.expected, eI]].forEach(function (c) { ctls.appendChild(ctl(c[0], c[1])); });
     pane.appendChild(ctls);
     var btns = el('div', 'mmb-btns');
@@ -485,7 +488,7 @@
       b.onclick = function () {
         st.ch = t.channel; st.weeks = t.weeks; st.kind = t.scale === 0 ? 'off' : 'up'; st.up = Math.round(Math.abs(t.scale - 1) * 100);
         st.exp = m6(t.channel); st.sel = {}; [].concat(t.treat).forEach(function (u) { st.sel[u] = true; });
-        cS.value = st.ch; wS.value = st.weeks; kS.value = st.kind; uI.value = st.up; eI.value = Number(st.exp.toFixed(2)); draw();
+        cS.value = st.ch; wS.value = st.weeks; kS.value = st.kind; uI.value = st.up; eI.value = expText(st.exp); draw();
       };
       btns.appendChild(b);
     });
@@ -521,7 +524,7 @@
     note(pane, T.scNote);
     function draw() {
       var n = Object.keys(st.sel).length;
-      tiles.forEach(function (t) { tbtn[t.uf].classList.toggle('on', !!st.sel[t.uf]); tbtn[t.uf].style.background = st.sel[t.uf] ? COL.region[t.region] : ''; });
+      tiles.forEach(function (t) { tbtn[t.uf].classList.toggle('mmb-on', !!st.sel[t.uf]); tbtn[t.uf].style.background = st.sel[t.uf] ? COL.region[t.region] : ''; });
       uI.disabled = st.kind !== 'up';
       right.innerHTML = '';
       var i = -1;
@@ -529,11 +532,11 @@
       if (i < 0) { right.appendChild(cards([[T.gCards[0], nf(n)]])); right.appendChild(el('p', 'mmb-note', esc(T.outside))); return; }
       var scale = st.kind === 'off' ? 0 : 1 + st.up / 100, f = Math.abs(1 - scale);
       var sd = grid.null_sd_iroas[st.ch][i] / f, removed = grid.spend_removed[st.ch][i] * f;
-      right.appendChild(cards([[T.gCards[0], nf(n)], [T.gCards[1], nf(sd, 2)], [T.gCards[2], pct(K.power(st.exp, sd, G.alpha))],
-        [T.gCards[3], nf(K.mde(sd, G.target_power, G.alpha), 2)], [T.gCards[4], money(st.exp * removed, 2)]]));
+      right.appendChild(cards([[T.gCards[0], nf(n)], [T.gCards[1], nf(sd, 2)], [T.gCards[2], pct(st.exp === null ? null : K.power(st.exp, sd, G.alpha))],
+        [T.gCards[3], nf(K.mde(sd, G.target_power, G.alpha), 2)], [T.gCards[4], money(st.exp === null ? null : st.exp * removed, 2)]]));
       if (st.ch === 'tv') right.appendChild(el('p', 'mmb-note', esc(tvText)));
     }
-    cS.onchange = function () { st.ch = cS.value; st.exp = m6(st.ch); eI.value = Number(st.exp.toFixed(2)); draw(); };
+    cS.onchange = function () { st.ch = cS.value; st.exp = m6(st.ch); eI.value = expText(st.exp); draw(); };
     wS.onchange = function () { st.weeks = +wS.value; draw(); };
     kS.onchange = function () { st.kind = kS.value; draw(); };
     uI.oninput = function () { var v = +uI.value; if (isFinite(v) && v > 0) { st.up = v; draw(); } };
@@ -668,11 +671,11 @@
     var tabs = el('div', 'mmb-tabs'), panes = [], bodies = [plannerTab, channelsTab, geoTab, attributionTab, qualityTab, methodsTab, downloadTab];
     root.appendChild(tabs);
     T.tabs.forEach(function (name, i) {
-      var b = el('button', i === 0 ? 'on' : null, esc(name)); tabs.appendChild(b);
+      var b = el('button', i === 0 ? 'mmb-on' : null, esc(name)); tabs.appendChild(b);
       var p = el('div', 'mmb-pane'); p.style.display = i === 0 ? '' : 'none'; root.appendChild(p); panes.push(p);
       var built = false;
       function show() {
-        Array.prototype.forEach.call(tabs.children, function (x) { x.classList.remove('on'); }); b.classList.add('on');
+        Array.prototype.forEach.call(tabs.children, function (x) { x.classList.remove('mmb-on'); }); b.classList.add('mmb-on');
         panes.forEach(function (x) { x.style.display = 'none'; }); p.style.display = '';
         if (!built) { bodies[i](D, p); built = true; }
       }

@@ -11,7 +11,7 @@ lang: pt-BR
 # Qual canal vende de verdade?
 
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Mensuração de marketing · Atribuição multitoque · Experimentos geográficos · Controle sintético · Modelos de mix de marketing · Stan · Calibração por experimento · Arrependimento da verba · Valor da informação · Privacidade diferencial · dbt · Estudo de simulação · R · Python · JavaScript · 289 testes
+Mensuração de marketing · Atribuição multitoque · Experimentos geográficos · Controle sintético · Modelos de mix de marketing · Stan · Calibração por experimento · Arrependimento da verba · Valor da informação · Privacidade diferencial · dbt · Estudo de simulação · R · Python · JavaScript · 338 testes
 </p>
 :::
 
@@ -77,11 +77,11 @@ UFs, empurram perda de rastreio e ruído de privacidade para dentro da atribuiç
 mostram viés e cobertura por cenário do Monte Carlo.
 
 ```{=html}
-<link rel="stylesheet" href="../../assets/case31/sim.css?v=1">
-<div id="mmb-app" data-src="../../assets/case31/data.json?v=1"></div>
+<link rel="stylesheet" href="../../assets/case31/sim.css?v=2">
+<div id="mmb-app" data-src="../../assets/case31/data.json?v=2"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../../assets/case31/core.js?v=1"></script>
-<script src="../../assets/case31/sim.js?v=1"></script>
+<script src="../../assets/case31/sim.js?v=2"></script>
 ```
 
 <a href="../../assets/case31/sample-52w.csv" download>Baixe o painel observado de 2024 (CSV)</a>: 27 UFs por 52
@@ -480,8 +480,8 @@ Rscript criteo.R                                                        # com o 
 Rscript export_app.R --data-only
 ```
 
-A suíte tem **289 testes**: 93 em Python (as âncoras, o mundo, a verdade, a camada bruta e seus defeitos, os mundos
-do Monte Carlo, a DAG; um teste lento roda à parte), 183 em R com 1.203 expectativas, e 13 em JavaScript, que conferem o app contra a saída do R.
+A suíte tem **338 testes**: 110 em Python (as âncoras, o mundo, a verdade, a camada bruta e seus defeitos, os mundos
+do Monte Carlo, a DAG; um teste lento roda à parte), 211 em R com 1.348 expectativas, e 17 em JavaScript, que conferem o app contra a saída do R.
 A integração contínua roda, a cada push, a suíte Python sem o único teste lento, o build do dbt num mundo pequeno, a
 importação da DAG do Airflow e a suíte R com os testes lentos em 3 réplicas.
 :::

@@ -2,7 +2,7 @@
 #mmb-app .mmb-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1rem; }
 #mmb-app .mmb-tabs button { font: 500 .85rem 'Source Sans 3', sans-serif; padding: .45rem .8rem; border: 1px solid #1d5fb0;
   background: transparent; color: #1d5fb0; border-radius: 999px; cursor: pointer; }
-#mmb-app .mmb-tabs button.on { background: #1d5fb0; color: #fff; }
+#mmb-app .mmb-tabs button.mmb-on { background: #1d5fb0; color: #fff; }
 #mmb-app .mmb-ctls, #mmb-app .mmb-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem 1rem; margin-bottom: .8rem; }
 #mmb-app .mmb-ctl { display: flex; flex-direction: column; font-size: .82rem; gap: .2rem; min-width: 0; }
 #mmb-app .mmb-ctl span { font-weight: 600; }
@@ -11,7 +11,7 @@
 #mmb-app .mmb-btns { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .8rem; align-items: center; }
 #mmb-app .mmb-btns button { font: 500 .85rem 'Source Sans 3', sans-serif; padding: .4rem .8rem; border: 1px solid #475569;
   background: transparent; color: inherit; border-radius: 6px; cursor: pointer; }
-#mmb-app .mmb-btns button.main { background: #1d5fb0; border-color: #1d5fb0; color: #fff; }
+#mmb-app .mmb-btns button.mmb-main { background: #1d5fb0; border-color: #1d5fb0; color: #fff; }
 #mmb-app .mmb-btns button:disabled { opacity: .5; cursor: wait; }
 #mmb-app .mmb-lab { font-size: .82rem; font-weight: 600; margin-right: .2rem; }
 #mmb-app .mmb-check { display: flex; align-items: center; gap: .35rem; font-size: .85rem; margin: .2rem 0 .5rem; }
@@ -35,7 +35,7 @@
 #mmb-app .mmb-tiles { display: grid; gap: 4px; max-width: 360px; }
 #mmb-app .mmb-tile { aspect-ratio: 1 / 1; min-width: 0; font: 600 .75rem 'IBM Plex Mono', monospace; border: 2px solid #94a3b8;
   border-radius: 6px; background: transparent; color: inherit; cursor: pointer; padding: 0; }
-#mmb-app .mmb-tile.on { color: #fff; }
+#mmb-app .mmb-tile.mmb-on { color: #fff; }
 #mmb-app .mmb-list { font-size: .85rem; line-height: 1.45; padding-left: 1.2rem; margin: .2rem 0 .8rem; }
 #mmb-app .mmb-dl { display: inline-block; margin: .6rem 0; font-weight: 600; }
 @media (max-width: 760px) {

@@ -225,7 +225,7 @@ Case Study 31 · December 2026
 <section id="which-channel-really-sells" class="level1">
 <h1>Which Channel Really Sells?</h1>
 <p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
-Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic control · Marketing mix models · Stan · Calibration by experiments · Budget regret · Value of information · Differential privacy · dbt · Simulation study · R · Python · JavaScript · 289 tests
+Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic control · Marketing mix models · Stan · Calibration by experiments · Budget regret · Value of information · Differential privacy · dbt · Simulation study · R · Python · JavaScript · 338 tests
 </p>
 </section>
 </div>
@@ -258,11 +258,11 @@ Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic
 <section id="try-it" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="try-it">Try it</h2>
 <p>In the Planner, move each channel’s 2025 budget and watch the incremental sales each model predicts, with 80% and 95% intervals computed in the browser from 400 posterior draws, then press Optimize or switch between the naive, causal and calibrated models. The truth and the regret show only for the marked plans, the ones run in the world. The other tabs set credit against cause, design a geo test on a grid of the 27 UFs, push tracking loss and privacy noise into the attribution, switch the data cleaning off, and show bias and coverage per Monte Carlo scenario.</p>
-<link rel="stylesheet" href="../assets/case31/sim.css?v=1">
-<div id="mmb-app" data-src="../assets/case31/data.json?v=1"></div>
+<link rel="stylesheet" href="../assets/case31/sim.css?v=2">
+<div id="mmb-app" data-src="../assets/case31/data.json?v=2"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../assets/case31/core.js?v=1"></script>
-<script src="../assets/case31/sim.js?v=1"></script>
+<script src="../assets/case31/sim.js?v=2"></script>
 <p><a href="../assets/case31/sample-52w.csv" download="">Download the observed 2024 panel (CSV)</a>: 27 UFs by 52 weeks, 1,404 rows of sales, orders, visits, brand queries, the retail demand index, promotion depth, spend by channel and TV GRP. The hidden state (base demand, competitor promotions, brand memory, true campaign labels, untracked journeys) is not in it.</p>
 </section>
 <section id="credit-is-not-cause" class="level2 rh-section">
@@ -671,7 +671,7 @@ Marketing measurement · Multi-touch attribution · Geo experiments · Synthetic
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">env</span> <span class="at">-u</span> MIX_DATA Rscript <span class="at">-e</span> <span class="st">"targets::tar_make()"</span>                        <span class="co"># MMM, forecast, budget: hours</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> criteo.R                                                        <span class="co"># with the Criteo file under $MIX_DATA/criteo</span></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> export_app.R <span class="at">--data-only</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The suite has <strong>289 tests</strong>: 93 in Python (the anchors, the world, the truth, the raw layer and its defects, the Monte Carlo worlds, the DAG; one slow test runs apart), 183 in R with 1,203 expectations, and 13 in JavaScript that check the app against R’s output. CI runs, on every push, the Python suite without its one slow test, the dbt build on a tiny world, the Airflow DAG import and the R suite with its slow tests at 3 reps.</p>
+<p>The suite has <strong>338 tests</strong>: 110 in Python (the anchors, the world, the truth, the raw layer and its defects, the Monte Carlo worlds, the DAG; one slow test runs apart), 211 in R with 1,348 expectations, and 17 in JavaScript that check the app against R’s output. CI runs, on every push, the Python suite without its one slow test, the dbt build on a tiny world, the Airflow DAG import and the R suite with its slow tests at 3 reps.</p>
 </section>
 <section id="references" class="level2 rh-section">
 <h2 class="anchored" data-anchor-id="references">References</h2>
