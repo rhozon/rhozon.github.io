@@ -1,0 +1,315 @@
+---
+title: ""
+pagetitle: "How Much Should You Order After the Shelf Went Empty? Case Study"
+description: "A product sells out at 3 pm, the system records a weak day and orders less tomorrow. Real sales of 50,000 store-product pairs, a simulated store where true demand is known, seven ordering rules and the way companies usually test them, with an app that runs in the browser and takes your own sales file."
+toc: false
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Case Study 33 · December 2026</div>
+# How Much Should You Order After the Shelf Went Empty?
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Inventory · Perishables · Censored demand · Newsvendor · Probabilistic forecasting · Closed-loop simulation · Backtest bias · LightGBM · Polars · Python · JavaScript · 106 tests
+</p>
+:::
+
+::: {.rh-section}
+## The business question
+
+A product sells out at 3 pm. The system records a weak day, concludes that few people wanted it and orders
+less for tomorrow. Tomorrow it sells out earlier. Ordering too much has its own price: what is not sold in time goes to the bin.
+
+This case measures what that mistake costs and which ordering rule avoids it without filling the bin.
+
+**The short answer.** In a simulated store calibrated on real sales, with a lost sale costing three
+times a wasted unit and a product that lasts two days, I gave every rule the safety margin that suits it best. Then a model that accounts for stockouts costs
+
+* **6% less** than the same model ignoring them, for products almost always in stock, and **54% less** for products
+  often out of stock;
+* **43% and 66% less** than a good hand rule.
+
+So the answer depends on how often you run out. If you rarely do, a well chosen margin does almost all the work. If you often do, no margin replaces
+knowing that the shelf was empty. Without margins on the models the first two figures would be 22% and 79%, which overstates the case.
+
+The model that accounts for stockouts was the cheapest in all nine combinations of cost and shelf life. **The main limit:** these gains come from a
+simulated store. The real data do not show stock, waste or prices, so nothing here says how much the company behind the data would save.
+:::
+
+::: {.rh-section}
+## The data
+
+FreshRetailNet-50K (Wang et al., 2025) has hourly sales of 50,000 store-product pairs of a fresh-food retailer in China,
+from March 28 to July 2, 2024, with a mark for each hour the product was out of stock. That mark is what makes the case
+possible: most companies record the sale and not the absence.
+
+* **Nobody recorded who left without buying.** The model puts the missing demand at about 20% of the total. That is an estimate.
+* **Sales are whole units.** 99.6% of hourly sales are multiples of 0.1, so one tenth is one unit.
+* **There is no price, cost, stock, order or waste.** Results are in units of one wasted item, never in money.
+* **There is no shelf life.** One, two and four days are scenarios.
+* **It is 97 days**, not a year. Nothing here speaks of yearly seasons.
+:::
+
+::: {.rh-section}
+## Try it
+
+See how much to order as costs and shelf life change; let a rule learn from its own sales for 25 weeks; look at real
+products and the sales that do not show; check where the model pays; and paste your own sales. The file you open is
+read by your browser and goes nowhere.
+
+```{=html}
+<link rel="stylesheet" href="../assets/case33/sim.css?v=1">
+<div id="shl-app" data-src="../assets/case33/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous"></script>
+<script src="../assets/case33/core.js?v=1"></script>
+<script src="../assets/case33/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## 1. Recovering the sales that did not happen
+
+**Method.** On days with no stockout, demand is known. I emptied the shelf artificially on those days, late in the day as it
+happens in a store, and asked each method to recover what had been hidden. The 2,000 series used here had not been used to write the code.
+
+| Method | Bias | Average error |
+|---|---|---|
+| Take sales as they are | -25.9% | 25.9% |
+| Divide by the usual share of the hours with stock | -0.5% | 14.2% |
+| Count model that knows about the stockout | +1.3% | 11.7% |
+| Boosted trees, trained on hours with stock | -3.6% | 10.7% |
+
+The simplest correction already removes almost all the bias. The 25.9% depends on the stockouts I created. It is not
+the loss of the real company.
+:::
+
+::: {.rh-section}
+## 2. Forecasting: a test that can mislead
+
+Each model forecasts the full distribution of the next seven days for 10,000 series. True demand is only recorded on days without a
+stockout, so the error can only be measured there. Lower is better.
+
+| Error on days without stockout | Four weeks, May 29 to June 25 | Final week, opened once |
+|---|---|---|
+| Moving average by weekday | 27.3 | 25.9 |
+| Count model ignoring stockouts | **23.3** | 24.6 |
+| Same model accounting for stockouts | 23.5 | **21.5** |
+| Boosted trees by quantile | 24.6 | 23.7 |
+| Only sales and a yes or no for "ran out" | 26.2 | 23.8 |
+
+In the four weeks the two versions of the model tie. In the final week the one that accounts for stockouts wins.
+
+**The days without a stockout are the calm ones**, and that favours whoever forecasts low. All days tell more: when a sold-out day
+already sold more than the forecast allowed, the forecast was certainly too low. For the four weeks, the level that should cover
+demand on 90% of days covers at most 89.8% with the model that ignores stockouts, and the one that should cover 50% covers at most 47%. The model that
+accounts for them is compatible with its targets at 50%, 75% and 90%, and misses the 10% one: that level covers at least 12% of days.
+:::
+
+::: {.rh-section}
+## 3. A store where true demand is known
+
+To compare ordering rules it is necessary to know the demand that was lost, and no real store does. The simulated store copies, for each real
+product, its level, weekdays, discounts, daily swings and stockouts. The rules see only what a store would see: sales, stockouts, the calendar and the
+discounts planned for the coming days, which the hand rules and the simple method ignore. The demand is kept apart and used only to score them.
+
+**It took three rounds to get it right.** I required the mean, variance, days without sales and stockout rate within 10% of the
+real ones. The first two versions failed. The third was frozen and passed on series never used before; the largest gap is the variance, 8.9% too high in the
+group almost always in stock. The study starts from two groups: products with at least 70% of days without a stockout, and products
+with at most 40%. The first cutoff was planned at 80% and had to be lowered, because only 1,315 series met it.
+
+**How the order is computed.** With a one-day product the best order is a classic: if a lost sale costs 3 and a wasted unit costs 1, stock enough
+to cover demand on 3 days out of 4. For products that last longer I use a simple approximation: compare the chance of selling one more unit today with
+the chance that it expires. It orders a little less than ideal.
+:::
+
+::: {.rh-section}
+## 4. Seven rules, side by side
+
+Each rule places 62 daily orders for 1,000 products, sells, records and learns from what it sold. That is repeated 20 times, with products and demand drawn again. A lost sale costs 3, a wasted unit costs 1, and the product lasts two days.
+
+| Rule | Almost always in stock: cost | Lost sales | Waste | Often out of stock: cost | Lost sales | Waste |
+|---|---|---|---|---|---|---|
+| Average of the last 4 same weekdays, +10% | 94.8 | 30.9% | 2.0% | 133.6 | 44.5% | 0.2% |
+| The same, +20% after a stockout | 79.5 | 25.6% | 2.9% | 103.2 | 34.3% | 0.4% |
+| Hand rule with its best margin | 44.6 | 9.9% | 15.0% | 34.1 | 8.4% | 8.9% |
+| Only sales and "ran out" (the app's last tab) | 38.9 | 9.0% | 12.0% | 20.3 | 5.4% | 4.2% |
+| Model ignoring stockouts | 32.5 | 8.7% | 6.3% | 65.0 | 21.4% | 0.8% |
+| **Model accounting for stockouts** | **25.5** | 5.1% | 10.4% | **13.2** | 3.3% | 3.3% |
+| Knows true demand, same way of ordering | 17.6 | 3.3% | 7.7% | 5.7 | 1.1% | 2.4% |
+
+*Cost per 100 units of demand, with one wasted unit worth 1. Lost sales and waste as a share of demand. The groups have different
+demand, so compare rules within a group. Ranges in parentheses, here and below, are 95% intervals across
+the 20 draws. They do not cover errors of the simulated store itself.*
+
+* **Less waste is not a better rule.** The rules with the least waste lose the most sales.
+* **Ordering more on purpose to learn did not pay.** A variant that raises the order once every two weeks changes the cost by +0.6% and -0.7%.
+* **There is room left.** The model that accounts for stockouts still costs 45% and 134% more than the same way of ordering with true demand known.
+
+**The fair comparison.** In the table above only the hand rule has a margin tuned to its advantage. So I gave the models the same favour: on separate products,
+I chose the multiple of the order that costs least, and applied it to the same draws. In the main setting the model that ignores stockouts wants 20% more
+in the first group and 50% more in the second. The one that accounts for them wants no margin in the first and 10% in the second.
+
+*Change in cost of the model that accounts for stockouts, against the same model ignoring them:*
+
+| Lost sale costs | Lasts | Almost always in stock, no margin | With the best margin | Often out of stock, no margin | With the best margin |
+|---|---|---|---|---|---|
+| 1 | 1 day | -16% | -6% | -52% | -32% |
+| 1 | 2 days | -22% | -8% | -76% | -50% |
+| 1 | 4 days | -22% | -10% | -84% | -65% |
+| 3 | 1 day | -10% | -4% | -59% | -32% |
+| **3** | **2 days** | **-22%** | **-6%** | **-79%** | **-54%** |
+| 3 | 4 days | -25% | -9% | -86% | -69% |
+| 9 | 1 day | -9% | -4% | -65% | -39% |
+| 9 | 2 days | -21% | -7% | -82% | -57% |
+| 9 | 4 days | -26% | -10% | -87% | -74% |
+
+In the main setting the intervals with margins are 5.2% to 6.2% and 50% to 57%. Against the hand rule, the gain with margins goes from 17% to 69% in the first group and from
+33% to 86% in the second. These margins were chosen knowing true demand, which no store does, so real ones would be worse for every rule.
+
+**Three tests that could overturn the result.** The simulated store was built with the same equations as the model: level, weekdays, discounts and kind of
+count. That helps the model, mainly against the hand rule. With demand
+in sudden peaks, the gain over ignoring stockouts falls to 15% and 77%. With customers who always take the freshest item, it falls to 5% and 55%.
+With weekdays of its own for each product and a level that wanders every day, which the model was not built for, the gain over the hand rule falls from 43% and
+61% to 35% and 47%. These three ran without margins on the models; with them, the small gains of the first group could disappear.
+:::
+
+::: {.rh-section}
+## 5. Do orders really spiral down?
+
+They do, but less often than the story suggests. To see it, demand has to stand still: 25 weeks with the same demand, and the model
+that ignores stockouts, without a margin, retrained every week.
+
+| Order as a share of the ideal one, almost always in stock | First week | Week 13 | Week 25 |
+|---|---|---|---|
+| Lost sale costs 1, lasts 1 day | 85% | 60% | **47%** |
+| Lost sale costs 3, lasts 1 day | 83% | 82% | 82% |
+| Lost sale costs 1, lasts 2 days | 84% | 90% | 91% |
+| Lost sale costs 3, lasts 2 days | 83% | 93% | 94% |
+| Lost sale costs 9, lasts 2 days | 81% | 95% | 96% |
+
+In the first line the rule stocks for half of the days, sells out on the other half, reads that as low demand and cuts again. After 25 weeks it orders half
+of what it should, and it costs more than the plain average plus 10%. The group often out of stock ends at 54% in the same line. When a lost sale
+is expensive or the product lasts longer, there is enough slack on the shelf to see demand, and the order holds or rises.
+
+The model that accounts for stockouts stays within 1% of the ideal order, on average, in all of these cases.
+:::
+
+::: {.rh-section}
+## 6. The test that picks the wrong rule
+
+Before changing a rule, companies usually test it on past data, taking recorded sales as demand. I ran that test on the simulated history, with the rules of the first
+table of section 4, and compared its choice with the truth.
+
+| Test on past data | Settings where it picks the wrong rule in most draws |
+|---|---|
+| Recorded sales taken as demand | **9 of 18** |
+| Only days without a stockout | 1 of 18 |
+
+The order-more-to-learn variant is left out of this count, because it is almost tied with the model it varies. With it, the numbers would be 10 and 2.
+
+Almost every time the test erred, the choice was the model that ignores stockouts. The test uses the same truncated sales that misled the model.
+For products often out of stock and with a lost sale costing the same as a wasted unit, following the test doubles the cost for a one-day product. In the main setting both tests choose correctly.
+
+**What to do instead.** Leaving out the days with a stockout fixes most cases, but not all: those are the calm days of section 2, and with a one-day
+product almost always in stock and a lost sale costing 3, this test also picks the model that ignores stockouts. The safer way is a trial in real stores:
+
+1. assign stores to each rule by lottery, enough of them and for several weeks;
+2. score each one with units sold times the cost of a lost sale, minus units wasted;
+3. compare with the same store before the trial.
+
+Plain sales minus waste, without the cost, picks the wrong rule here, even in the main setting. In the simulation, where every rule faces the same demand, the
+score with the cost gave the right order in all 190 scenarios.
+:::
+
+::: {.rh-section}
+## 7. When it is not worth it
+
+* **You do not record stockouts.** Start there. A daily yes or no already helps where products run out often: with the best margin for each, the simple method in the
+  app costs 48% less than the hand rule and 30% less than the full model blind to stockouts.
+* **Your products rarely run out.** A model that ignores stockouts, plus a margin tested in the store, comes within 6% of the best one. The simple method
+  knows nothing about discounts, and there it costs 36% more than that model, though 17% less than the hand rule.
+* **Products that sell little.** Below 5 units a day, without margins, the gain over ignoring stockouts drops to about 10% in the first group.
+* **Few products.** With a few dozen items, a good margin per product and a note of what ran out may be enough.
+:::
+
+::: {.rh-section}
+## What was already known
+
+The idea is not new, and neither is its use on these data. Conrad (1976) showed that sales are not demand. Cooper, Homem-de-Mello and Kleywegt
+(2006) proved the spiral in airline revenue. Pedregal and Trapero (2024) and Pedregal, Trapero and Holgado (2025) simulated it in inventory.
+Azar (2026) and Yin, Zheng and Kong (2026) forecast and order on this same dataset. Moore, Edwards and Kang (2026) and the
+notebook of Ramdhani and Halim (2026) had already shown that the way of scoring changes the ranking of the rules.
+
+In the search made for this case, I did not find three things together: orders that feed back into the next day's data on this dataset,
+with products that last more than one day, and the ranking of the rules by recorded sales against known demand.
+:::
+
+::: {.rh-section}
+## Limits
+
+* **The gains are simulated.** The store imitates averages, variance and stockouts of the real one, not every detail. When stock jumps
+  fourfold from one day to the next, the simulated variance falls 19% short in an artificial test.
+* **Customers do not switch products.** In a real store, part of the lost sale of one item becomes the sale of another.
+* **Delivery comes every morning**, without delay, minimum lot or shared truck.
+* **Discounts of the next days are known in advance** by the models. A store that decides them on the day gains less.
+* **The order for products that last more than one day is an approximation.** A better one would lower the cost of all model rules.
+* **All the shelf counts as sellable until it expires.** Nobody rejects a product for its looks.
+* **The secondary settings used 5 draws**, not 20. Four scenarios were run again from scratch and gave identical numbers.
+* **The app is a demonstration.** It needs at least 28 days per product and does not know promotions, holidays or delivery times.
+:::
+
+::: {.rh-section}
+## Applied to your business
+
+Supermarkets, bakeries, pharmacies, food distributors and cooperatives have the same problem, and usually the data to start: sales per day and what
+ran out. The work begins by measuring how much demand your records miss, comparing your current rule with a simple one on products that run out, and
+only then deciding whether a model pays. It starts with the
+<a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.
+:::
+
+::: {.rh-section}
+## Code
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/perishable-replenishment">github.com/rhozon/perishable-replenishment</a>
+</p>
+```
+
+With Python 3.12 or later and Node 18 or later, and the two data files in the folder given by `SHELFLIFE_DATA`:
+
+```bash
+pip install -e ".[dev]"
+python scripts/study.py run 5        # about an hour with 5 processes; can be resumed
+python scripts/study.py collect
+python scripts/checks.py tune 5 && python scripts/checks.py run 5 && python scripts/checks.py collect
+python scripts/forecasts.py origins
+
+python scripts/export_app.py
+pytest -v
+```
+
+The suite has **106 tests**: recovery and simulation against known answers; the one-day order against the exact quantile; stock that comes in equals
+stock sold, kept and expired; orders and forecasts that do not change when the future is rewritten; and the page's JavaScript against Python in 50 orders. Two of them need the original data. The other 104 run on every push, on
+synthetic data.
+:::
+
+::: {.rh-section}
+## References
+
+- Azar, J. (2026). A Reproducible, Leakage-Free Pipeline for Censored Demand Forecasting and Inventory Optimization on FreshRetailNet-50K. *Inventions*, 11(5), 89. [doi:10.3390/inventions11050089](https://doi.org/10.3390/inventions11050089)
+- Besbes, O. and Muharremoglu, A. (2013). On Implications of Demand Censoring in the Newsvendor Problem. *Management Science*, 59(6), 1407-1424. [doi:10.1287/mnsc.1120.1654](https://doi.org/10.1287/mnsc.1120.1654)
+- Conrad, S. A. (1976). Sales Data and the Estimation of Demand. *Operational Research Quarterly*, 27(1), 123-127. [doi:10.1057/jors.1976.13](https://doi.org/10.1057/jors.1976.13)
+- Cooper, W. L., Homem-de-Mello, T. and Kleywegt, A. J. (2006). Models of the Spiral-Down Effect in Revenue Management. *Operations Research*, 54(5), 968-987. [doi:10.1287/opre.1060.0304](https://doi.org/10.1287/opre.1060.0304)
+- Huh, W. T. and Rusmevichientong, P. (2009). A Nonparametric Asymptotic Analysis of Inventory Planning with Censored Demand. *Mathematics of Operations Research*, 34(1), 103-123. [doi:10.1287/moor.1080.0355](https://doi.org/10.1287/moor.1080.0355)
+- Moore, J., Edwards, M. and Kang, K. (2026). Adaptive Risk-Aware Decision-Focused Learning for Dynamic Inventory Optimization with Lead Times and Censored Demand. *Social and Management Sciences Research Journal*, 4(2), 254-268. [doi:10.66238/smsrj.v4i2.86](https://doi.org/10.66238/smsrj.v4i2.86)
+- Nahmias, S. (1982). Perishable Inventory Theory: A Review. *Operations Research*, 30(4), 680-708. [doi:10.1287/opre.30.4.680](https://doi.org/10.1287/opre.30.4.680)
+- Nahmias, S. (1994). Demand Estimation in Lost Sales Inventory Systems. *Naval Research Logistics*, 41(6), 739-757. [doi:10.1002/1520-6750(199410)41:6<739::AID-NAV3220410605>3.0.CO;2-A](https://doi.org/10.1002/1520-6750%28199410%2941%3A6%3C739%3A%3AAID-NAV3220410605%3E3.0.CO%3B2-A)
+- Pedregal, D. J. and Trapero, J. R. (2024). Censored Data Forecasting: Applying Tobit Exponential Smoothing with Time Aggregation. [arXiv:2409.05412](https://arxiv.org/abs/2409.05412)
+- Pedregal, D. J., Trapero, J. R. and Holgado, E. (2025). Using Tobit exponential smoothing to enhance demand planning in the presence of censored data. *International Journal of Production Research*, 64(11), 4297-4309. [doi:10.1080/00207543.2025.2600521](https://doi.org/10.1080/00207543.2025.2600521)
+- Ramdhani, M. T. and Halim, E. (2026). FreshRetailNet-50K sample and simulation notebook for daily fresh-produce ordering. *Zenodo*. [doi:10.5281/zenodo.24062712](https://doi.org/10.5281/zenodo.24062712)
+- Sachs, A.-L. and Minner, S. (2014). The data-driven newsvendor with censored demand observations. *International Journal of Production Economics*, 149, 28-36. [doi:10.1016/j.ijpe.2013.04.039](https://doi.org/10.1016/j.ijpe.2013.04.039)
+- van Donselaar, K., van Woensel, T., Broekmeulen, R. and Fransoo, J. (2006). Inventory control of perishables in supermarkets. *International Journal of Production Economics*, 104(2), 462-472. [doi:10.1016/j.ijpe.2004.10.019](https://doi.org/10.1016/j.ijpe.2004.10.019)
+- Wang, Y., Gu, J., Long, L., Li, X., Shen, L., Fu, Z., Zhou, X. and Jiang, X. (2025). FreshRetailNet-50K: A Stockout-Annotated Censored Demand Dataset for Latent Demand Recovery and Forecasting in Fresh Retail. [arXiv:2505.16319](https://arxiv.org/abs/2505.16319) (data by Dingdong-Inc, [CC BY 4.0](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K))
+- Yin, C., Zheng, Y. and Kong, Z. (2026). Demand Hidden by Stockouts: Censored Demand Recovery and Green Waste-Reduction Forecasting for Sustainable Fresh-Food Consumption Under Emerging-Market Urbanization. *Sustainability*, 18(15), 7642. [doi:10.3390/su18157642](https://doi.org/10.3390/su18157642)
+:::

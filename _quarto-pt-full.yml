@@ -40,6 +40,7 @@ project:
     - pt/portfolio/combine-harvester-failures.qmd
     - pt/portfolio/marketing-measurement-benchmark.qmd
     - pt/portfolio/b2b-lead-scoring-mlops.qmd
+    - pt/portfolio/perishable-replenishment.qmd
     - pt/teaching.qmd
     - pt/oquant.qmd
     - pt/contact.qmd

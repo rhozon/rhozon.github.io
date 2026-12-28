@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A product sells out at 3 pm, the system records a weak day and orders less tomorrow. Real sales of 50,000 store-product pairs, a simulated store where true demand is known, seven ordering rules and the way companies usually test them, with an app that runs in the browser and takes your own sales file.">
+
+<title>How Much Should You Order After the Shelf Went Empty? Case Study – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../styles.css">
+<meta property="og:title" content="How Much Should You Order After the Shelf Went Empty? Case Study">
+<meta property="og:description" content="A product sells out at 3 pm, the system records a weak day and orders less tomorrow. Real sales of 50,000 store-product pairs, a simulated store where true demand is known, seven ordering rules and the way companies usually test them, with an app that runs in the browser and takes your own sales file.">
+<meta property="og:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="How Much Should You Order After the Shelf Went Empty? Case Study">
+<meta name="twitter:description" content="A product sells out at 3 pm, the system records a weak day and orders less tomorrow. Real sales of 50,000 store-product pairs, a simulated store where true demand is known, seven ordering rules and the way companies usually test them, with an app that runs in the browser and takes your own sales file.">
+<meta name="twitter:image" content="https://rhozon.github.io/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../experience.html"> 
+<span class="menu-text">Experience</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../portfolio/index.html"> 
+<span class="menu-text">Portfolio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../oquant.html"> 
+<span class="menu-text">Consulting</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../cv.html"> 
+<span class="menu-text">Full CV</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../pt/index.html"> 
+<span class="menu-text">PT</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Case Study 33 · December 2026
+</div>
+<section id="how-much-should-you-order-after-the-shelf-went-empty" class="level1">
+<h1>How Much Should You Order After the Shelf Went Empty?</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Inventory · Perishables · Censored demand · Newsvendor · Probabilistic forecasting · Closed-loop simulation · Backtest bias · LightGBM · Polars · Python · JavaScript · 106 tests
+</p>
+</section>
+</div>
+<section id="the-business-question" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-business-question">The business question</h2>
+<p>A product sells out at 3 pm. The system records a weak day, concludes that few people wanted it and orders less for tomorrow. Tomorrow it sells out earlier. Ordering too much has its own price: what is not sold in time goes to the bin.</p>
+<p>This case measures what that mistake costs and which ordering rule avoids it without filling the bin.</p>
+<p><strong>The short answer.</strong> In a simulated store calibrated on real sales, with a lost sale costing three times a wasted unit and a product that lasts two days, I gave every rule the safety margin that suits it best. Then a model that accounts for stockouts costs</p>
+<ul>
+<li><strong>6% less</strong> than the same model ignoring them, for products almost always in stock, and <strong>54% less</strong> for products often out of stock;</li>
+<li><strong>43% and 66% less</strong> than a good hand rule.</li>
+</ul>
+<p>So the answer depends on how often you run out. If you rarely do, a well chosen margin does almost all the work. If you often do, no margin replaces knowing that the shelf was empty. Without margins on the models the first two figures would be 22% and 79%, which overstates the case.</p>
+<p>The model that accounts for stockouts was the cheapest in all nine combinations of cost and shelf life. <strong>The main limit:</strong> these gains come from a simulated store. The real data do not show stock, waste or prices, so nothing here says how much the company behind the data would save.</p>
+</section>
+<section id="the-data" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-data">The data</h2>
+<p>FreshRetailNet-50K (Wang et al., 2025) has hourly sales of 50,000 store-product pairs of a fresh-food retailer in China, from March 28 to July 2, 2024, with a mark for each hour the product was out of stock. That mark is what makes the case possible: most companies record the sale and not the absence.</p>
+<ul>
+<li><strong>Nobody recorded who left without buying.</strong> The model puts the missing demand at about 20% of the total. That is an estimate.</li>
+<li><strong>Sales are whole units.</strong> 99.6% of hourly sales are multiples of 0.1, so one tenth is one unit.</li>
+<li><strong>There is no price, cost, stock, order or waste.</strong> Results are in units of one wasted item, never in money.</li>
+<li><strong>There is no shelf life.</strong> One, two and four days are scenarios.</li>
+<li><strong>It is 97 days</strong>, not a year. Nothing here speaks of yearly seasons.</li>
+</ul>
+</section>
+<section id="try-it" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="try-it">Try it</h2>
+<p>See how much to order as costs and shelf life change; let a rule learn from its own sales for 25 weeks; look at real products and the sales that do not show; check where the model pays; and paste your own sales. The file you open is read by your browser and goes nowhere.</p>
+<link rel="stylesheet" href="../assets/case33/sim.css?v=1">
+<div id="shl-app" data-src="../assets/case33/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous"></script>
+<script src="../assets/case33/core.js?v=1"></script>
+<script src="../assets/case33/sim.js?v=1"></script>
+</section>
+<section id="recovering-the-sales-that-did-not-happen" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="recovering-the-sales-that-did-not-happen">1. Recovering the sales that did not happen</h2>
+<p><strong>Method.</strong> On days with no stockout, demand is known. I emptied the shelf artificially on those days, late in the day as it happens in a store, and asked each method to recover what had been hidden. The 2,000 series used here had not been used to write the code.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Bias</th>
+<th>Average error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Take sales as they are</td>
+<td>-25.9%</td>
+<td>25.9%</td>
+</tr>
+<tr class="even">
+<td>Divide by the usual share of the hours with stock</td>
+<td>-0.5%</td>
+<td>14.2%</td>
+</tr>
+<tr class="odd">
+<td>Count model that knows about the stockout</td>
+<td>+1.3%</td>
+<td>11.7%</td>
+</tr>
+<tr class="even">
+<td>Boosted trees, trained on hours with stock</td>
+<td>-3.6%</td>
+<td>10.7%</td>
+</tr>
+</tbody>
+</table>
+<p>The simplest correction already removes almost all the bias. The 25.9% depends on the stockouts I created. It is not the loss of the real company.</p>
+</section>
+<section id="forecasting-a-test-that-can-mislead" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="forecasting-a-test-that-can-mislead">2. Forecasting: a test that can mislead</h2>
+<p>Each model forecasts the full distribution of the next seven days for 10,000 series. True demand is only recorded on days without a stockout, so the error can only be measured there. Lower is better.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Error on days without stockout</th>
+<th>Four weeks, May 29 to June 25</th>
+<th>Final week, opened once</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Moving average by weekday</td>
+<td>27.3</td>
+<td>25.9</td>
+</tr>
+<tr class="even">
+<td>Count model ignoring stockouts</td>
+<td><strong>23.3</strong></td>
+<td>24.6</td>
+</tr>
+<tr class="odd">
+<td>Same model accounting for stockouts</td>
+<td>23.5</td>
+<td><strong>21.5</strong></td>
+</tr>
+<tr class="even">
+<td>Boosted trees by quantile</td>
+<td>24.6</td>
+<td>23.7</td>
+</tr>
+<tr class="odd">
+<td>Only sales and a yes or no for “ran out”</td>
+<td>26.2</td>
+<td>23.8</td>
+</tr>
+</tbody>
+</table>
+<p>In the four weeks the two versions of the model tie. In the final week the one that accounts for stockouts wins.</p>
+<p><strong>The days without a stockout are the calm ones</strong>, and that favours whoever forecasts low. All days tell more: when a sold-out day already sold more than the forecast allowed, the forecast was certainly too low. For the four weeks, the level that should cover demand on 90% of days covers at most 89.8% with the model that ignores stockouts, and the one that should cover 50% covers at most 47%. The model that accounts for them is compatible with its targets at 50%, 75% and 90%, and misses the 10% one: that level covers at least 12% of days.</p>
+</section>
+<section id="a-store-where-true-demand-is-known" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-store-where-true-demand-is-known">3. A store where true demand is known</h2>
+<p>To compare ordering rules it is necessary to know the demand that was lost, and no real store does. The simulated store copies, for each real product, its level, weekdays, discounts, daily swings and stockouts. The rules see only what a store would see: sales, stockouts, the calendar and the discounts planned for the coming days, which the hand rules and the simple method ignore. The demand is kept apart and used only to score them.</p>
+<p><strong>It took three rounds to get it right.</strong> I required the mean, variance, days without sales and stockout rate within 10% of the real ones. The first two versions failed. The third was frozen and passed on series never used before; the largest gap is the variance, 8.9% too high in the group almost always in stock. The study starts from two groups: products with at least 70% of days without a stockout, and products with at most 40%. The first cutoff was planned at 80% and had to be lowered, because only 1,315 series met it.</p>
+<p><strong>How the order is computed.</strong> With a one-day product the best order is a classic: if a lost sale costs 3 and a wasted unit costs 1, stock enough to cover demand on 3 days out of 4. For products that last longer I use a simple approximation: compare the chance of selling one more unit today with the chance that it expires. It orders a little less than ideal.</p>
+</section>
+<section id="seven-rules-side-by-side" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="seven-rules-side-by-side">4. Seven rules, side by side</h2>
+<p>Each rule places 62 daily orders for 1,000 products, sells, records and learns from what it sold. That is repeated 20 times, with products and demand drawn again. A lost sale costs 3, a wasted unit costs 1, and the product lasts two days.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rule</th>
+<th>Almost always in stock: cost</th>
+<th>Lost sales</th>
+<th>Waste</th>
+<th>Often out of stock: cost</th>
+<th>Lost sales</th>
+<th>Waste</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Average of the last 4 same weekdays, +10%</td>
+<td>94.8</td>
+<td>30.9%</td>
+<td>2.0%</td>
+<td>133.6</td>
+<td>44.5%</td>
+<td>0.2%</td>
+</tr>
+<tr class="even">
+<td>The same, +20% after a stockout</td>
+<td>79.5</td>
+<td>25.6%</td>
+<td>2.9%</td>
+<td>103.2</td>
+<td>34.3%</td>
+<td>0.4%</td>
+</tr>
+<tr class="odd">
+<td>Hand rule with its best margin</td>
+<td>44.6</td>
+<td>9.9%</td>
+<td>15.0%</td>
+<td>34.1</td>
+<td>8.4%</td>
+<td>8.9%</td>
+</tr>
+<tr class="even">
+<td>Only sales and “ran out” (the app’s last tab)</td>
+<td>38.9</td>
+<td>9.0%</td>
+<td>12.0%</td>
+<td>20.3</td>
+<td>5.4%</td>
+<td>4.2%</td>
+</tr>
+<tr class="odd">
+<td>Model ignoring stockouts</td>
+<td>32.5</td>
+<td>8.7%</td>
+<td>6.3%</td>
+<td>65.0</td>
+<td>21.4%</td>
+<td>0.8%</td>
+</tr>
+<tr class="even">
+<td><strong>Model accounting for stockouts</strong></td>
+<td><strong>25.5</strong></td>
+<td>5.1%</td>
+<td>10.4%</td>
+<td><strong>13.2</strong></td>
+<td>3.3%</td>
+<td>3.3%</td>
+</tr>
+<tr class="odd">
+<td>Knows true demand, same way of ordering</td>
+<td>17.6</td>
+<td>3.3%</td>
+<td>7.7%</td>
+<td>5.7</td>
+<td>1.1%</td>
+<td>2.4%</td>
+</tr>
+</tbody>
+</table>
+<p><em>Cost per 100 units of demand, with one wasted unit worth 1. Lost sales and waste as a share of demand. The groups have different demand, so compare rules within a group. Ranges in parentheses, here and below, are 95% intervals across the 20 draws. They do not cover errors of the simulated store itself.</em></p>
+<ul>
+<li><strong>Less waste is not a better rule.</strong> The rules with the least waste lose the most sales.</li>
+<li><strong>Ordering more on purpose to learn did not pay.</strong> A variant that raises the order once every two weeks changes the cost by +0.6% and -0.7%.</li>
+<li><strong>There is room left.</strong> The model that accounts for stockouts still costs 45% and 134% more than the same way of ordering with true demand known.</li>
+</ul>
+<p><strong>The fair comparison.</strong> In the table above only the hand rule has a margin tuned to its advantage. So I gave the models the same favour: on separate products, I chose the multiple of the order that costs least, and applied it to the same draws. In the main setting the model that ignores stockouts wants 20% more in the first group and 50% more in the second. The one that accounts for them wants no margin in the first and 10% in the second.</p>
+<p><em>Change in cost of the model that accounts for stockouts, against the same model ignoring them:</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lost sale costs</th>
+<th>Lasts</th>
+<th>Almost always in stock, no margin</th>
+<th>With the best margin</th>
+<th>Often out of stock, no margin</th>
+<th>With the best margin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1 day</td>
+<td>-16%</td>
+<td>-6%</td>
+<td>-52%</td>
+<td>-32%</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>2 days</td>
+<td>-22%</td>
+<td>-8%</td>
+<td>-76%</td>
+<td>-50%</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>4 days</td>
+<td>-22%</td>
+<td>-10%</td>
+<td>-84%</td>
+<td>-65%</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>1 day</td>
+<td>-10%</td>
+<td>-4%</td>
+<td>-59%</td>
+<td>-32%</td>
+</tr>
+<tr class="odd">
+<td><strong>3</strong></td>
+<td><strong>2 days</strong></td>
+<td><strong>-22%</strong></td>
+<td><strong>-6%</strong></td>
+<td><strong>-79%</strong></td>
+<td><strong>-54%</strong></td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>4 days</td>
+<td>-25%</td>
+<td>-9%</td>
+<td>-86%</td>
+<td>-69%</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>1 day</td>
+<td>-9%</td>
+<td>-4%</td>
+<td>-65%</td>
+<td>-39%</td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td>2 days</td>
+<td>-21%</td>
+<td>-7%</td>
+<td>-82%</td>
+<td>-57%</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>4 days</td>
+<td>-26%</td>
+<td>-10%</td>
+<td>-87%</td>
+<td>-74%</td>
+</tr>
+</tbody>
+</table>
+<p>In the main setting the intervals with margins are 5.2% to 6.2% and 50% to 57%. Against the hand rule, the gain with margins goes from 17% to 69% in the first group and from 33% to 86% in the second. These margins were chosen knowing true demand, which no store does, so real ones would be worse for every rule.</p>
+<p><strong>Three tests that could overturn the result.</strong> The simulated store was built with the same equations as the model: level, weekdays, discounts and kind of count. That helps the model, mainly against the hand rule. With demand in sudden peaks, the gain over ignoring stockouts falls to 15% and 77%. With customers who always take the freshest item, it falls to 5% and 55%. With weekdays of its own for each product and a level that wanders every day, which the model was not built for, the gain over the hand rule falls from 43% and 61% to 35% and 47%. These three ran without margins on the models; with them, the small gains of the first group could disappear.</p>
+</section>
+<section id="do-orders-really-spiral-down" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="do-orders-really-spiral-down">5. Do orders really spiral down?</h2>
+<p>They do, but less often than the story suggests. To see it, demand has to stand still: 25 weeks with the same demand, and the model that ignores stockouts, without a margin, retrained every week.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Order as a share of the ideal one, almost always in stock</th>
+<th>First week</th>
+<th>Week 13</th>
+<th>Week 25</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lost sale costs 1, lasts 1 day</td>
+<td>85%</td>
+<td>60%</td>
+<td><strong>47%</strong></td>
+</tr>
+<tr class="even">
+<td>Lost sale costs 3, lasts 1 day</td>
+<td>83%</td>
+<td>82%</td>
+<td>82%</td>
+</tr>
+<tr class="odd">
+<td>Lost sale costs 1, lasts 2 days</td>
+<td>84%</td>
+<td>90%</td>
+<td>91%</td>
+</tr>
+<tr class="even">
+<td>Lost sale costs 3, lasts 2 days</td>
+<td>83%</td>
+<td>93%</td>
+<td>94%</td>
+</tr>
+<tr class="odd">
+<td>Lost sale costs 9, lasts 2 days</td>
+<td>81%</td>
+<td>95%</td>
+<td>96%</td>
+</tr>
+</tbody>
+</table>
+<p>In the first line the rule stocks for half of the days, sells out on the other half, reads that as low demand and cuts again. After 25 weeks it orders half of what it should, and it costs more than the plain average plus 10%. The group often out of stock ends at 54% in the same line. When a lost sale is expensive or the product lasts longer, there is enough slack on the shelf to see demand, and the order holds or rises.</p>
+<p>The model that accounts for stockouts stays within 1% of the ideal order, on average, in all of these cases.</p>
+</section>
+<section id="the-test-that-picks-the-wrong-rule" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="the-test-that-picks-the-wrong-rule">6. The test that picks the wrong rule</h2>
+<p>Before changing a rule, companies usually test it on past data, taking recorded sales as demand. I ran that test on the simulated history, with the rules of the first table of section 4, and compared its choice with the truth.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Test on past data</th>
+<th>Settings where it picks the wrong rule in most draws</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Recorded sales taken as demand</td>
+<td><strong>9 of 18</strong></td>
+</tr>
+<tr class="even">
+<td>Only days without a stockout</td>
+<td>1 of 18</td>
+</tr>
+</tbody>
+</table>
+<p>The order-more-to-learn variant is left out of this count, because it is almost tied with the model it varies. With it, the numbers would be 10 and 2.</p>
+<p>Almost every time the test erred, the choice was the model that ignores stockouts. The test uses the same truncated sales that misled the model. For products often out of stock and with a lost sale costing the same as a wasted unit, following the test doubles the cost for a one-day product. In the main setting both tests choose correctly.</p>
+<p><strong>What to do instead.</strong> Leaving out the days with a stockout fixes most cases, but not all: those are the calm days of section 2, and with a one-day product almost always in stock and a lost sale costing 3, this test also picks the model that ignores stockouts. The safer way is a trial in real stores:</p>
+<ol type="1">
+<li>assign stores to each rule by lottery, enough of them and for several weeks;</li>
+<li>score each one with units sold times the cost of a lost sale, minus units wasted;</li>
+<li>compare with the same store before the trial.</li>
+</ol>
+<p>Plain sales minus waste, without the cost, picks the wrong rule here, even in the main setting. In the simulation, where every rule faces the same demand, the score with the cost gave the right order in all 190 scenarios.</p>
+</section>
+<section id="when-it-is-not-worth-it" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="when-it-is-not-worth-it">7. When it is not worth it</h2>
+<ul>
+<li><strong>You do not record stockouts.</strong> Start there. A daily yes or no already helps where products run out often: with the best margin for each, the simple method in the app costs 48% less than the hand rule and 30% less than the full model blind to stockouts.</li>
+<li><strong>Your products rarely run out.</strong> A model that ignores stockouts, plus a margin tested in the store, comes within 6% of the best one. The simple method knows nothing about discounts, and there it costs 36% more than that model, though 17% less than the hand rule.</li>
+<li><strong>Products that sell little.</strong> Below 5 units a day, without margins, the gain over ignoring stockouts drops to about 10% in the first group.</li>
+<li><strong>Few products.</strong> With a few dozen items, a good margin per product and a note of what ran out may be enough.</li>
+</ul>
+</section>
+<section id="what-was-already-known" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="what-was-already-known">What was already known</h2>
+<p>The idea is not new, and neither is its use on these data. Conrad (1976) showed that sales are not demand. Cooper, Homem-de-Mello and Kleywegt (2006) proved the spiral in airline revenue. Pedregal and Trapero (2024) and Pedregal, Trapero and Holgado (2025) simulated it in inventory. Azar (2026) and Yin, Zheng and Kong (2026) forecast and order on this same dataset. Moore, Edwards and Kang (2026) and the notebook of Ramdhani and Halim (2026) had already shown that the way of scoring changes the ranking of the rules.</p>
+<p>In the search made for this case, I did not find three things together: orders that feed back into the next day’s data on this dataset, with products that last more than one day, and the ranking of the rules by recorded sales against known demand.</p>
+</section>
+<section id="limits" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limits">Limits</h2>
+<ul>
+<li><strong>The gains are simulated.</strong> The store imitates averages, variance and stockouts of the real one, not every detail. When stock jumps fourfold from one day to the next, the simulated variance falls 19% short in an artificial test.</li>
+<li><strong>Customers do not switch products.</strong> In a real store, part of the lost sale of one item becomes the sale of another.</li>
+<li><strong>Delivery comes every morning</strong>, without delay, minimum lot or shared truck.</li>
+<li><strong>Discounts of the next days are known in advance</strong> by the models. A store that decides them on the day gains less.</li>
+<li><strong>The order for products that last more than one day is an approximation.</strong> A better one would lower the cost of all model rules.</li>
+<li><strong>All the shelf counts as sellable until it expires.</strong> Nobody rejects a product for its looks.</li>
+<li><strong>The secondary settings used 5 draws</strong>, not 20. Four scenarios were run again from scratch and gave identical numbers.</li>
+<li><strong>The app is a demonstration.</strong> It needs at least 28 days per product and does not know promotions, holidays or delivery times.</li>
+</ul>
+</section>
+<section id="applied-to-your-business" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="applied-to-your-business">Applied to your business</h2>
+<p>Supermarkets, bakeries, pharmacies, food distributors and cooperatives have the same problem, and usually the data to start: sales per day and what ran out. The work begins by measuring how much demand your records miss, comparing your current rule with a simple one on products that run out, and only then deciding whether a model pays. It starts with the <a href="../oquant.html#packages">Data &amp; AI Diagnostic</a> and runs in your environment.</p>
+</section>
+<section id="code" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/perishable-replenishment">github.com/rhozon/perishable-replenishment</a>
+</p>
+<p>With Python 3.12 or later and Node 18 or later, and the two data files in the folder given by <code>SHELFLIFE_DATA</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/study.py run 5        <span class="co"># about an hour with 5 processes; can be resumed</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/study.py collect</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/checks.py tune 5 <span class="kw">&amp;&amp;</span> <span class="ex">python</span> scripts/checks.py run 5 <span class="kw">&amp;&amp;</span> <span class="ex">python</span> scripts/checks.py collect</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/forecasts.py origins</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/export_app.py</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The suite has <strong>106 tests</strong>: recovery and simulation against known answers; the one-day order against the exact quantile; stock that comes in equals stock sold, kept and expired; orders and forecasts that do not change when the future is rewritten; and the page’s JavaScript against Python in 50 orders. Two of them need the original data. The other 104 run on every push, on synthetic data.</p>
+</section>
+<section id="references" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Azar, J. (2026). A Reproducible, Leakage-Free Pipeline for Censored Demand Forecasting and Inventory Optimization on FreshRetailNet-50K. <em>Inventions</em>, 11(5), 89. <a href="https://doi.org/10.3390/inventions11050089">doi:10.3390/inventions11050089</a></li>
+<li>Besbes, O. and Muharremoglu, A. (2013). On Implications of Demand Censoring in the Newsvendor Problem. <em>Management Science</em>, 59(6), 1407-1424. <a href="https://doi.org/10.1287/mnsc.1120.1654">doi:10.1287/mnsc.1120.1654</a></li>
+<li>Conrad, S. A. (1976). Sales Data and the Estimation of Demand. <em>Operational Research Quarterly</em>, 27(1), 123-127. <a href="https://doi.org/10.1057/jors.1976.13">doi:10.1057/jors.1976.13</a></li>
+<li>Cooper, W. L., Homem-de-Mello, T. and Kleywegt, A. J. (2006). Models of the Spiral-Down Effect in Revenue Management. <em>Operations Research</em>, 54(5), 968-987. <a href="https://doi.org/10.1287/opre.1060.0304">doi:10.1287/opre.1060.0304</a></li>
+<li>Huh, W. T. and Rusmevichientong, P. (2009). A Nonparametric Asymptotic Analysis of Inventory Planning with Censored Demand. <em>Mathematics of Operations Research</em>, 34(1), 103-123. <a href="https://doi.org/10.1287/moor.1080.0355">doi:10.1287/moor.1080.0355</a></li>
+<li>Moore, J., Edwards, M. and Kang, K. (2026). Adaptive Risk-Aware Decision-Focused Learning for Dynamic Inventory Optimization with Lead Times and Censored Demand. <em>Social and Management Sciences Research Journal</em>, 4(2), 254-268. <a href="https://doi.org/10.66238/smsrj.v4i2.86">doi:10.66238/smsrj.v4i2.86</a></li>
+<li>Nahmias, S. (1982). Perishable Inventory Theory: A Review. <em>Operations Research</em>, 30(4), 680-708. <a href="https://doi.org/10.1287/opre.30.4.680">doi:10.1287/opre.30.4.680</a></li>
+<li>Nahmias, S. (1994). Demand Estimation in Lost Sales Inventory Systems. <em>Naval Research Logistics</em>, 41(6), 739-757. <a href="https://doi.org/10.1002/1520-6750%28199410%2941%3A6%3C739%3A%3AAID-NAV3220410605%3E3.0.CO%3B2-A">doi:10.1002/1520-6750(199410)41:6&lt;739::AID-NAV3220410605&gt;3.0.CO;2-A</a></li>
+<li>Pedregal, D. J. and Trapero, J. R. (2024). Censored Data Forecasting: Applying Tobit Exponential Smoothing with Time Aggregation. <a href="https://arxiv.org/abs/2409.05412">arXiv:2409.05412</a></li>
+<li>Pedregal, D. J., Trapero, J. R. and Holgado, E. (2025). Using Tobit exponential smoothing to enhance demand planning in the presence of censored data. <em>International Journal of Production Research</em>, 64(11), 4297-4309. <a href="https://doi.org/10.1080/00207543.2025.2600521">doi:10.1080/00207543.2025.2600521</a></li>
+<li>Ramdhani, M. T. and Halim, E. (2026). FreshRetailNet-50K sample and simulation notebook for daily fresh-produce ordering. <em>Zenodo</em>. <a href="https://doi.org/10.5281/zenodo.24062712">doi:10.5281/zenodo.24062712</a></li>
+<li>Sachs, A.-L. and Minner, S. (2014). The data-driven newsvendor with censored demand observations. <em>International Journal of Production Economics</em>, 149, 28-36. <a href="https://doi.org/10.1016/j.ijpe.2013.04.039">doi:10.1016/j.ijpe.2013.04.039</a></li>
+<li>van Donselaar, K., van Woensel, T., Broekmeulen, R. and Fransoo, J. (2006). Inventory control of perishables in supermarkets. <em>International Journal of Production Economics</em>, 104(2), 462-472. <a href="https://doi.org/10.1016/j.ijpe.2004.10.019">doi:10.1016/j.ijpe.2004.10.019</a></li>
+<li>Wang, Y., Gu, J., Long, L., Li, X., Shen, L., Fu, Z., Zhou, X. and Jiang, X. (2025). FreshRetailNet-50K: A Stockout-Annotated Censored Demand Dataset for Latent Demand Recovery and Forecasting in Fresh Retail. <a href="https://arxiv.org/abs/2505.16319">arXiv:2505.16319</a> (data by Dingdong-Inc, <a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K">CC BY 4.0</a>)</li>
+<li>Yin, C., Zheng, Y. and Kong, Z. (2026). Demand Hidden by Stockouts: Censored Demand Recovery and Green Waste-Reduction Forecasting for Sustainable Fresh-Food Consumption Under Emerging-Market Urbanization. <em>Sustainability</em>, 18(15), 7642. <a href="https://doi.org/10.3390/su18157642">doi:10.3390/su18157642</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrician &amp; Data Scientist · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

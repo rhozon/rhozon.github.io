@@ -1,0 +1,318 @@
+---
+title: ""
+pagetitle: "Quanto Pedir Amanhã se Hoje a Prateleira Ficou Vazia? Estudo de Caso"
+description: "O produto acaba às 15h, o sistema registra um dia fraco e pede menos amanhã. Vendas reais de 50 mil pares de loja e produto, uma loja simulada em que a procura verdadeira é conhecida, sete regras de pedido e o jeito como as empresas costumam testá-las, com um aplicativo que roda no navegador e aceita o seu arquivo de vendas."
+lang: pt-BR
+toc: false
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Estudo de Caso 33 · Dezembro de 2026</div>
+# Quanto Pedir Amanhã se Hoje a Prateleira Ficou Vazia?
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Estoque · Perecíveis · Demanda censurada · Problema do jornaleiro · Previsão probabilística · Simulação em ciclo fechado · Viés de backtest · LightGBM · Polars · Python · JavaScript · 106 testes
+</p>
+:::
+
+::: {.rh-section}
+## A pergunta de negócio
+
+O produto acaba às 15h. O sistema registra um dia fraco, conclui que pouca gente queria e pede menos para amanhã.
+Amanhã acaba mais cedo. Pedir demais também tem preço: o que não vende a tempo vai para o lixo.
+
+Este caso mede quanto custa esse erro e qual regra de pedido o evita sem encher o lixo.
+
+**A resposta curta.** Numa loja simulada, calibrada com vendas reais, em que perder uma venda custa três vezes uma sobra e o
+produto dura dois dias, dei a cada regra a margem de segurança que mais a favorece. Assim, um modelo que leva a falta em conta custa
+
+* **6% menos** que o mesmo modelo ignorando a falta, em produtos quase sempre abastecidos, e **54% menos** em produtos que
+  faltam muito;
+* **43% e 66% menos** que uma boa regra manual.
+
+A resposta depende, então, de quanto o produto falta. Se falta pouco, uma margem bem escolhida faz quase todo o trabalho. Se falta muito, nenhuma margem
+substitui saber que a prateleira ficou vazia. Sem margem nos modelos, os dois primeiros números seriam 22% e 79%, o que exagera o ganho.
+
+O modelo que considera a falta foi o mais barato nas nove combinações de custo e validade. **O principal limite:** esses ganhos vêm de uma loja
+simulada. O dado real não mostra estoque, sobra nem preço, então nada aqui diz quanto a empresa dona do dado economizaria.
+:::
+
+::: {.rh-section}
+## Os dados
+
+O FreshRetailNet-50K (Wang et al., 2025) traz a venda por hora de 50 mil pares de loja e produto de um varejista chinês de
+alimentos frescos, de 28 de março a 2 de julho de 2024, com uma marca em cada hora em que o produto estava em falta. É essa marca
+que torna o caso possível: a maioria das empresas registra a venda, e não a falta.
+
+* **Ninguém registrou quem saiu sem comprar.** O modelo põe a procura que falta em cerca de 20% do total. É estimativa.
+* **A venda é em unidades inteiras.** 99,6% das vendas por hora são múltiplos de 0,1, então um décimo é uma unidade.
+* **Não há preço, custo, estoque, pedido nem sobra.** Os resultados estão em unidades de um item jogado fora, nunca em dinheiro.
+* **Não há validade.** Um, dois e quatro dias são cenários.
+* **São 97 dias**, não um ano. Nada aqui fala de estação do ano.
+:::
+
+::: {.rh-section}
+## Experimente
+
+Veja quanto pedir quando mudam os custos e a validade; deixe uma regra aprender com a própria venda por 25 semanas; olhe produtos
+reais e a venda que não aparece; confira onde o modelo compensa; e cole as suas vendas. O arquivo que você abre é lido pelo seu
+navegador e não vai para lugar nenhum.
+
+```{=html}
+<link rel="stylesheet" href="../../assets/case33/sim.css?v=1">
+<div id="shl-app" data-src="../../assets/case33/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous"></script>
+<script src="../../assets/case33/core.js?v=1"></script>
+<script src="../../assets/case33/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## 1. Recuperar a venda que não aconteceu
+
+**Método.** Nos dias sem falta, a procura é conhecida. Esvaziei a prateleira de propósito nesses dias, no fim do dia, como
+acontece na loja, e pedi a cada método que recuperasse o que ficou escondido. As 2.000 séries usadas aqui não tinham servido para escrever o
+código.
+
+| Método | Viés | Erro médio |
+|---|---|---|
+| Usar a venda como está | -25,9% | 25,9% |
+| Dividir pela fração usual das horas com estoque | -0,5% | 14,2% |
+| Modelo de contagem que sabe da falta | +1,3% | 11,7% |
+| Árvores com boosting, treinadas nas horas com estoque | -3,6% | 10,7% |
+
+A correção mais simples já tira quase todo o viés. Os 25,9% dependem das faltas que eu criei. Não são a perda da
+empresa real.
+:::
+
+::: {.rh-section}
+## 2. Prever: um teste que pode enganar
+
+Cada modelo prevê a distribuição inteira dos sete dias seguintes de 10 mil séries. A procura verdadeira só fica registrada nos dias
+sem falta, então o erro só pode ser medido neles. Menor é melhor.
+
+| Erro nos dias sem falta | Quatro semanas, 29/05 a 25/06 | Semana final, aberta uma vez |
+|---|---|---|
+| Média móvel por dia da semana | 27,3 | 25,9 |
+| Modelo de contagem que ignora a falta | **23,3** | 24,6 |
+| O mesmo modelo considerando a falta | 23,5 | **21,5** |
+| Árvores com boosting por quantil | 24,6 | 23,7 |
+| Só a venda e um sim ou não para "faltou" | 26,2 | 23,8 |
+
+Nas quatro semanas, as duas versões do modelo empatam. Na semana final, ganha a que considera a falta.
+
+**Os dias sem falta são os mais calmos**, e isso favorece quem prevê baixo. Olhar todos os dias diz mais: quando um dia que
+esgotou já vendeu acima do previsto, a previsão com certeza ficou baixa. Nas quatro semanas, o nível que deveria cobrir a procura em 90% dos dias cobre no máximo
+89,8% no modelo que ignora a falta, e o que deveria cobrir 50% cobre no máximo 47%. O modelo que considera a falta é compatível
+com as metas de 50%, 75% e 90%, e erra a de 10%: esse nível cobre ao menos 12% dos dias.
+:::
+
+::: {.rh-section}
+## 3. Uma loja em que a procura verdadeira é conhecida
+
+Para comparar regras de pedido é preciso saber a procura que se perdeu, e nenhuma loja real sabe. A loja simulada copia, para cada produto
+real, o nível, os dias da semana, os descontos, a oscilação diária e as faltas. As regras só veem o que uma loja veria: venda, falta, o calendário e os
+descontos planejados para os próximos dias, que as regras manuais e o método simples ignoram. A procura fica guardada e só serve para dar a nota.
+
+**Foram três rodadas até acertar.** Exigi média, variância, dias sem venda e taxa de falta a no máximo 10% do real. As duas primeiras versões
+reprovaram. A terceira foi congelada e passou em séries nunca usadas antes; a maior diferença é a variância, 8,9% acima no grupo quase
+sempre abastecido. O estudo parte de dois grupos: produtos com ao menos 70% dos dias sem falta e produtos com no máximo 40%. O
+primeiro corte estava planejado em 80% e teve de baixar, porque só 1.315 séries o atingiam.
+
+**Como o pedido é calculado.** Para produto de um dia, o melhor pedido é um clássico: se perder uma venda custa 3 e uma sobra custa 1, tenha estoque para
+cobrir a procura em 3 de cada 4 dias. Para produto que dura mais, uso uma aproximação simples: comparar a chance de vender mais uma unidade hoje com a
+chance de ela vencer. Ela pede um pouco menos que o ideal.
+:::
+
+::: {.rh-section}
+## 4. Sete regras, lado a lado
+
+Cada regra faz 62 pedidos diários para 1.000 produtos, vende, registra e aprende com o que vendeu. Isso se repete 20 vezes, com produtos e procura sorteados de novo. Perder uma venda custa 3, uma sobra custa 1 e o produto dura dois dias.
+
+| Regra | Quase sempre abastecido: custo | Venda perdida | Sobra | Falta muito: custo | Venda perdida | Sobra |
+|---|---|---|---|---|---|---|
+| Média dos últimos 4 mesmos dias da semana, +10% | 94,8 | 30,9% | 2,0% | 133,6 | 44,5% | 0,2% |
+| A mesma, +20% depois de uma falta | 79,5 | 25,6% | 2,9% | 103,2 | 34,3% | 0,4% |
+| Regra manual com a melhor margem | 44,6 | 9,9% | 15,0% | 34,1 | 8,4% | 8,9% |
+| Só venda e "faltou" (última aba do aplicativo) | 38,9 | 9,0% | 12,0% | 20,3 | 5,4% | 4,2% |
+| Modelo que ignora a falta | 32,5 | 8,7% | 6,3% | 65,0 | 21,4% | 0,8% |
+| **Modelo que considera a falta** | **25,5** | 5,1% | 10,4% | **13,2** | 3,3% | 3,3% |
+| Conhece a procura verdadeira, mesmo jeito de pedir | 17,6 | 3,3% | 7,7% | 5,7 | 1,1% | 2,4% |
+
+*Custo por 100 unidades de procura, com uma sobra valendo 1. Venda perdida e sobra em proporção da procura. Os grupos têm procura
+diferente: compare regras dentro do mesmo grupo. As faixas entre parênteses, aqui e abaixo, são intervalos de 95%
+entre os 20 sorteios. Não cobrem erros da própria loja simulada.*
+
+* **Menos sobra não é regra melhor.** As regras que menos jogam fora são as que mais perdem venda.
+* **Pedir mais de propósito para aprender não compensou.** Uma variante que aumenta o pedido uma vez a cada duas semanas muda o custo em
+  +0,6% e -0,7%.
+* **Ainda há espaço.** O modelo que considera a falta custa 45% e 134% mais que o mesmo jeito de pedir com a procura verdadeira conhecida.
+
+**A comparação justa.** Na tabela acima, só a regra manual tem uma margem ajustada a seu favor. Dei então o mesmo favor aos modelos: em produtos separados,
+escolhi o múltiplo do pedido que custa menos e o apliquei nos mesmos sorteios. No cenário principal, o modelo que ignora a falta quer 20% a mais no
+primeiro grupo e 50% a mais no segundo. O que considera a falta não quer margem no primeiro e quer 10% no segundo.
+
+*Mudança no custo do modelo que considera a falta, contra o mesmo modelo ignorando a falta:*
+
+| Perder uma venda custa | Dura | Quase sempre abastecido, sem margem | Com a melhor margem | Falta muito, sem margem | Com a melhor margem |
+|---|---|---|---|---|---|
+| 1 | 1 dia | -16% | -6% | -52% | -32% |
+| 1 | 2 dias | -22% | -8% | -76% | -50% |
+| 1 | 4 dias | -22% | -10% | -84% | -65% |
+| 3 | 1 dia | -10% | -4% | -59% | -32% |
+| **3** | **2 dias** | **-22%** | **-6%** | **-79%** | **-54%** |
+| 3 | 4 dias | -25% | -9% | -86% | -69% |
+| 9 | 1 dia | -9% | -4% | -65% | -39% |
+| 9 | 2 dias | -21% | -7% | -82% | -57% |
+| 9 | 4 dias | -26% | -10% | -87% | -74% |
+
+No cenário principal, os intervalos com margem são de 5,2% a 6,2% e de 50% a 57%. Contra a regra manual, o ganho com margem vai de 17% a 69% no primeiro grupo e de 33%
+a 86% no segundo. Essas margens foram escolhidas conhecendo a procura verdadeira, o que nenhuma loja consegue; margens reais seriam piores para todas as regras.
+
+**Três testes que poderiam derrubar o resultado.** A loja simulada foi feita com as mesmas equações do modelo: nível, dias da semana, descontos e tipo de
+contagem. Isso ajuda o modelo, sobretudo contra a regra manual. Com a
+procura em picos repentinos, o ganho sobre ignorar a falta cai para 15% e 77%. Com clientes que sempre pegam o item mais novo, cai para 5% e
+55%. Com dias da semana próprios de cada produto e um nível que vagueia todo dia, para o que o modelo não foi feito, o ganho sobre a regra manual cai de 43%
+e 61% para 35% e 47%. Os três rodaram sem margem nos modelos; com ela, os ganhos pequenos do primeiro grupo podem sumir.
+:::
+
+::: {.rh-section}
+## 5. O pedido entra mesmo em queda?
+
+Entra, mas menos vezes do que a história sugere. Para ver, a procura precisa ficar parada: 25 semanas com a mesma procura, e o modelo que ignora a
+falta, sem margem, treinado de novo toda semana.
+
+| Pedido em proporção do ideal, quase sempre abastecido | Primeira semana | Semana 13 | Semana 25 |
+|---|---|---|---|
+| Perder venda custa 1, dura 1 dia | 85% | 60% | **47%** |
+| Perder venda custa 3, dura 1 dia | 83% | 82% | 82% |
+| Perder venda custa 1, dura 2 dias | 84% | 90% | 91% |
+| Perder venda custa 3, dura 2 dias | 83% | 93% | 94% |
+| Perder venda custa 9, dura 2 dias | 81% | 95% | 96% |
+
+Na primeira linha, a regra abastece para metade dos dias, esgota na outra metade, lê isso como procura baixa e corta de novo. Depois de 25 semanas pede metade do que deveria, e custa mais que a simples média mais 10%. O grupo que falta muito termina em 54% na mesma linha. Quando perder venda é caro ou o produto
+dura mais, sobra folga na prateleira para enxergar a procura, e o pedido se mantém ou sobe.
+
+O modelo que considera a falta fica, em média, a no máximo 1% do pedido ideal em todos esses casos.
+:::
+
+::: {.rh-section}
+## 6. O teste que escolhe a regra errada
+
+Antes de trocar de regra, as empresas costumam testá-la no passado, tomando a venda registrada como procura. Fiz esse teste no histórico
+simulado, com as regras da primeira tabela da seção 4, e comparei a escolha com a verdade.
+
+| Teste no passado | Cenários em que escolhe a regra errada na maioria dos sorteios |
+|---|---|
+| Venda registrada tomada como procura | **9 de 18** |
+| Só os dias sem falta | 1 de 18 |
+
+A variante que pede mais para aprender fica fora desta contagem, porque quase empata com o modelo de que é variante. Com ela, os números seriam 10 e 2.
+
+Quase sempre que o teste errou, a escolha foi o modelo que ignora a falta. O teste usa a mesma venda cortada que enganou o modelo. Em produtos que
+faltam muito, com perder venda custando o mesmo que uma sobra, seguir o teste dobra o custo do produto de um dia. No cenário principal, os dois testes acertam.
+
+**O que fazer no lugar.** Deixar de fora os dias com falta resolve a maior parte dos casos, mas não todos: esses são os dias calmos da seção 2, e em produto
+de um dia quase sempre abastecido, com perder venda custando 3, esse teste também escolhe o modelo que ignora a falta. O caminho mais seguro é um
+teste em lojas de verdade:
+
+1. sorteie quais lojas usam cada regra, em número suficiente e por várias semanas;
+2. dê a cada uma a nota: unidades vendidas vezes o custo de perder uma venda, menos unidades jogadas fora;
+3. compare com a mesma loja antes do teste.
+
+Venda menos sobra, sem o custo, escolhe a regra errada aqui, até no cenário principal. Na simulação, em que todas as regras enfrentam a mesma procura, a nota
+com o custo deu a ordem certa nos 190 cenários.
+:::
+
+::: {.rh-section}
+## 7. Quando não vale a pena
+
+* **Você não registra a falta.** Comece por aí. Um sim ou não por dia já ajuda onde o produto falta muito: com a melhor margem para cada um, o método
+  simples do aplicativo custa 48% menos que a regra manual e 30% menos que o modelo completo cego para a falta.
+* **Seus produtos raramente faltam.** Um modelo que ignora a falta, com uma margem testada na loja, fica a 6% do melhor. O método simples não sabe de
+  desconto, e aí custa 36% mais que esse modelo, embora 17% menos que a regra manual.
+* **Produtos que vendem pouco.** Abaixo de 5 unidades por dia, sem margens, o ganho sobre ignorar a falta cai para cerca de 10% no primeiro grupo.
+* **Poucos produtos.** Com algumas dezenas de itens, uma boa margem por produto e uma anotação do que faltou podem bastar.
+:::
+
+::: {.rh-section}
+## O que já se sabia
+
+A ideia não é nova, nem o uso neste dado. Conrad (1976) mostrou que venda não é procura. Cooper, Homem-de-Mello e Kleywegt (2006) provaram a
+queda em espiral na receita de companhias aéreas. Pedregal e Trapero (2024) e Pedregal, Trapero e Holgado (2025) a simularam em
+estoque. Azar (2026) e Yin, Zheng e Kong (2026) preveem e fazem pedidos neste mesmo dado. Moore, Edwards e Kang (2026) e o
+caderno de Ramdhani e Halim (2026) já tinham mostrado que o jeito de dar nota muda a ordem das regras.
+
+Na busca feita para este caso, não encontrei três coisas juntas: pedido que realimenta o dado do dia seguinte neste conjunto de dados, com
+produto que dura mais de um dia, e a ordem das regras pela venda registrada contra a procura conhecida.
+:::
+
+::: {.rh-section}
+## Limites
+
+* **Os ganhos são simulados.** A loja imita médias, variância e faltas da real, não cada detalhe. Quando o estoque salta quatro vezes de um
+  dia para o outro, a variância simulada fica 19% abaixo num teste artificial.
+* **O cliente não troca de produto.** Na loja real, parte da venda perdida de um item vira venda de outro.
+* **A entrega chega toda manhã**, sem atraso, lote mínimo nem caminhão dividido.
+* **Os descontos dos próximos dias são conhecidos de antemão** pelos modelos. Loja que decide desconto na hora ganha menos.
+* **O pedido para produto que dura mais de um dia é uma aproximação.** Uma conta melhor baixaria o custo de todas as regras com modelo.
+* **Toda a prateleira é vendável até vencer.** Ninguém rejeita produto pela aparência.
+* **Os cenários secundários usaram 5 sorteios**, não 20. Quatro cenários foram rodados de novo, do zero, e deram números idênticos.
+* **O aplicativo é uma demonstração.** Precisa de ao menos 28 dias por produto e não conhece promoção, feriado nem prazo de entrega.
+:::
+
+::: {.rh-section}
+## Aplicado ao seu negócio
+
+Supermercado, padaria, farmácia, distribuidora de alimentos e cooperativa têm o mesmo problema e, em geral, o dado para começar: a venda por dia e o que
+faltou. O trabalho começa medindo quanta procura o seu registro perde, compara a regra atual com uma simples nos produtos que faltam, e só então decide se um
+modelo se paga. Começa com o
+<a href="../oquant.html#packages">Diagnóstico de Dados e IA</a> e roda no seu ambiente.
+:::
+
+::: {.rh-section}
+## Código
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/perishable-replenishment">github.com/rhozon/perishable-replenishment</a>
+</p>
+```
+
+Com Python 3.12 ou mais novo, Node 18 ou mais novo e os dois arquivos de dados na pasta indicada em `SHELFLIFE_DATA`:
+
+```bash
+pip install -e ".[dev]"
+python scripts/study.py run 5        # cerca de uma hora com 5 processos; pode ser retomado
+python scripts/study.py collect
+python scripts/checks.py tune 5 && python scripts/checks.py run 5 && python scripts/checks.py collect
+python scripts/forecasts.py origins
+
+python scripts/export_app.py
+pytest -v
+```
+
+A suíte tem **106 testes**: recuperação e simulação contra respostas conhecidas; o pedido de um dia contra o quantil exato; o que entra no estoque
+é igual ao que vende, fica e vence; pedidos e previsões que não mudam quando o futuro é reescrito; e o JavaScript da página contra o Python em 50 pedidos. Dois deles precisam do dado original. Os outros 104 rodam a cada envio,
+com dados sintéticos.
+:::
+
+::: {.rh-section}
+## Referências
+
+- Azar, J. (2026). A Reproducible, Leakage-Free Pipeline for Censored Demand Forecasting and Inventory Optimization on FreshRetailNet-50K. *Inventions*, 11(5), 89. [doi:10.3390/inventions11050089](https://doi.org/10.3390/inventions11050089)
+- Besbes, O. and Muharremoglu, A. (2013). On Implications of Demand Censoring in the Newsvendor Problem. *Management Science*, 59(6), 1407-1424. [doi:10.1287/mnsc.1120.1654](https://doi.org/10.1287/mnsc.1120.1654)
+- Conrad, S. A. (1976). Sales Data and the Estimation of Demand. *Operational Research Quarterly*, 27(1), 123-127. [doi:10.1057/jors.1976.13](https://doi.org/10.1057/jors.1976.13)
+- Cooper, W. L., Homem-de-Mello, T. and Kleywegt, A. J. (2006). Models of the Spiral-Down Effect in Revenue Management. *Operations Research*, 54(5), 968-987. [doi:10.1287/opre.1060.0304](https://doi.org/10.1287/opre.1060.0304)
+- Huh, W. T. and Rusmevichientong, P. (2009). A Nonparametric Asymptotic Analysis of Inventory Planning with Censored Demand. *Mathematics of Operations Research*, 34(1), 103-123. [doi:10.1287/moor.1080.0355](https://doi.org/10.1287/moor.1080.0355)
+- Moore, J., Edwards, M. and Kang, K. (2026). Adaptive Risk-Aware Decision-Focused Learning for Dynamic Inventory Optimization with Lead Times and Censored Demand. *Social and Management Sciences Research Journal*, 4(2), 254-268. [doi:10.66238/smsrj.v4i2.86](https://doi.org/10.66238/smsrj.v4i2.86)
+- Nahmias, S. (1982). Perishable Inventory Theory: A Review. *Operations Research*, 30(4), 680-708. [doi:10.1287/opre.30.4.680](https://doi.org/10.1287/opre.30.4.680)
+- Nahmias, S. (1994). Demand Estimation in Lost Sales Inventory Systems. *Naval Research Logistics*, 41(6), 739-757. [doi:10.1002/1520-6750(199410)41:6<739::AID-NAV3220410605>3.0.CO;2-A](https://doi.org/10.1002/1520-6750%28199410%2941%3A6%3C739%3A%3AAID-NAV3220410605%3E3.0.CO%3B2-A)
+- Pedregal, D. J. and Trapero, J. R. (2024). Censored Data Forecasting: Applying Tobit Exponential Smoothing with Time Aggregation. [arXiv:2409.05412](https://arxiv.org/abs/2409.05412)
+- Pedregal, D. J., Trapero, J. R. and Holgado, E. (2025). Using Tobit exponential smoothing to enhance demand planning in the presence of censored data. *International Journal of Production Research*, 64(11), 4297-4309. [doi:10.1080/00207543.2025.2600521](https://doi.org/10.1080/00207543.2025.2600521)
+- Ramdhani, M. T. and Halim, E. (2026). FreshRetailNet-50K sample and simulation notebook for daily fresh-produce ordering. *Zenodo*. [doi:10.5281/zenodo.24062712](https://doi.org/10.5281/zenodo.24062712)
+- Sachs, A.-L. and Minner, S. (2014). The data-driven newsvendor with censored demand observations. *International Journal of Production Economics*, 149, 28-36. [doi:10.1016/j.ijpe.2013.04.039](https://doi.org/10.1016/j.ijpe.2013.04.039)
+- van Donselaar, K., van Woensel, T., Broekmeulen, R. and Fransoo, J. (2006). Inventory control of perishables in supermarkets. *International Journal of Production Economics*, 104(2), 462-472. [doi:10.1016/j.ijpe.2004.10.019](https://doi.org/10.1016/j.ijpe.2004.10.019)
+- Wang, Y., Gu, J., Long, L., Li, X., Shen, L., Fu, Z., Zhou, X. and Jiang, X. (2025). FreshRetailNet-50K: A Stockout-Annotated Censored Demand Dataset for Latent Demand Recovery and Forecasting in Fresh Retail. [arXiv:2505.16319](https://arxiv.org/abs/2505.16319) (dados da Dingdong-Inc, [CC BY 4.0](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K))
+- Yin, C., Zheng, Y. and Kong, Z. (2026). Demand Hidden by Stockouts: Censored Demand Recovery and Green Waste-Reduction Forecasting for Sustainable Fresh-Food Consumption Under Emerging-Market Urbanization. *Sustainability*, 18(15), 7642. [doi:10.3390/su18157642](https://doi.org/10.3390/su18157642)
+:::

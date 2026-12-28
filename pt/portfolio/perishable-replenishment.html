@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="O produto acaba às 15h, o sistema registra um dia fraco e pede menos amanhã. Vendas reais de 50 mil pares de loja e produto, uma loja simulada em que a procura verdadeira é conhecida, sete regras de pedido e o jeito como as empresas costumam testá-las, com um aplicativo que roda no navegador e aceita o seu arquivo de vendas.">
+
+<title>Quanto Pedir Amanhã se Hoje a Prateleira Ficou Vazia? Estudo de Caso – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="Quanto Pedir Amanhã se Hoje a Prateleira Ficou Vazia? Estudo de Caso">
+<meta property="og:description" content="O produto acaba às 15h, o sistema registra um dia fraco e pede menos amanhã. Vendas reais de 50 mil pares de loja e produto, uma loja simulada em que a procura verdadeira é conhecida, sete regras de pedido e o jeito como as empresas costumam testá-las, com um aplicativo que roda no navegador e aceita o seu arquivo de vendas.">
+<meta property="og:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Quanto Pedir Amanhã se Hoje a Prateleira Ficou Vazia? Estudo de Caso">
+<meta name="twitter:description" content="O produto acaba às 15h, o sistema registra um dia fraco e pede menos amanhã. Vendas reais de 50 mil pares de loja e produto, uma loja simulada em que a procura verdadeira é conhecida, sete regras de pedido e o jeito como as empresas costumam testá-las, com um aplicativo que roda no navegador e aceita o seu arquivo de vendas.">
+<meta name="twitter:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Procurar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/index.html"> 
+<span class="menu-text">Início</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/experience.html"> 
+<span class="menu-text">Experiência</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/research.html"> 
+<span class="menu-text">Pesquisa</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/portfolio/index.html"> 
+<span class="menu-text">Portfólio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/teaching.html"> 
+<span class="menu-text">Ensino</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/oquant.html"> 
+<span class="menu-text">Consultoria</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV Completo</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/contact.html"> 
+<span class="menu-text">Contato</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">EN</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Estudo de Caso 33 · Dezembro de 2026
+</div>
+<section id="quanto-pedir-amanhã-se-hoje-a-prateleira-ficou-vazia" class="level1">
+<h1>Quanto Pedir Amanhã se Hoje a Prateleira Ficou Vazia?</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Estoque · Perecíveis · Demanda censurada · Problema do jornaleiro · Previsão probabilística · Simulação em ciclo fechado · Viés de backtest · LightGBM · Polars · Python · JavaScript · 106 testes
+</p>
+</section>
+</div>
+<section id="a-pergunta-de-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-pergunta-de-negócio">A pergunta de negócio</h2>
+<p>O produto acaba às 15h. O sistema registra um dia fraco, conclui que pouca gente queria e pede menos para amanhã. Amanhã acaba mais cedo. Pedir demais também tem preço: o que não vende a tempo vai para o lixo.</p>
+<p>Este caso mede quanto custa esse erro e qual regra de pedido o evita sem encher o lixo.</p>
+<p><strong>A resposta curta.</strong> Numa loja simulada, calibrada com vendas reais, em que perder uma venda custa três vezes uma sobra e o produto dura dois dias, dei a cada regra a margem de segurança que mais a favorece. Assim, um modelo que leva a falta em conta custa</p>
+<ul>
+<li><strong>6% menos</strong> que o mesmo modelo ignorando a falta, em produtos quase sempre abastecidos, e <strong>54% menos</strong> em produtos que faltam muito;</li>
+<li><strong>43% e 66% menos</strong> que uma boa regra manual.</li>
+</ul>
+<p>A resposta depende, então, de quanto o produto falta. Se falta pouco, uma margem bem escolhida faz quase todo o trabalho. Se falta muito, nenhuma margem substitui saber que a prateleira ficou vazia. Sem margem nos modelos, os dois primeiros números seriam 22% e 79%, o que exagera o ganho.</p>
+<p>O modelo que considera a falta foi o mais barato nas nove combinações de custo e validade. <strong>O principal limite:</strong> esses ganhos vêm de uma loja simulada. O dado real não mostra estoque, sobra nem preço, então nada aqui diz quanto a empresa dona do dado economizaria.</p>
+</section>
+<section id="os-dados" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="os-dados">Os dados</h2>
+<p>O FreshRetailNet-50K (Wang et al., 2025) traz a venda por hora de 50 mil pares de loja e produto de um varejista chinês de alimentos frescos, de 28 de março a 2 de julho de 2024, com uma marca em cada hora em que o produto estava em falta. É essa marca que torna o caso possível: a maioria das empresas registra a venda, e não a falta.</p>
+<ul>
+<li><strong>Ninguém registrou quem saiu sem comprar.</strong> O modelo põe a procura que falta em cerca de 20% do total. É estimativa.</li>
+<li><strong>A venda é em unidades inteiras.</strong> 99,6% das vendas por hora são múltiplos de 0,1, então um décimo é uma unidade.</li>
+<li><strong>Não há preço, custo, estoque, pedido nem sobra.</strong> Os resultados estão em unidades de um item jogado fora, nunca em dinheiro.</li>
+<li><strong>Não há validade.</strong> Um, dois e quatro dias são cenários.</li>
+<li><strong>São 97 dias</strong>, não um ano. Nada aqui fala de estação do ano.</li>
+</ul>
+</section>
+<section id="experimente" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
+<p>Veja quanto pedir quando mudam os custos e a validade; deixe uma regra aprender com a própria venda por 25 semanas; olhe produtos reais e a venda que não aparece; confira onde o modelo compensa; e cole as suas vendas. O arquivo que você abre é lido pelo seu navegador e não vai para lugar nenhum.</p>
+<link rel="stylesheet" href="../../assets/case33/sim.css?v=1">
+<div id="shl-app" data-src="../../assets/case33/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous"></script>
+<script src="../../assets/case33/core.js?v=1"></script>
+<script src="../../assets/case33/sim.js?v=1"></script>
+</section>
+<section id="recuperar-a-venda-que-não-aconteceu" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="recuperar-a-venda-que-não-aconteceu">1. Recuperar a venda que não aconteceu</h2>
+<p><strong>Método.</strong> Nos dias sem falta, a procura é conhecida. Esvaziei a prateleira de propósito nesses dias, no fim do dia, como acontece na loja, e pedi a cada método que recuperasse o que ficou escondido. As 2.000 séries usadas aqui não tinham servido para escrever o código.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Método</th>
+<th>Viés</th>
+<th>Erro médio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Usar a venda como está</td>
+<td>-25,9%</td>
+<td>25,9%</td>
+</tr>
+<tr class="even">
+<td>Dividir pela fração usual das horas com estoque</td>
+<td>-0,5%</td>
+<td>14,2%</td>
+</tr>
+<tr class="odd">
+<td>Modelo de contagem que sabe da falta</td>
+<td>+1,3%</td>
+<td>11,7%</td>
+</tr>
+<tr class="even">
+<td>Árvores com boosting, treinadas nas horas com estoque</td>
+<td>-3,6%</td>
+<td>10,7%</td>
+</tr>
+</tbody>
+</table>
+<p>A correção mais simples já tira quase todo o viés. Os 25,9% dependem das faltas que eu criei. Não são a perda da empresa real.</p>
+</section>
+<section id="prever-um-teste-que-pode-enganar" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="prever-um-teste-que-pode-enganar">2. Prever: um teste que pode enganar</h2>
+<p>Cada modelo prevê a distribuição inteira dos sete dias seguintes de 10 mil séries. A procura verdadeira só fica registrada nos dias sem falta, então o erro só pode ser medido neles. Menor é melhor.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Erro nos dias sem falta</th>
+<th>Quatro semanas, 29/05 a 25/06</th>
+<th>Semana final, aberta uma vez</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Média móvel por dia da semana</td>
+<td>27,3</td>
+<td>25,9</td>
+</tr>
+<tr class="even">
+<td>Modelo de contagem que ignora a falta</td>
+<td><strong>23,3</strong></td>
+<td>24,6</td>
+</tr>
+<tr class="odd">
+<td>O mesmo modelo considerando a falta</td>
+<td>23,5</td>
+<td><strong>21,5</strong></td>
+</tr>
+<tr class="even">
+<td>Árvores com boosting por quantil</td>
+<td>24,6</td>
+<td>23,7</td>
+</tr>
+<tr class="odd">
+<td>Só a venda e um sim ou não para “faltou”</td>
+<td>26,2</td>
+<td>23,8</td>
+</tr>
+</tbody>
+</table>
+<p>Nas quatro semanas, as duas versões do modelo empatam. Na semana final, ganha a que considera a falta.</p>
+<p><strong>Os dias sem falta são os mais calmos</strong>, e isso favorece quem prevê baixo. Olhar todos os dias diz mais: quando um dia que esgotou já vendeu acima do previsto, a previsão com certeza ficou baixa. Nas quatro semanas, o nível que deveria cobrir a procura em 90% dos dias cobre no máximo 89,8% no modelo que ignora a falta, e o que deveria cobrir 50% cobre no máximo 47%. O modelo que considera a falta é compatível com as metas de 50%, 75% e 90%, e erra a de 10%: esse nível cobre ao menos 12% dos dias.</p>
+</section>
+<section id="uma-loja-em-que-a-procura-verdadeira-é-conhecida" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="uma-loja-em-que-a-procura-verdadeira-é-conhecida">3. Uma loja em que a procura verdadeira é conhecida</h2>
+<p>Para comparar regras de pedido é preciso saber a procura que se perdeu, e nenhuma loja real sabe. A loja simulada copia, para cada produto real, o nível, os dias da semana, os descontos, a oscilação diária e as faltas. As regras só veem o que uma loja veria: venda, falta, o calendário e os descontos planejados para os próximos dias, que as regras manuais e o método simples ignoram. A procura fica guardada e só serve para dar a nota.</p>
+<p><strong>Foram três rodadas até acertar.</strong> Exigi média, variância, dias sem venda e taxa de falta a no máximo 10% do real. As duas primeiras versões reprovaram. A terceira foi congelada e passou em séries nunca usadas antes; a maior diferença é a variância, 8,9% acima no grupo quase sempre abastecido. O estudo parte de dois grupos: produtos com ao menos 70% dos dias sem falta e produtos com no máximo 40%. O primeiro corte estava planejado em 80% e teve de baixar, porque só 1.315 séries o atingiam.</p>
+<p><strong>Como o pedido é calculado.</strong> Para produto de um dia, o melhor pedido é um clássico: se perder uma venda custa 3 e uma sobra custa 1, tenha estoque para cobrir a procura em 3 de cada 4 dias. Para produto que dura mais, uso uma aproximação simples: comparar a chance de vender mais uma unidade hoje com a chance de ela vencer. Ela pede um pouco menos que o ideal.</p>
+</section>
+<section id="sete-regras-lado-a-lado" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="sete-regras-lado-a-lado">4. Sete regras, lado a lado</h2>
+<p>Cada regra faz 62 pedidos diários para 1.000 produtos, vende, registra e aprende com o que vendeu. Isso se repete 20 vezes, com produtos e procura sorteados de novo. Perder uma venda custa 3, uma sobra custa 1 e o produto dura dois dias.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Regra</th>
+<th>Quase sempre abastecido: custo</th>
+<th>Venda perdida</th>
+<th>Sobra</th>
+<th>Falta muito: custo</th>
+<th>Venda perdida</th>
+<th>Sobra</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Média dos últimos 4 mesmos dias da semana, +10%</td>
+<td>94,8</td>
+<td>30,9%</td>
+<td>2,0%</td>
+<td>133,6</td>
+<td>44,5%</td>
+<td>0,2%</td>
+</tr>
+<tr class="even">
+<td>A mesma, +20% depois de uma falta</td>
+<td>79,5</td>
+<td>25,6%</td>
+<td>2,9%</td>
+<td>103,2</td>
+<td>34,3%</td>
+<td>0,4%</td>
+</tr>
+<tr class="odd">
+<td>Regra manual com a melhor margem</td>
+<td>44,6</td>
+<td>9,9%</td>
+<td>15,0%</td>
+<td>34,1</td>
+<td>8,4%</td>
+<td>8,9%</td>
+</tr>
+<tr class="even">
+<td>Só venda e “faltou” (última aba do aplicativo)</td>
+<td>38,9</td>
+<td>9,0%</td>
+<td>12,0%</td>
+<td>20,3</td>
+<td>5,4%</td>
+<td>4,2%</td>
+</tr>
+<tr class="odd">
+<td>Modelo que ignora a falta</td>
+<td>32,5</td>
+<td>8,7%</td>
+<td>6,3%</td>
+<td>65,0</td>
+<td>21,4%</td>
+<td>0,8%</td>
+</tr>
+<tr class="even">
+<td><strong>Modelo que considera a falta</strong></td>
+<td><strong>25,5</strong></td>
+<td>5,1%</td>
+<td>10,4%</td>
+<td><strong>13,2</strong></td>
+<td>3,3%</td>
+<td>3,3%</td>
+</tr>
+<tr class="odd">
+<td>Conhece a procura verdadeira, mesmo jeito de pedir</td>
+<td>17,6</td>
+<td>3,3%</td>
+<td>7,7%</td>
+<td>5,7</td>
+<td>1,1%</td>
+<td>2,4%</td>
+</tr>
+</tbody>
+</table>
+<p><em>Custo por 100 unidades de procura, com uma sobra valendo 1. Venda perdida e sobra em proporção da procura. Os grupos têm procura diferente: compare regras dentro do mesmo grupo. As faixas entre parênteses, aqui e abaixo, são intervalos de 95% entre os 20 sorteios. Não cobrem erros da própria loja simulada.</em></p>
+<ul>
+<li><strong>Menos sobra não é regra melhor.</strong> As regras que menos jogam fora são as que mais perdem venda.</li>
+<li><strong>Pedir mais de propósito para aprender não compensou.</strong> Uma variante que aumenta o pedido uma vez a cada duas semanas muda o custo em +0,6% e -0,7%.</li>
+<li><strong>Ainda há espaço.</strong> O modelo que considera a falta custa 45% e 134% mais que o mesmo jeito de pedir com a procura verdadeira conhecida.</li>
+</ul>
+<p><strong>A comparação justa.</strong> Na tabela acima, só a regra manual tem uma margem ajustada a seu favor. Dei então o mesmo favor aos modelos: em produtos separados, escolhi o múltiplo do pedido que custa menos e o apliquei nos mesmos sorteios. No cenário principal, o modelo que ignora a falta quer 20% a mais no primeiro grupo e 50% a mais no segundo. O que considera a falta não quer margem no primeiro e quer 10% no segundo.</p>
+<p><em>Mudança no custo do modelo que considera a falta, contra o mesmo modelo ignorando a falta:</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Perder uma venda custa</th>
+<th>Dura</th>
+<th>Quase sempre abastecido, sem margem</th>
+<th>Com a melhor margem</th>
+<th>Falta muito, sem margem</th>
+<th>Com a melhor margem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1 dia</td>
+<td>-16%</td>
+<td>-6%</td>
+<td>-52%</td>
+<td>-32%</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>2 dias</td>
+<td>-22%</td>
+<td>-8%</td>
+<td>-76%</td>
+<td>-50%</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>4 dias</td>
+<td>-22%</td>
+<td>-10%</td>
+<td>-84%</td>
+<td>-65%</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>1 dia</td>
+<td>-10%</td>
+<td>-4%</td>
+<td>-59%</td>
+<td>-32%</td>
+</tr>
+<tr class="odd">
+<td><strong>3</strong></td>
+<td><strong>2 dias</strong></td>
+<td><strong>-22%</strong></td>
+<td><strong>-6%</strong></td>
+<td><strong>-79%</strong></td>
+<td><strong>-54%</strong></td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>4 dias</td>
+<td>-25%</td>
+<td>-9%</td>
+<td>-86%</td>
+<td>-69%</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>1 dia</td>
+<td>-9%</td>
+<td>-4%</td>
+<td>-65%</td>
+<td>-39%</td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td>2 dias</td>
+<td>-21%</td>
+<td>-7%</td>
+<td>-82%</td>
+<td>-57%</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>4 dias</td>
+<td>-26%</td>
+<td>-10%</td>
+<td>-87%</td>
+<td>-74%</td>
+</tr>
+</tbody>
+</table>
+<p>No cenário principal, os intervalos com margem são de 5,2% a 6,2% e de 50% a 57%. Contra a regra manual, o ganho com margem vai de 17% a 69% no primeiro grupo e de 33% a 86% no segundo. Essas margens foram escolhidas conhecendo a procura verdadeira, o que nenhuma loja consegue; margens reais seriam piores para todas as regras.</p>
+<p><strong>Três testes que poderiam derrubar o resultado.</strong> A loja simulada foi feita com as mesmas equações do modelo: nível, dias da semana, descontos e tipo de contagem. Isso ajuda o modelo, sobretudo contra a regra manual. Com a procura em picos repentinos, o ganho sobre ignorar a falta cai para 15% e 77%. Com clientes que sempre pegam o item mais novo, cai para 5% e 55%. Com dias da semana próprios de cada produto e um nível que vagueia todo dia, para o que o modelo não foi feito, o ganho sobre a regra manual cai de 43% e 61% para 35% e 47%. Os três rodaram sem margem nos modelos; com ela, os ganhos pequenos do primeiro grupo podem sumir.</p>
+</section>
+<section id="o-pedido-entra-mesmo-em-queda" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="o-pedido-entra-mesmo-em-queda">5. O pedido entra mesmo em queda?</h2>
+<p>Entra, mas menos vezes do que a história sugere. Para ver, a procura precisa ficar parada: 25 semanas com a mesma procura, e o modelo que ignora a falta, sem margem, treinado de novo toda semana.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pedido em proporção do ideal, quase sempre abastecido</th>
+<th>Primeira semana</th>
+<th>Semana 13</th>
+<th>Semana 25</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Perder venda custa 1, dura 1 dia</td>
+<td>85%</td>
+<td>60%</td>
+<td><strong>47%</strong></td>
+</tr>
+<tr class="even">
+<td>Perder venda custa 3, dura 1 dia</td>
+<td>83%</td>
+<td>82%</td>
+<td>82%</td>
+</tr>
+<tr class="odd">
+<td>Perder venda custa 1, dura 2 dias</td>
+<td>84%</td>
+<td>90%</td>
+<td>91%</td>
+</tr>
+<tr class="even">
+<td>Perder venda custa 3, dura 2 dias</td>
+<td>83%</td>
+<td>93%</td>
+<td>94%</td>
+</tr>
+<tr class="odd">
+<td>Perder venda custa 9, dura 2 dias</td>
+<td>81%</td>
+<td>95%</td>
+<td>96%</td>
+</tr>
+</tbody>
+</table>
+<p>Na primeira linha, a regra abastece para metade dos dias, esgota na outra metade, lê isso como procura baixa e corta de novo. Depois de 25 semanas pede metade do que deveria, e custa mais que a simples média mais 10%. O grupo que falta muito termina em 54% na mesma linha. Quando perder venda é caro ou o produto dura mais, sobra folga na prateleira para enxergar a procura, e o pedido se mantém ou sobe.</p>
+<p>O modelo que considera a falta fica, em média, a no máximo 1% do pedido ideal em todos esses casos.</p>
+</section>
+<section id="o-teste-que-escolhe-a-regra-errada" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="o-teste-que-escolhe-a-regra-errada">6. O teste que escolhe a regra errada</h2>
+<p>Antes de trocar de regra, as empresas costumam testá-la no passado, tomando a venda registrada como procura. Fiz esse teste no histórico simulado, com as regras da primeira tabela da seção 4, e comparei a escolha com a verdade.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Teste no passado</th>
+<th>Cenários em que escolhe a regra errada na maioria dos sorteios</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Venda registrada tomada como procura</td>
+<td><strong>9 de 18</strong></td>
+</tr>
+<tr class="even">
+<td>Só os dias sem falta</td>
+<td>1 de 18</td>
+</tr>
+</tbody>
+</table>
+<p>A variante que pede mais para aprender fica fora desta contagem, porque quase empata com o modelo de que é variante. Com ela, os números seriam 10 e 2.</p>
+<p>Quase sempre que o teste errou, a escolha foi o modelo que ignora a falta. O teste usa a mesma venda cortada que enganou o modelo. Em produtos que faltam muito, com perder venda custando o mesmo que uma sobra, seguir o teste dobra o custo do produto de um dia. No cenário principal, os dois testes acertam.</p>
+<p><strong>O que fazer no lugar.</strong> Deixar de fora os dias com falta resolve a maior parte dos casos, mas não todos: esses são os dias calmos da seção 2, e em produto de um dia quase sempre abastecido, com perder venda custando 3, esse teste também escolhe o modelo que ignora a falta. O caminho mais seguro é um teste em lojas de verdade:</p>
+<ol type="1">
+<li>sorteie quais lojas usam cada regra, em número suficiente e por várias semanas;</li>
+<li>dê a cada uma a nota: unidades vendidas vezes o custo de perder uma venda, menos unidades jogadas fora;</li>
+<li>compare com a mesma loja antes do teste.</li>
+</ol>
+<p>Venda menos sobra, sem o custo, escolhe a regra errada aqui, até no cenário principal. Na simulação, em que todas as regras enfrentam a mesma procura, a nota com o custo deu a ordem certa nos 190 cenários.</p>
+</section>
+<section id="quando-não-vale-a-pena" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="quando-não-vale-a-pena">7. Quando não vale a pena</h2>
+<ul>
+<li><strong>Você não registra a falta.</strong> Comece por aí. Um sim ou não por dia já ajuda onde o produto falta muito: com a melhor margem para cada um, o método simples do aplicativo custa 48% menos que a regra manual e 30% menos que o modelo completo cego para a falta.</li>
+<li><strong>Seus produtos raramente faltam.</strong> Um modelo que ignora a falta, com uma margem testada na loja, fica a 6% do melhor. O método simples não sabe de desconto, e aí custa 36% mais que esse modelo, embora 17% menos que a regra manual.</li>
+<li><strong>Produtos que vendem pouco.</strong> Abaixo de 5 unidades por dia, sem margens, o ganho sobre ignorar a falta cai para cerca de 10% no primeiro grupo.</li>
+<li><strong>Poucos produtos.</strong> Com algumas dezenas de itens, uma boa margem por produto e uma anotação do que faltou podem bastar.</li>
+</ul>
+</section>
+<section id="o-que-já-se-sabia" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="o-que-já-se-sabia">O que já se sabia</h2>
+<p>A ideia não é nova, nem o uso neste dado. Conrad (1976) mostrou que venda não é procura. Cooper, Homem-de-Mello e Kleywegt (2006) provaram a queda em espiral na receita de companhias aéreas. Pedregal e Trapero (2024) e Pedregal, Trapero e Holgado (2025) a simularam em estoque. Azar (2026) e Yin, Zheng e Kong (2026) preveem e fazem pedidos neste mesmo dado. Moore, Edwards e Kang (2026) e o caderno de Ramdhani e Halim (2026) já tinham mostrado que o jeito de dar nota muda a ordem das regras.</p>
+<p>Na busca feita para este caso, não encontrei três coisas juntas: pedido que realimenta o dado do dia seguinte neste conjunto de dados, com produto que dura mais de um dia, e a ordem das regras pela venda registrada contra a procura conhecida.</p>
+</section>
+<section id="limites" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limites">Limites</h2>
+<ul>
+<li><strong>Os ganhos são simulados.</strong> A loja imita médias, variância e faltas da real, não cada detalhe. Quando o estoque salta quatro vezes de um dia para o outro, a variância simulada fica 19% abaixo num teste artificial.</li>
+<li><strong>O cliente não troca de produto.</strong> Na loja real, parte da venda perdida de um item vira venda de outro.</li>
+<li><strong>A entrega chega toda manhã</strong>, sem atraso, lote mínimo nem caminhão dividido.</li>
+<li><strong>Os descontos dos próximos dias são conhecidos de antemão</strong> pelos modelos. Loja que decide desconto na hora ganha menos.</li>
+<li><strong>O pedido para produto que dura mais de um dia é uma aproximação.</strong> Uma conta melhor baixaria o custo de todas as regras com modelo.</li>
+<li><strong>Toda a prateleira é vendável até vencer.</strong> Ninguém rejeita produto pela aparência.</li>
+<li><strong>Os cenários secundários usaram 5 sorteios</strong>, não 20. Quatro cenários foram rodados de novo, do zero, e deram números idênticos.</li>
+<li><strong>O aplicativo é uma demonstração.</strong> Precisa de ao menos 28 dias por produto e não conhece promoção, feriado nem prazo de entrega.</li>
+</ul>
+</section>
+<section id="aplicado-ao-seu-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="aplicado-ao-seu-negócio">Aplicado ao seu negócio</h2>
+<p>Supermercado, padaria, farmácia, distribuidora de alimentos e cooperativa têm o mesmo problema e, em geral, o dado para começar: a venda por dia e o que faltou. O trabalho começa medindo quanta procura o seu registro perde, compara a regra atual com uma simples nos produtos que faltam, e só então decide se um modelo se paga. Começa com o <a href="../oquant.html#packages">Diagnóstico de Dados e IA</a> e roda no seu ambiente.</p>
+</section>
+<section id="código" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="código">Código</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/perishable-replenishment">github.com/rhozon/perishable-replenishment</a>
+</p>
+<p>Com Python 3.12 ou mais novo, Node 18 ou mais novo e os dois arquivos de dados na pasta indicada em <code>SHELFLIFE_DATA</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/study.py run 5        <span class="co"># cerca de uma hora com 5 processos; pode ser retomado</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/study.py collect</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/checks.py tune 5 <span class="kw">&amp;&amp;</span> <span class="ex">python</span> scripts/checks.py run 5 <span class="kw">&amp;&amp;</span> <span class="ex">python</span> scripts/checks.py collect</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/forecasts.py origins</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/export_app.py</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A suíte tem <strong>106 testes</strong>: recuperação e simulação contra respostas conhecidas; o pedido de um dia contra o quantil exato; o que entra no estoque é igual ao que vende, fica e vence; pedidos e previsões que não mudam quando o futuro é reescrito; e o JavaScript da página contra o Python em 50 pedidos. Dois deles precisam do dado original. Os outros 104 rodam a cada envio, com dados sintéticos.</p>
+</section>
+<section id="referências" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="referências">Referências</h2>
+<ul>
+<li>Azar, J. (2026). A Reproducible, Leakage-Free Pipeline for Censored Demand Forecasting and Inventory Optimization on FreshRetailNet-50K. <em>Inventions</em>, 11(5), 89. <a href="https://doi.org/10.3390/inventions11050089">doi:10.3390/inventions11050089</a></li>
+<li>Besbes, O. and Muharremoglu, A. (2013). On Implications of Demand Censoring in the Newsvendor Problem. <em>Management Science</em>, 59(6), 1407-1424. <a href="https://doi.org/10.1287/mnsc.1120.1654">doi:10.1287/mnsc.1120.1654</a></li>
+<li>Conrad, S. A. (1976). Sales Data and the Estimation of Demand. <em>Operational Research Quarterly</em>, 27(1), 123-127. <a href="https://doi.org/10.1057/jors.1976.13">doi:10.1057/jors.1976.13</a></li>
+<li>Cooper, W. L., Homem-de-Mello, T. and Kleywegt, A. J. (2006). Models of the Spiral-Down Effect in Revenue Management. <em>Operations Research</em>, 54(5), 968-987. <a href="https://doi.org/10.1287/opre.1060.0304">doi:10.1287/opre.1060.0304</a></li>
+<li>Huh, W. T. and Rusmevichientong, P. (2009). A Nonparametric Asymptotic Analysis of Inventory Planning with Censored Demand. <em>Mathematics of Operations Research</em>, 34(1), 103-123. <a href="https://doi.org/10.1287/moor.1080.0355">doi:10.1287/moor.1080.0355</a></li>
+<li>Moore, J., Edwards, M. and Kang, K. (2026). Adaptive Risk-Aware Decision-Focused Learning for Dynamic Inventory Optimization with Lead Times and Censored Demand. <em>Social and Management Sciences Research Journal</em>, 4(2), 254-268. <a href="https://doi.org/10.66238/smsrj.v4i2.86">doi:10.66238/smsrj.v4i2.86</a></li>
+<li>Nahmias, S. (1982). Perishable Inventory Theory: A Review. <em>Operations Research</em>, 30(4), 680-708. <a href="https://doi.org/10.1287/opre.30.4.680">doi:10.1287/opre.30.4.680</a></li>
+<li>Nahmias, S. (1994). Demand Estimation in Lost Sales Inventory Systems. <em>Naval Research Logistics</em>, 41(6), 739-757. <a href="https://doi.org/10.1002/1520-6750%28199410%2941%3A6%3C739%3A%3AAID-NAV3220410605%3E3.0.CO%3B2-A">doi:10.1002/1520-6750(199410)41:6&lt;739::AID-NAV3220410605&gt;3.0.CO;2-A</a></li>
+<li>Pedregal, D. J. and Trapero, J. R. (2024). Censored Data Forecasting: Applying Tobit Exponential Smoothing with Time Aggregation. <a href="https://arxiv.org/abs/2409.05412">arXiv:2409.05412</a></li>
+<li>Pedregal, D. J., Trapero, J. R. and Holgado, E. (2025). Using Tobit exponential smoothing to enhance demand planning in the presence of censored data. <em>International Journal of Production Research</em>, 64(11), 4297-4309. <a href="https://doi.org/10.1080/00207543.2025.2600521">doi:10.1080/00207543.2025.2600521</a></li>
+<li>Ramdhani, M. T. and Halim, E. (2026). FreshRetailNet-50K sample and simulation notebook for daily fresh-produce ordering. <em>Zenodo</em>. <a href="https://doi.org/10.5281/zenodo.24062712">doi:10.5281/zenodo.24062712</a></li>
+<li>Sachs, A.-L. and Minner, S. (2014). The data-driven newsvendor with censored demand observations. <em>International Journal of Production Economics</em>, 149, 28-36. <a href="https://doi.org/10.1016/j.ijpe.2013.04.039">doi:10.1016/j.ijpe.2013.04.039</a></li>
+<li>van Donselaar, K., van Woensel, T., Broekmeulen, R. and Fransoo, J. (2006). Inventory control of perishables in supermarkets. <em>International Journal of Production Economics</em>, 104(2), 462-472. <a href="https://doi.org/10.1016/j.ijpe.2004.10.019">doi:10.1016/j.ijpe.2004.10.019</a></li>
+<li>Wang, Y., Gu, J., Long, L., Li, X., Shen, L., Fu, Z., Zhou, X. and Jiang, X. (2025). FreshRetailNet-50K: A Stockout-Annotated Censored Demand Dataset for Latent Demand Recovery and Forecasting in Fresh Retail. <a href="https://arxiv.org/abs/2505.16319">arXiv:2505.16319</a> (dados da Dingdong-Inc, <a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K">CC BY 4.0</a>)</li>
+<li>Yin, C., Zheng, Y. and Kong, Z. (2026). Demand Hidden by Stockouts: Censored Demand Recovery and Green Waste-Reduction Forecasting for Sustainable Fresh-Food Consumption Under Emerging-Market Urbanization. <em>Sustainability</em>, 18(15), 7642. <a href="https://doi.org/10.3390/su18157642">doi:10.3390/su18157642</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrista &amp; Cientista de Dados · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

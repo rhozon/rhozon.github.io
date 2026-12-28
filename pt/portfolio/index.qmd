@@ -380,6 +380,19 @@ topo.
     </p>
     <p><a href="b2b-lead-scoring-mlops.html">Ler o caso </a></p>
   </div>
+
+  <div class="rh-card">
+    <h3><a href="perishable-replenishment.html">Quanto Pedir Amanhã se Hoje a Prateleira Ficou Vazia?</a></h3>
+    <p>A venda registrada esconde a procura perdida na prateleira vazia. Vendas reais por hora de 50 mil
+    pares de loja e produto calibram uma loja simulada em que a procura verdadeira é conhecida, e sete
+    regras de pedido aprendem com a própria venda dentro dela. Onde o produto falta pouco, uma boa margem
+    faz quase todo o trabalho; onde falta muito, nada substitui registrar a falta. Com um aplicativo que
+    lê o seu arquivo de vendas no navegador.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Estoque &middot; Perecíveis &middot; Demanda censurada &middot; Simulação em ciclo fechado &middot; Viés de backtest
+    </p>
+    <p><a href="perishable-replenishment.html">Ler o caso </a></p>
+  </div>
 </div>
 ```
 :::
