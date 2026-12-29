@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Quem vende remédio ao governo escolhe um preço sem saber até onde os rivais vão. Com 2,1 milhões de propostas públicas do Compras.gov.br, este caso estima a chance de ganhar a cada preço, sugere o preço que mais rende e compara o modelo com regras simples, com um aplicativo que roda no navegador.">
+
+<title>Que Preço Ganha a Licitação? Estudo de Caso – Rodrigo Hermont Ozon</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-b7108238545c7aa9b4ba43f5fd76eb99.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-b54426dcde9c56de93b932e5108fca42.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0H8KEXEMKH"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0H8KEXEMKH', { 'anonymize_ip': true});
+</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="Que Preço Ganha a Licitação? Estudo de Caso">
+<meta property="og:description" content="Quem vende remédio ao governo escolhe um preço sem saber até onde os rivais vão. Com 2,1 milhões de propostas públicas do Compras.gov.br, este caso estima a chance de ganhar a cada preço, sugere o preço que mais rende e compara o modelo com regras simples, com um aplicativo que roda no navegador.">
+<meta property="og:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta property="og:site_name" content="Rodrigo Hermont Ozon">
+<meta name="twitter:title" content="Que Preço Ganha a Licitação? Estudo de Caso">
+<meta name="twitter:description" content="Quem vende remédio ao governo escolhe um preço sem saber até onde os rivais vão. Com 2,1 milhões de propostas públicas do Compras.gov.br, este caso estima a chance de ganhar a cada preço, sugere o preço que mais rende e compara o modelo com regras simples, com um aplicativo que roda no navegador.">
+<meta name="twitter:image" content="https://rhozon.github.io/pt/portfolio/assets/profile_square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Rodrigo Hermont Ozon</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Procurar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/index.html"> 
+<span class="menu-text">Início</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/experience.html"> 
+<span class="menu-text">Experiência</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/research.html"> 
+<span class="menu-text">Pesquisa</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/portfolio/index.html"> 
+<span class="menu-text">Portfólio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/teaching.html"> 
+<span class="menu-text">Ensino</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/oquant.html"> 
+<span class="menu-text">Consultoria</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV Completo</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../pt/contact.html"> 
+<span class="menu-text">Contato</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">EN</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/rodrigohermontozon/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rhozon"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<div class="rh-section">
+<div class="rh-kicker">
+Estudo de Caso 34 · Dezembro de 2026
+</div>
+<section id="que-preço-ganha-a-licitação" class="level1">
+<h1>Que Preço Ganha a Licitação?</h1>
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Precificação · Licitações públicas · Medicamentos · Leilão reverso · Probabilidade calibrada · Decisão por margem esperada · LightGBM monotônico · DuckDB · Python · JavaScript · 26 testes
+</p>
+</section>
+</div>
+<section id="a-pergunta-de-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="a-pergunta-de-negócio">A pergunta de negócio</h2>
+<p>Uma distribuidora quer vender omeprazol a uma prefeitura. Com preço alto, perde. Com preço baixo demais, ganha e quase não lucra. E antes disso há outra pergunta: vale a pena gastar tempo nesse item?</p>
+<p>Este caso usa as propostas públicas do Compras.gov.br, inclusive as que perderam, para responder às duas.</p>
+<p><strong>A resposta curta.</strong></p>
+<ul>
+<li><strong>Olhe a referência antes do preço.</strong> Quando o valor de referência do órgão fica abaixo do preço típico do produto, cerca de metade dos itens termina sem vencedor. Quando fica bem acima, cerca de um em cada dez.</li>
+<li><strong>Repetir o preço típico é quase sempre a pior regra.</strong> O modelo rendeu mais que ela em todos os cenários.</li>
+<li><strong>Uma regra de uma linha chega perto do modelo, e às vezes passa.</strong> Ela oferece uma fração fixa da referência, bem ajustada. O modelo só ganha dela com clareza quando o seu custo é baixo (60% do preço típico): 16,7 contra 14,5 para cada 100 licitados. Com custo mais alto, a regra simples empata ou vence.</li>
+</ul>
+<p><strong>O principal limite:</strong> a margem vem de uma simulação sobre licitações já encerradas. O custo de cada fornecedor não é público, então uso três cenários de custo. E nenhum rival reage ao seu preço.</p>
+</section>
+<section id="os-dados" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="os-dados">Os dados</h2>
+<p>Os arquivos abertos do Compras.gov.br trazem cada item licitado, o valor de referência, o resultado e todas as propostas dos itens com vencedor. Fiquei com medicamentos, critério de menor preço, publicados de janeiro de 2024 a março de 2026.</p>
+<ul>
+<li><strong>428.762 itens</strong> em 28.042 licitações; 289.219 tiveram vencedor, com 2,1 milhões de propostas aceitas.</li>
+<li><strong>199.666 itens entram no estudo de preço</strong>, de 2.528 combinações de produto e unidade. Dos outros, 139.543 não têm vencedor com preço aproveitável, 83.501 não têm dez resultados no ano anterior e 6.052 têm preço que parece erro de unidade, ou referência ou quantidade zerada.</li>
+<li><strong>O preço típico</strong> é a mediana dos preços vencedores do mesmo produto e unidade nos 365 dias anteriores, só com resultados decididos antes da publicação do item.</li>
+<li><strong>A regra foi conferida no dado.</strong> Entre as propostas aceitas, a primeira colocada é a mais barata em 99,8% dos itens. Em 14,3% deles houve proposta mais barata recusada: preço não basta, a documentação também decide.</li>
+<li><strong>Os dados param em março de 2026.</strong> Os arquivos oficiais perdem o código do produto nos itens publicados do fim de abril a setembro.</li>
+</ul>
+<p>Não cito fornecedor nem órgão. Preço alto num item não prova irregularidade: quantidade, prazo e local de entrega mudam o custo.</p>
+</section>
+<section id="experimente" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="experimente">Experimente</h2>
+<p>Escolha um medicamento, ponha o seu custo e veja a chance de ganhar em cada preço. O modelo roda no seu navegador; nada do que você digita sai dele.</p>
+<link rel="stylesheet" href="../../assets/case34/sim.css?v=1">
+<div id="tdr-app" data-src="../../assets/case34/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous"></script>
+<script src="../../assets/case34/core.js?v=1"></script>
+<script src="../../assets/case34/sim.js?v=1"></script>
+</section>
+<section id="vale-a-pena-entrar" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="vale-a-pena-entrar">1. Vale a pena entrar?</h2>
+<p>Em 174.766 itens concluídos com referência pública e preço típico, 21,9% terminaram sem vencedor.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Referência dividida pelo preço típico</th>
+<th>Itens</th>
+<th>Terminou sem vencedor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Menos de 0,7</td>
+<td>3.591</td>
+<td>50,9%</td>
+</tr>
+<tr class="even">
+<td>0,7 a 0,9</td>
+<td>9.832</td>
+<td>46,8%</td>
+</tr>
+<tr class="odd">
+<td>0,9 a 1,1</td>
+<td>40.007</td>
+<td>35,2%</td>
+</tr>
+<tr class="even">
+<td>1,1 a 1,5</td>
+<td>52.402</td>
+<td>19,2%</td>
+</tr>
+<tr class="odd">
+<td>1,5 a 2,5</td>
+<td>42.560</td>
+<td>11,7%</td>
+</tr>
+<tr class="even">
+<td>Mais de 2,5</td>
+<td>26.374</td>
+<td>10,4%</td>
+</tr>
+</tbody>
+</table>
+<p>Pode ser que órgãos com referência baixa tenham outros problemas, como atraso no pagamento. Por isso comparei itens <strong>da mesma licitação</strong>, com o mesmo órgão e o mesmo edital: os de referência abaixo de 0,9 falham 23,6 pontos a mais (22,0 a 25,1). Ainda é associação, mas o comprador já não a explica.</p>
+<p><strong>A concorrência aparece no preço.</strong> Com uma só proposta aceita, o vencedor fica 11% acima do preço típico. Com dez ou mais, 11% abaixo.</p>
+</section>
+<section id="quanto-vale-cada-preço" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="quanto-vale-cada-preço">2. Quanto vale cada preço?</h2>
+<p>O modelo responde “se eu oferecer este preço neste item, qual a chance de ganhar?”. Três decisões importam:</p>
+<ol type="1">
+<li><strong>Preços de treino sorteados.</strong> Quem oferece barato costuma ter custo baixo naquele dia. Se o modelo aprendesse com os lances como foram feitos, misturaria o efeito do preço com o de quem o deu. Sorteio um preço entre um quarto e quatro vezes o típico e pergunto se ele ganharia dos rivais que apareceram.</li>
+<li><strong>Preço maior nunca aumenta a chance.</strong> Isso é imposto ao modelo.</li>
+<li><strong>Só o que se sabe antes.</strong> O número de concorrentes do próprio item não entra; entra o usual do produto.</li>
+</ol>
+<p>O teste usa 15.612 itens de janeiro a março de 2026, que o modelo não viu.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Medida no teste</th>
+<th>Histórico do produto</th>
+<th>Modelo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Separar quem ganha de quem perde (AUC), preço sorteado</td>
+<td>0,978</td>
+<td><strong>0,984</strong></td>
+</tr>
+<tr class="even">
+<td>Erro da probabilidade (perda logarítmica, menor é melhor), preço sorteado</td>
+<td>0,194</td>
+<td><strong>0,165</strong></td>
+</tr>
+<tr class="odd">
+<td>Separar quem ganha de quem perde (AUC), lances reais</td>
+<td>0,743</td>
+<td><strong>0,803</strong></td>
+</tr>
+<tr class="even">
+<td>Erro da probabilidade, lances reais</td>
+<td>0,570</td>
+<td><strong>0,499</strong></td>
+</tr>
+</tbody>
+</table>
+<p>O AUC com preço sorteado é alto porque muitos preços são absurdos, e isso é fácil. A linha dos lances reais é a que mostra a dificuldade.</p>
+<p><strong>Onde ele erra.</strong> Com preço sorteado, quando diz 65%, acontece 65%; nas chances baixas ele é pessimista: diz 25% e acontece 35%. Nos lances reais, exagera as chances altas: diz 95% e acontece 69%. A explicação mais provável é que, quando o custo cai para um, cai para todos.</p>
+</section>
+<section id="isso-vira-margem" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="isso-vira-margem">3. Isso vira margem?</h2>
+<p>Refiz as licitações do teste no lugar de um concorrente sorteado, com cinco regras de preço. As regras simples foram ajustadas nos três meses anteriores. Cada número é a margem para <strong>cada 100 licitados</strong> ao preço típico, e item perdido conta zero. Item maior pesa mais, com um teto: o 1% de maior valor pesa como o menor deles.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Regra</th>
+<th>Custo 60%</th>
+<th>Custo 75%</th>
+<th>Custo 90%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Repetir o preço típico</td>
+<td>12,1</td>
+<td>7,5</td>
+<td>2,9</td>
+</tr>
+<tr class="even">
+<td>Múltiplo fixo do preço típico</td>
+<td>14,3</td>
+<td>8,2</td>
+<td>3,7</td>
+</tr>
+<tr class="odd">
+<td>Histórico do produto</td>
+<td>14,4</td>
+<td>8,2</td>
+<td>4,6</td>
+</tr>
+<tr class="even">
+<td>Fração fixa da referência</td>
+<td>14,5</td>
+<td>9,4</td>
+<td>4,7</td>
+</tr>
+<tr class="odd">
+<td><strong>Modelo</strong></td>
+<td><strong>16,7</strong></td>
+<td>9,0</td>
+<td>4,2</td>
+</tr>
+<tr class="even">
+<td>Saber o lance dos rivais</td>
+<td>30,6</td>
+<td>18,6</td>
+<td>9,8</td>
+</tr>
+</tbody>
+</table>
+<p>O teto importa: no teste, 157 itens somam 59% do valor. Por isso repeti a conta de outras duas formas. A tabela mostra <strong>quanto o modelo rende a mais ou a menos que a fração da referência</strong>, com o intervalo de 95%.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Como contar</th>
+<th>Custo 60%</th>
+<th>Custo 75%</th>
+<th>Custo 90%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Por valor, com teto</td>
+<td>+2,2 (1,3 a 3,2)</td>
+<td>-0,4 (-1,0 a 0,3)</td>
+<td>-0,5 (-1,0 a 0,0)</td>
+</tr>
+<tr class="even">
+<td>Por valor, sem teto</td>
+<td>+2,1 (1,0 a 3,5)</td>
+<td>-0,9 (-1,6 a -0,2)</td>
+<td>-0,6 (-1,0 a -0,2)</td>
+</tr>
+<tr class="odd">
+<td>Cada item igual</td>
+<td>+1,4 (-2,0 a 4,2)</td>
+<td>0,0 (-3,2 a 2,4)</td>
+<td>-1,0 (-2,8 a 0,7)</td>
+</tr>
+</tbody>
+</table>
+<p><em>O intervalo sorteia de novo as licitações do teste. Não cobre o treino do modelo nem o ajuste das regras.</em></p>
+<ul>
+<li><strong>Com custo baixo, o modelo ganha</strong> quando o valor conta. Há espaço para escolher o preço, e escolher bem compensa. Treinado de novo com outros dois sorteios, ganhou por 2,5 e 2,4.</li>
+<li><strong>Com custo de 75% ou 90%, a regra simples empata ou vence.</strong> Sobra pouca margem para o modelo explorar.</li>
+<li><strong>Contando cada item igual, não há diferença clara</strong> em nenhum custo.</li>
+</ul>
+<p><strong>A regra de uma linha.</strong> Na conta por valor com teto, a melhor fração foi 88% da referência com custo de 60%, e 96% nos outros dois. Quando o órgão esconde a referência até o fim (referência sigilosa), 98% do preço típico. Se você vende poucos itens por mês, comece por ela.</p>
+<p><strong>Se os rivais baixarem mais 5%,</strong> todas as regras rendem menos. Com custo de 60%, o modelo cai de 16,7 para 13,3 e a fração da referência, de 14,5 para 12,1.</p>
+</section>
+<section id="em-quais-itens-entrar-primeiro" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="em-quais-itens-entrar-primeiro">4. Em quais itens entrar primeiro?</h2>
+<p>Separei os itens do teste em cinco grupos pela margem que o modelo esperava <strong>antes</strong> do resultado, com custo de 75% e cada item contando igual.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Grupo</th>
+<th>Margem esperada</th>
+<th>Margem obtida</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1, o pior</td>
+<td>3,8</td>
+<td>4,6</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>9,3</td>
+<td>9,4</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>14,1</td>
+<td>14,1</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>18,8</td>
+<td>17,7</td>
+</tr>
+<tr class="odd">
+<td>5, o melhor</td>
+<td>36,5</td>
+<td>39,9</td>
+</tr>
+</tbody>
+</table>
+<p>A ordem se confirma: o melhor grupo rendeu quase nove vezes o pior. <strong>Mas uma ordem simples também funciona.</strong> Ordenar os itens por referência dividida pelo preço típico e oferecer a fração da referência rende 40,4 no melhor grupo, contra 39,9 do modelo. O modelo é melhor para achar o que evitar: o pior grupo dele rende 4,6, e o da ordem simples, 6,9.</p>
+<p>Um aviso: 4,4% dos itens foram ganhos a mais do dobro do preço típico, em geral compras pequenas. Eles pesam muito quando cada item conta igual e somam menos de 1% do valor.</p>
+</section>
+<section id="o-que-já-se-sabia" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="o-que-já-se-sabia">O que já se sabia</h2>
+<p>Friedman (1956) já propunha escolher o lance pela margem vezes a chance de ganhar. Guerre, Perrigne e Vuong (2000) mostraram como recuperar o custo dos participantes a partir dos lances num leilão de envelope fechado, e Haile e Tamer (2003), o que ainda se pode dizer quando o leilão é aberto. García Rodríguez et al.&nbsp;(2019, 2021) estimaram com aprendizado de máquina o preço de contratos públicos na Espanha. No Brasil, Köhler et al.&nbsp;(2015) estudaram a transparência de preços de medicamentos, e Bastos e Cavalcante (2021), os valores contratados por pregão e por dispensa.</p>
+<p>Aqui a ideia é a de Friedman, com as propostas perdedoras do sistema federal de compras, o tempo respeitado e a comparação com regras que cabem numa planilha.</p>
+</section>
+<section id="limites" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="limites">Limites</h2>
+<ul>
+<li><strong>Os rivais não reagem.</strong> No pregão aberto, quem venceu talvez aceitasse baixar mais. A chance é otimista para quem hoje perde.</li>
+<li><strong>O custo é cenário.</strong> Impostos, frete, prazo de pagamento e multa não aparecem no dado.</li>
+<li><strong>Você entra no lugar de um concorrente.</strong> Como participante a mais, a margem cai: com custo de 60%, de 16,7 para 14,9.</li>
+<li><strong>Só há propostas dos itens com vencedor.</strong> Os que fracassaram entram na seção 1 e ficam fora da 3. Chance e margem valem, então, para itens que terminam com vencedor.</li>
+<li><strong>O preço típico mistura compras grandes e pequenas</strong> do mesmo produto e unidade.</li>
+<li><strong>As contas por valor foram acrescentadas depois</strong> que vi a conta por item no mesmo período de teste, na qual poucas compras pequenas pesavam demais. Por isso mostro as três. O ganho com custo de 60% merece ser conferido em meses novos.</li>
+<li><strong>O período de teste tem três meses.</strong> Mudança de regra, falta de produto ou reajuste de preço pedem um modelo atualizado.</li>
+<li><strong>O aplicativo cobre 400 produtos</strong>, os de mais resultados, com preços até março de 2026. É demonstração, não cotação.</li>
+</ul>
+</section>
+<section id="aplicado-ao-seu-negócio" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="aplicado-ao-seu-negócio">Aplicado ao seu negócio</h2>
+<p>Distribuidora, laboratório, fornecedor de material hospitalar, de alimentos ou de escritório: quem disputa item por menor preço tem o mesmo problema, e o histórico é público. O trabalho começa pelos seus produtos e pelo seu custo real, testa a regra simples primeiro e só leva o modelo adiante se ele render mais. Começa com o <a href="../oquant.html#packages">Diagnóstico de Dados e IA</a> e roda no seu ambiente.</p>
+</section>
+<section id="código" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="código">Código</h2>
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/drug-tender-pricing">github.com/rhozon/drug-tender-pricing</a>
+</p>
+<p>Com Python 3.12 ou mais novo, Node 18 ou mais novo e cerca de 2 GB livres na pasta indicada em <code>TENDER_DATA</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/fetch.py        <span class="co"># baixa os arquivos oficiais</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/build.py        <span class="co"># monta itens e propostas</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/study.py        <span class="co"># treina, testa e refaz as licitações</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/checks.py       <span class="co"># sem teto e com a ordem simples</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/export_app.py</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-v</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A suíte tem <strong>26 testes</strong>. Entre eles: o preço típico não muda quando o futuro é reescrito; preço maior nunca aumenta a chance; a regra da licitação em casos feitos à mão; e o JavaScript da página contra o Python em 400 itens sorteados.</p>
+</section>
+<section id="referências" class="level2 rh-section">
+<h2 class="anchored" data-anchor-id="referências">Referências</h2>
+<ul>
+<li>Bastos, E. F. e Cavalcante, L. R. (2021). Pregão eletrônico e dispensa de licitação: uma análise dos valores contratados pela Administração Pública Federal. <em>Revista do Serviço Público</em>, 72(1), 41-66. <a href="https://doi.org/10.21874/art-2-2022-01-19-61e8631b4c000">doi:10.21874/art-2-2022-01-19-61e8631b4c000</a></li>
+<li>Brasil, Ministério da Gestão e da Inovação em Serviços Públicos. Compras.gov.br, dados abertos de contratações, itens e propostas. <a href="https://repositorio.dados.gov.br/seges/comprasgov/">repositorio.dados.gov.br/seges/comprasgov</a></li>
+<li>Friedman, L. (1956). A Competitive-Bidding Strategy. <em>Operations Research</em>, 4(1), 104-112. <a href="https://doi.org/10.1287/opre.4.1.104">doi:10.1287/opre.4.1.104</a></li>
+<li>García Rodríguez, M. J., Rodríguez Montequín, V., Ortega Fernández, F. e Villanueva Balsera, J. M. (2019). Public Procurement Announcements in Spain: Regulations, Data Analysis, and Award Price Estimator Using Machine Learning. <em>Complexity</em>, 2019, 2360610. <a href="https://doi.org/10.1155/2019/2360610">doi:10.1155/2019/2360610</a></li>
+<li>García Rodríguez, M. J., Rodríguez Montequín, V., Aranguren, A., Santana Hermida, R., Sierra Araujo, B. e Zelaia, A. (2021). Award Price Estimator for Public Procurement Auctions Using Machine Learning Algorithms: Case Study with Tenders from Spain. <em>Studies in Informatics and Control</em>, 30(4). <a href="https://doi.org/10.24846/v30i4y202106">doi:10.24846/v30i4y202106</a></li>
+<li>Guerre, E., Perrigne, I. e Vuong, Q. (2000). Optimal Nonparametric Estimation of First-Price Auctions. <em>Econometrica</em>, 68(3), 525-574. <a href="https://doi.org/10.1111/1468-0262.00123">doi:10.1111/1468-0262.00123</a></li>
+<li>Haile, P. A. e Tamer, E. (2003). Inference with an Incomplete Model of English Auctions. <em>Journal of Political Economy</em>, 111(1), 1-51. <a href="https://doi.org/10.1086/344801">doi:10.1086/344801</a></li>
+<li>Köhler, J. C., Mitsakakis, N., Saadat, F., Byng, D. e Martinez, M. G. (2015). Does Pharmaceutical Pricing Transparency Matter? Examining Brazil’s Public Procurement System. <em>Globalization and Health</em>, 11, 34. <a href="https://doi.org/10.1186/s12992-015-0118-8">doi:10.1186/s12992-015-0118-8</a></li>
+</ul>
+</section>
+
+
+
+</main> <!-- /main -->
+<a id="rh-wa" href="https://wa.me/5541988382904" aria-label="Fale comigo no WhatsApp">WhatsApp</a>
+<a id="rh-top" href="#" aria-label="Back to top" title="Back to top">↑</a>
+<script>
+(function () {
+  var btn = document.getElementById('rh-top');
+  if (!btn) return;
+  function toggle() {
+    if (window.scrollY > 600) { btn.classList.add('show'); }
+    else { btn.classList.remove('show'); }
+  }
+  window.addEventListener('scroll', toggle, { passive: true });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  toggle();
+  // imagens fora da primeira dobra carregam sob demanda
+  document.querySelectorAll('img').forEach(function (img, i) {
+    if (i > 0 && !img.hasAttribute('loading')) { img.setAttribute('loading', 'lazy'); }
+    if (!img.hasAttribute('decoding')) { img.setAttribute('decoding', 'async'); }
+    if (!img.getAttribute('alt')) { img.setAttribute('alt', ''); }
+  });
+})();
+</script>
+<script>
+// EN/PT no menu leva à mesma página na outra língua, quando ela existe
+(function () {
+  var links = document.querySelectorAll('.navbar a.nav-link');
+  var lang = null;
+  for (var i = 0; i < links.length; i++) {
+    var t = links[i].textContent.trim();
+    if (t === 'EN' || t === 'PT') { lang = links[i]; break; }
+  }
+  if (!lang || !window.fetch || location.protocol === 'file:') return;
+  var toPt = lang.textContent.trim() === 'PT';
+  var base = lang.href.replace(toPt ? /pt\/(index\.html)?$/ : /(index\.html)?$/, '');
+  var here = location.origin + location.pathname;
+  if (here.indexOf(base) !== 0) return;
+  var rel = here.slice(base.length);
+  if (rel === 'cv.html') return; // o CV só existe em inglês
+  var target = toPt ? base + 'pt/' + rel : base + rel.replace(/^pt\//, '');
+  fetch(target, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) { lang.href = target; }
+  }).catch(function () {});
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rhozon\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Rodrigo Hermont Ozon · Econometrista &amp; Cientista de Dados · <a href="https://www.linkedin.com/in/rodrigohermontozon/">LinkedIn</a> · <a href="https://github.com/rhozon">GitHub</a> · <a href="https://scholar.google.com/citations?user=hPcIR9oAAAAJ">Google Scholar</a> · <a href="http://lattes.cnpq.br/3532649625879285">Lattes</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

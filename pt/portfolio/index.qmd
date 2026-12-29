@@ -393,6 +393,18 @@ topo.
     </p>
     <p><a href="perishable-replenishment.html">Ler o caso </a></p>
   </div>
+
+  <div class="rh-card">
+    <h3><a href="drug-tender-pricing.html">Que Preço Ganha a Licitação?</a></h3>
+    <p>Quem vende remédio ao governo dá o preço sem saber até onde os rivais vão. As propostas públicas do
+    Compras.gov.br, inclusive as que perderam, dão a chance de ganhar em cada preço e mostram em quais itens
+    vale entrar. O modelo só ganha de uma boa regra de uma linha quando o custo do
+    fornecedor é baixo; fora disso, a regra simples empata ou vence. Com um aplicativo que roda o modelo no navegador.</p>
+    <p style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:.02em;">
+      Precificação &middot; Licitações públicas &middot; Leilão reverso &middot; Probabilidade calibrada &middot; LightGBM
+    </p>
+    <p><a href="drug-tender-pricing.html">Ler o caso </a></p>
+  </div>
 </div>
 ```
 :::

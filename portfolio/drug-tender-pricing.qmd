@@ -1,0 +1,236 @@
+---
+title: ""
+pagetitle: "What Price Wins the Tender? Case Study"
+description: "Suppliers who sell medicines to the government choose a price without knowing how low their rivals will go. With 2.1 million public bids from Brazil's federal purchasing system, this case estimates the chance of winning at each price, suggests the one that earns most and compares the model with simple rules, with an app that runs in the browser."
+toc: false
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Case Study 34 · December 2026</div>
+# What Price Wins the Tender?
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Pricing · Public procurement · Medicines · Reverse auction · Calibrated probability · Expected-margin decisions · Monotone LightGBM · DuckDB · Python · JavaScript · 26 tests
+</p>
+:::
+
+::: {.rh-section}
+## The business question
+
+A distributor wants to sell omeprazole to a city hall. Quote high and it loses. Quote too low and it wins with almost no profit. And before that
+comes another question: is this item worth the time at all?
+
+This case uses the public bids of Compras.gov.br, Brazil's federal purchasing system, including the losing ones, to answer both.
+
+**The short answer.**
+
+* **Look at the reference value before the price.** When the buyer's reference value sits below the product's typical price, about half of the items end
+  without a winner. When it sits well above, about one in ten.
+* **Repeating the typical price is almost always the worst rule.** The model earned more than it in every scenario.
+* **A one-line rule comes close to the model, and sometimes beats it.** It quotes a fixed share of the reference value, well tuned. The model clearly beats it only when your cost is
+  low (60% of the typical price): 16.7 against 14.5 per 100 tendered. With a higher cost, the simple rule ties or wins.
+
+**The main limit:** the margin comes from a simulation on tenders that are already closed. Suppliers' costs are not public, so I use three cost scenarios. And no rival
+reacts to your price.
+:::
+
+::: {.rh-section}
+## The data
+
+The open files of Compras.gov.br hold every item tendered, its reference value, the result, and all the bids on items that had a winner. I kept medicines, awarded on lowest price,
+published from January 2024 to March 2026.
+
+* **428,762 items** in 28,042 tenders; 289,219 had a winner, with 2.1 million accepted bids.
+* **199,666 items enter the pricing study**, from 2,528 combinations of product and unit. Of the others, 139,543 have no
+  winner with a usable price, 83,501 lack ten results in the previous year, and 6,052 have a price that looks like a unit mistake, or a reference or quantity of zero.
+* **The typical price** is the median winning price of the same product and unit over the previous 365 days, using only results decided before the item was published.
+* **I checked the rule in the data.** Among accepted bids, the one ranked first is the cheapest in 99.8% of items. In 14.3% of them a cheaper bid was refused: price is not enough,
+  paperwork decides too.
+* **The data stop in March 2026.** The official files lose the product code for items published from late April to September.
+
+I name no supplier or buyer. A high price on one item does not prove wrongdoing: quantity, deadline and place of delivery change the cost.
+:::
+
+::: {.rh-section}
+## Try it
+
+Pick a medicine (names are in Portuguese), enter your cost and see the chance of winning at each price. The model runs in your browser; nothing you type leaves it.
+
+```{=html}
+<link rel="stylesheet" href="../assets/case34/sim.css?v=1">
+<div id="tdr-app" data-src="../assets/case34/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous"></script>
+<script src="../assets/case34/core.js?v=1"></script>
+<script src="../assets/case34/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## 1. Is it worth entering?
+
+Of 174,766 concluded items with a public reference value and a typical price, 21.9% ended without a winner.
+
+| Reference value divided by typical price | Items | Ended without a winner |
+|---|---|---|
+| Below 0.7 | 3,591 | 50.9% |
+| 0.7 to 0.9 | 9,832 | 46.8% |
+| 0.9 to 1.1 | 40,007 | 35.2% |
+| 1.1 to 1.5 | 52,402 | 19.2% |
+| 1.5 to 2.5 | 42,560 | 11.7% |
+| Above 2.5 | 26,374 | 10.4% |
+
+Buyers with low reference values may have other problems, such as paying late. So I compared items **within the same tender**, with the same buyer and the same rules: those with a
+reference below 0.9 fail 23.6 points more often (22.0 to 25.1). It is still an association, but the buyer no longer explains it.
+
+**Competition shows in the price.** With a single accepted bid, the winner sits 11% above the typical price. With ten or more, 11% below.
+:::
+
+::: {.rh-section}
+## 2. What is each price worth?
+
+The model answers "if I quote this price on this item, what is the chance of winning?". Three choices matter:
+
+1. **Training prices are drawn at random.** Whoever bids low usually has a low cost that day. Learning from bids as they were made would mix the effect of the price with
+   that of the bidder. I draw a price between a quarter and four times the typical one and ask whether it would have beaten the rivals who showed up.
+2. **A higher price never raises the chance.** The model is forced to respect that.
+3. **Only what is known beforehand.** The number of bidders on the item itself is left out; the product's usual number goes in.
+
+The test uses 15,612 items from January to March 2026, which the model had not seen.
+
+| Measure on the test | Product's own history | Model |
+|---|---|---|
+| Telling winners from losers (AUC), random prices | 0.978 | **0.984** |
+| Error of the probability (log loss, lower is better), random prices | 0.194 | **0.165** |
+| Telling winners from losers (AUC), real bids | 0.743 | **0.803** |
+| Error of the probability, real bids | 0.570 | **0.499** |
+
+The AUC on random prices is high because many of those prices are absurd, and that is easy. The real-bid rows show the true difficulty.
+
+**Where it is wrong.** On random prices, when it says 65%, 65% happens; at low chances it is pessimistic: it says 25% and 35% happens. On real bids it overstates high
+chances: it says 95% and 69% happens. The likeliest reason is that when costs fall for one supplier, they fall for all.
+:::
+
+::: {.rh-section}
+## 3. Does that turn into margin?
+
+I replayed the test tenders in the place of a bidder drawn at random, with five pricing rules. The simple rules were tuned on the three months before. Each figure is the margin
+per **100 tendered** at the typical price, and a lost item counts as zero. Larger items weigh more, with a cap: the top 1% by value weigh as much as the smallest of them.
+
+| Rule | Cost 60% | Cost 75% | Cost 90% |
+|---|---|---|---|
+| Repeat the typical price | 12.1 | 7.5 | 2.9 |
+| Fixed multiple of the typical price | 14.3 | 8.2 | 3.7 |
+| Product's own history | 14.4 | 8.2 | 4.6 |
+| Fixed share of the reference value | 14.5 | 9.4 | 4.7 |
+| **Model** | **16.7** | 9.0 | 4.2 |
+| Knowing the rivals' bids | 30.6 | 18.6 | 9.8 |
+
+The cap matters: in the test, 157 items make up 59% of the value. So I repeated the count in two other ways. The table shows **how much more or less the model earns than the share of
+the reference value**, with the 95% interval.
+
+| How to count | Cost 60% | Cost 75% | Cost 90% |
+|---|---|---|---|
+| By value, capped | +2.2 (1.3 to 3.2) | -0.4 (-1.0 to 0.3) | -0.5 (-1.0 to 0.0) |
+| By value, no cap | +2.1 (1.0 to 3.5) | -0.9 (-1.6 to -0.2) | -0.6 (-1.0 to -0.2) |
+| Every item the same | +1.4 (-2.0 to 4.2) | 0.0 (-3.2 to 2.4) | -1.0 (-2.8 to 0.7) |
+
+*The interval redraws the test tenders. It does not cover the training of the model or the tuning of the rules.*
+
+* **With a low cost, the model wins** when value counts. There is room to choose the price, and choosing well pays. Trained again with two other random seeds, it won by 2.5 and 2.4.
+* **With a cost of 75% or 90%, the simple rule ties or wins.** Little margin is left for the model to exploit.
+* **Counting every item the same, there is no clear difference** at any cost.
+
+**The one-line rule.** Counting by capped value, the best share was 88% of the reference value with a 60% cost, and 96% with the other two. When the buyer hides the reference until the end (a sealed reference), 98% of the typical price. If you sell only a few items a month,
+start there.
+
+**If rivals cut another 5%,** every rule earns less. With a 60% cost, the model falls from 16.7 to 13.3 and the share of the reference from 14.5 to 12.1.
+:::
+
+::: {.rh-section}
+## 4. Which items to enter first?
+
+I split the test items into five groups by the margin the model expected **before** the result, with a 75% cost and every item counting the same.
+
+| Group | Expected margin | Margin earned |
+|---|---|---|
+| 1, the worst | 3.8 | 4.6 |
+| 2 | 9.3 | 9.4 |
+| 3 | 14.1 | 14.1 |
+| 4 | 18.8 | 17.7 |
+| 5, the best | 36.5 | 39.9 |
+
+The order holds: the best group earned almost nine times the worst. **But a simple order works too.** Sorting items by reference value divided by typical price and
+quoting the share of the reference earns 40.4 in the best group, against 39.9 for the model. The model is better at finding what to avoid: its worst group earns 4.6, the simple order's 6.9.
+
+One warning: 4.4% of the items were won at more than twice the typical price, usually small purchases. They weigh a lot when every item counts the same, and make up less than 1% of the value.
+:::
+
+::: {.rh-section}
+## What was already known
+
+Friedman (1956) already proposed choosing a bid by margin times the chance of winning. Guerre, Perrigne and Vuong (2000) showed how to recover bidders' costs from their bids in a sealed
+auction, and Haile and Tamer (2003), what can still be said when the auction is open. García Rodríguez et al. (2019, 2021) used machine learning to estimate award prices of public contracts in Spain.
+In Brazil, Köhler et al. (2015) studied price transparency for medicines, and Bastos and Cavalcante (2021) the amounts contracted through electronic auctions and direct purchases.
+
+The idea here is Friedman's, with the losing bids of the federal purchasing system, time respected, and a comparison with rules that fit in a spreadsheet.
+:::
+
+::: {.rh-section}
+## Limits
+
+* **Rivals do not react.** In an open auction the winner might have gone lower. The chance is optimistic for those who lose today.
+* **The cost is a scenario.** Taxes, freight, payment terms and fines are not in the data.
+* **You take the place of one bidder.** As one more participant, the margin falls: with a 60% cost, from 16.7 to 14.9.
+* **Bids exist only for items that had a winner.** Items that failed are in section 1 and left out of section 3. Chance and margin therefore hold for items that end with a winner.
+* **The typical price mixes large and small purchases** of the same product and unit.
+* **The counts by value were added after** I had seen the per-item count on the same test period, where a few small purchases weighed too much. That is why I show all three. The gain at a 60% cost
+  deserves a check on new months.
+* **The test covers three months.** A change of rules, a shortage or a price adjustment calls for an updated model.
+* **The app covers 400 products**, those with most results, with prices up to March 2026. It is a demonstration, not a quotation.
+:::
+
+::: {.rh-section}
+## Applied to your business
+
+Distributors, drug makers, suppliers of hospital, food or office goods: whoever competes item by item on lowest price has the same problem, and the history is public. The work starts from your products
+and your real cost, tests the simple rule first, and takes the model further only if it earns more. It starts with the
+<a href="../oquant.html#packages">Data and AI Diagnostic</a> and runs in your environment.
+:::
+
+::: {.rh-section}
+## Code
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/drug-tender-pricing">github.com/rhozon/drug-tender-pricing</a>
+</p>
+```
+
+With Python 3.12 or newer, Node 18 or newer and about 2 GB free in the folder set in `TENDER_DATA`:
+
+```bash
+pip install -e ".[dev]"
+python scripts/fetch.py        # downloads the official files
+python scripts/build.py        # builds items and bids
+python scripts/study.py        # trains, tests and replays the tenders
+python scripts/checks.py       # no cap, and the simple order
+python scripts/export_app.py
+pytest -v
+```
+
+The suite has **26 tests**. Among them: the typical price does not change when the future is rewritten; a higher price never raises the chance; the tender rule on cases made by hand; and the
+page's JavaScript against Python on 400 random items.
+:::
+
+::: {.rh-section}
+## References
+
+- Bastos, E. F. and Cavalcante, L. R. (2021). Pregão eletrônico e dispensa de licitação: uma análise dos valores contratados pela Administração Pública Federal. *Revista do Serviço Público*, 72(1), 41-66. [doi:10.21874/art-2-2022-01-19-61e8631b4c000](https://doi.org/10.21874/art-2-2022-01-19-61e8631b4c000)
+- Brazil, Ministry of Management and Innovation in Public Services. Compras.gov.br, open data on tenders, items and bids. [repositorio.dados.gov.br/seges/comprasgov](https://repositorio.dados.gov.br/seges/comprasgov/)
+- Friedman, L. (1956). A Competitive-Bidding Strategy. *Operations Research*, 4(1), 104-112. [doi:10.1287/opre.4.1.104](https://doi.org/10.1287/opre.4.1.104)
+- García Rodríguez, M. J., Rodríguez Montequín, V., Ortega Fernández, F. and Villanueva Balsera, J. M. (2019). Public Procurement Announcements in Spain: Regulations, Data Analysis, and Award Price Estimator Using Machine Learning. *Complexity*, 2019, 2360610. [doi:10.1155/2019/2360610](https://doi.org/10.1155/2019/2360610)
+- García Rodríguez, M. J., Rodríguez Montequín, V., Aranguren, A., Santana Hermida, R., Sierra Araujo, B. and Zelaia, A. (2021). Award Price Estimator for Public Procurement Auctions Using Machine Learning Algorithms: Case Study with Tenders from Spain. *Studies in Informatics and Control*, 30(4). [doi:10.24846/v30i4y202106](https://doi.org/10.24846/v30i4y202106)
+- Guerre, E., Perrigne, I. and Vuong, Q. (2000). Optimal Nonparametric Estimation of First-Price Auctions. *Econometrica*, 68(3), 525-574. [doi:10.1111/1468-0262.00123](https://doi.org/10.1111/1468-0262.00123)
+- Haile, P. A. and Tamer, E. (2003). Inference with an Incomplete Model of English Auctions. *Journal of Political Economy*, 111(1), 1-51. [doi:10.1086/344801](https://doi.org/10.1086/344801)
+- Köhler, J. C., Mitsakakis, N., Saadat, F., Byng, D. and Martinez, M. G. (2015). Does Pharmaceutical Pricing Transparency Matter? Examining Brazil's Public Procurement System. *Globalization and Health*, 11, 34. [doi:10.1186/s12992-015-0118-8](https://doi.org/10.1186/s12992-015-0118-8)
+:::
