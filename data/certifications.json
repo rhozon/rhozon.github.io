@@ -1,5 +1,85 @@
 [
   {
+    "name": "Introduction to Kubernetes",
+    "issuer": "DataCamp",
+    "issued": "2026-12",
+    "credential_id": "573406e1c23b55051ba93dd3e841a428bacc8464",
+    "url": "https://www.datacamp.com/completed/statement-of-accomplishment/course/573406e1c23b55051ba93dd3e841a428bacc8464",
+    "hours": 3
+  },
+  {
+    "name": "Introduction to Docker",
+    "issuer": "DataCamp",
+    "issued": "2026-12",
+    "credential_id": "657282748518142a4712b5eb5430f6d0517df9c2",
+    "url": "https://www.datacamp.com/completed/statement-of-accomplishment/course/657282748518142a4712b5eb5430f6d0517df9c2",
+    "hours": 4
+  },
+  {
+    "name": "Containerization and Virtualization Concepts",
+    "issuer": "DataCamp",
+    "issued": "2026-12",
+    "credential_id": "b08bfbbd4b94334b740bced881835eeeb78b804f",
+    "url": "https://www.datacamp.com/completed/statement-of-accomplishment/course/b08bfbbd4b94334b740bced881835eeeb78b804f",
+    "hours": 2
+  },
+  {
+    "name": "Introduction to MLflow",
+    "issuer": "DataCamp",
+    "issued": "2026-12",
+    "credential_id": "3d93d6ca2e450a2d3440e8517d5ac10a995f99cf",
+    "url": "https://www.datacamp.com/completed/statement-of-accomplishment/course/3d93d6ca2e450a2d3440e8517d5ac10a995f99cf",
+    "hours": 4
+  },
+  {
+    "name": "Software Development with GitHub Copilot",
+    "issuer": "DataCamp",
+    "issued": "2026-12",
+    "credential_id": "7da1cab8904dce5ab6ca2e15a3a34b6c962e3d3b",
+    "url": "https://www.datacamp.com/completed/statement-of-accomplishment/course/7da1cab8904dce5ab6ca2e15a3a34b6c962e3d3b",
+    "hours": 1.5
+  },
+  {
+    "name": "Intermediate GitHub Concepts",
+    "issuer": "DataCamp",
+    "issued": "2026-12",
+    "credential_id": "3816268dfeb2809c2f37f99774d989ee43f64da6",
+    "url": "https://www.datacamp.com/completed/statement-of-accomplishment/course/3816268dfeb2809c2f37f99774d989ee43f64da6",
+    "hours": 3
+  },
+  {
+    "name": "Introduction to GitHub Concepts",
+    "issuer": "DataCamp",
+    "issued": "2026-12",
+    "credential_id": "ce8fe4456866fdcb770eabe36d61527b8e93b7ae",
+    "url": "https://www.datacamp.com/completed/statement-of-accomplishment/course/ce8fe4456866fdcb770eabe36d61527b8e93b7ae",
+    "hours": 2
+  },
+  {
+    "name": "Advanced Git",
+    "issuer": "DataCamp",
+    "issued": "2026-12",
+    "credential_id": "dbaaa8c6a1d196438db881cf9d6cda5f04b21102",
+    "url": "https://www.datacamp.com/completed/statement-of-accomplishment/course/dbaaa8c6a1d196438db881cf9d6cda5f04b21102",
+    "hours": 3
+  },
+  {
+    "name": "Intermediate Git",
+    "issuer": "DataCamp",
+    "issued": "2026-12",
+    "credential_id": "db366d27bdef1d4b1cd7caca8205eed122646c1e",
+    "url": "https://www.datacamp.com/completed/statement-of-accomplishment/course/db366d27bdef1d4b1cd7caca8205eed122646c1e",
+    "hours": 2
+  },
+  {
+    "name": "Introduction to Git",
+    "issuer": "DataCamp",
+    "issued": "2026-12",
+    "credential_id": "ddbf8596c7aa1c303e24d5be4b1106f995c14888",
+    "url": "https://www.datacamp.com/completed/statement-of-accomplishment/course/ddbf8596c7aa1c303e24d5be4b1106f995c14888",
+    "hours": 2
+  },
+  {
     "name": "Optimize Pricing Predictions with Feature Engineering",
     "issuer": "DataCamp",
     "issued": "2026-12",
