@@ -663,7 +663,40 @@ $\Rightarrow$ See the complete [academic CV in Curriculum Lattes (pt br) Platfor
 }
 </style>
 
-<!-- Recent credentials verified 2026-12-30; records: data/certifications.json -->
+<!-- Recent credentials verified 2026-12-31; records: data/certifications.json -->
+<div class="certification-item">
+  <a href="https://www.datacamp.com" target="_blank" rel="noopener noreferrer">
+    <img class="cert-logo" src="https://raw.githubusercontent.com/rhozon/site/refs/heads/master/datacamp_logo.jpg" alt="DataCamp">
+  </a>
+  <div class="cert-info">
+    <strong>Deploying AI into Production with FastAPI</strong><br>
+    <span class="cert-meta">DataCamp · 2026-12</span><br>
+    <a href="https://www.datacamp.com/completed/statement-of-accomplishment/course/4b2ba3a7431c706ed2a47c87542548d940058f64" target="_blank" rel="noopener noreferrer">📜 View credential</a>
+  </div>
+</div>
+
+<div class="certification-item">
+  <a href="https://www.datacamp.com" target="_blank" rel="noopener noreferrer">
+    <img class="cert-logo" src="https://raw.githubusercontent.com/rhozon/site/refs/heads/master/datacamp_logo.jpg" alt="DataCamp">
+  </a>
+  <div class="cert-info">
+    <strong>Introduction to FastAPI</strong><br>
+    <span class="cert-meta">DataCamp · 2026-12</span><br>
+    <a href="https://www.datacamp.com/completed/statement-of-accomplishment/course/7ccb106a1fe31350784fc8ef98774ae8cff00005" target="_blank" rel="noopener noreferrer">📜 View credential</a>
+  </div>
+</div>
+
+<div class="certification-item">
+  <a href="https://www.datacamp.com" target="_blank" rel="noopener noreferrer">
+    <img class="cert-logo" src="https://raw.githubusercontent.com/rhozon/site/refs/heads/master/datacamp_logo.jpg" alt="DataCamp">
+  </a>
+  <div class="cert-info">
+    <strong>Intermediate Docker</strong><br>
+    <span class="cert-meta">DataCamp · 2026-12</span><br>
+    <a href="https://www.datacamp.com/completed/statement-of-accomplishment/course/fe349feca3cca5b8ce6cc16dacdd1d50e4e263b6" target="_blank" rel="noopener noreferrer">📜 View credential</a>
+  </div>
+</div>
+
 <div class="certification-item">
   <a href="https://www.datacamp.com" target="_blank" rel="noopener noreferrer">
     <img class="cert-logo" src="https://raw.githubusercontent.com/rhozon/site/refs/heads/master/datacamp_logo.jpg" alt="DataCamp">

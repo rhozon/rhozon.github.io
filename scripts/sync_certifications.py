@@ -25,7 +25,7 @@ ISSUERS = {
     "Ruzora": ("https://developers.ruzora.com", "assets/logos/ruzora.png"),
 }
 
-cards = ["<!-- Recent credentials verified 2026-12-30; records: data/certifications.json -->"]
+cards = ["<!-- Recent credentials verified 2026-12-31; records: data/certifications.json -->"]
 for record in records:
     # The existing CV already has the earlier ETL certificate card.
     if record["issued"] < "2026-01":
