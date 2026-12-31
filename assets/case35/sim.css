@@ -1,0 +1,42 @@
+#hpr-app { max-width: 100%; overflow-x: hidden; margin: 1rem 0 2rem; }
+#hpr-app .hpr-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1rem; }
+#hpr-app .hpr-tabs button { font: 500 .85rem 'Source Sans 3', sans-serif; padding: .45rem .8rem; border: 1px solid #1d5fb0;
+  background: transparent; color: #1d5fb0; border-radius: 999px; cursor: pointer; }
+#hpr-app .hpr-tabs button.on { background: #1d5fb0; color: #fff; }
+#hpr-app .hpr-ctls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem 1rem; margin-bottom: .8rem; }
+#hpr-app .hpr-ctl { display: flex; flex-direction: column; font-size: .82rem; gap: .2rem; min-width: 0; }
+#hpr-app .hpr-ctl span { font-weight: 600; }
+#hpr-app .hpr-ctl select, #hpr-app .hpr-ctl input { width: 100%; box-sizing: border-box; }
+#hpr-app .hpr-btns { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .8rem; align-items: center; }
+#hpr-app .hpr-btns button { font: 500 .85rem 'Source Sans 3', sans-serif; padding: .4rem .8rem; border: 1px solid #475569;
+  background: transparent; color: inherit; border-radius: 6px; cursor: pointer; }
+#hpr-app .hpr-btns button.main { background: #1d5fb0; border-color: #1d5fb0; color: #fff; }
+#hpr-app .hpr-btns input[type=range] { flex: 1 1 160px; min-width: 0; }
+#hpr-app .hpr-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .6rem; margin: .6rem 0 1rem; }
+#hpr-app .hpr-card { border: 1px solid rgba(127,127,127,.3); border-radius: 8px; padding: .55rem .7rem; min-width: 0; }
+#hpr-app .hpr-card-l { font-size: .75rem; opacity: .8; }
+#hpr-app .hpr-card-v { font: 600 1.05rem 'IBM Plex Mono', monospace; overflow-wrap: anywhere; }
+#hpr-app .hpr-card-s { font-size: .75rem; opacity: .8; }
+#hpr-app .hpr-chart { position: relative; height: 320px; margin: .5rem 0 1rem; }
+#hpr-app .hpr-note { font-size: .82rem; opacity: .85; }
+#hpr-app .hpr-say { font-size: .9rem; border-left: 3px solid #1d5fb0; padding: .3rem .7rem; margin: .4rem 0 .9rem; }
+#hpr-app h4 { font-size: .9rem; margin: .9rem 0 .3rem; }
+#hpr-app .hpr-table { width: 100%; border-collapse: collapse; font-size: .8rem; display: block; overflow-x: auto; margin-bottom: .6rem; }
+#hpr-app .hpr-table th, #hpr-app .hpr-table td { padding: .3rem .45rem; border-bottom: 1px solid rgba(127,127,127,.25); text-align: right; white-space: nowrap; }
+#hpr-app .hpr-table th { font-weight: 600; white-space: normal; vertical-align: bottom; }
+#hpr-app .hpr-table th:first-child, #hpr-app .hpr-table td:first-child { text-align: left; }
+#hpr-app .hpr-table tr.sel td { background: rgba(29,78,216,.08); }
+@media (max-width: 760px) { #hpr-app .hpr-chart { height: 280px; } }
+#hpr-app .hpr-note { font-size: .82rem; opacity: .85; margin: .3rem 0 .6rem; }
+#hpr-app .hpr-ctl input[type=checkbox] { width: auto; align-self: flex-start; }
+#hpr-app .hpr-check { display: flex; align-items: center; gap: .35rem; font-size: .82rem; }
+#hpr-app .hpr-toggles { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: 0 0 .6rem; font-size: .82rem; }
+#hpr-app .hpr-toggles i, #hpr-app .hpr-table td i { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; }
+#hpr-app .hpr-table td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
+#hpr-app .hpr-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 760px) { #hpr-app .hpr-split { grid-template-columns: minmax(0, 1fr); } }
+#hpr-app .hpr-text { width: 100%; box-sizing: border-box; font: .8rem 'IBM Plex Mono', monospace; padding: .5rem; margin: 0 0 .6rem; }
+#hpr-app .hpr-file { font: 500 .85rem 'Source Sans 3', sans-serif; padding: .4rem .8rem; border: 1px solid #475569; border-radius: 6px; cursor: pointer; }
+#hpr-app .hpr-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#hpr-app .hpr-file:focus-within, #hpr-app button:focus-visible { outline: 2px solid #1d5fb0; outline-offset: 2px; }
+#hpr-app .hpr-table td:first-child { white-space: normal; min-width: 8rem; }

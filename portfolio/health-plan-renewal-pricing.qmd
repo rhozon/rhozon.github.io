@@ -1,0 +1,229 @@
+---
+title: ""
+pagetitle: "How Many Contracts Does a Price Increase Cost? Case Study"
+description: "A health insurer raises its price and loses some contracts. With 1.5 million possible renewals from Brazil's public registry, almost all from small companies, this case compares contracts that renewed in April with those that renewed in May and measures how many contracts each point of increase costs, with a simulator that runs in the browser."
+lang: en
+toc: false
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Case Study 35 · December 2026</div>
+# How Many Contracts Does a Price Increase Cost?
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Pricing · Renewal and churn · Company health plans · Causal inference · Bootstrap by insurer · Control tests · DuckDB · Python · JavaScript · 23 tests
+</p>
+:::
+
+::: {.rh-section}
+## The business question
+
+An insurer is about to raise the price of its small-company health plans. If it adds one more point, how many more contracts does it lose? And does the extra point pay for that loss?
+
+Comparing insurers that raised a lot with insurers that raised a little does not answer it. Those with large increases may have other problems, such as high costs or a poor network, that also drive customers away.
+
+**The short answer.**
+
+* **Each extra point cost about 0.36 contracts per 100**, with a 95% interval from 0.16 to 0.53. That is the result for 2015 to 2024, for the average contract.
+* **For the average insurer the effect is smaller:** 0.13 per 100, with an interval from zero to 0.26. The largest insurers drive the first number.
+* **At this level of loss, the extra point pays.** In the example of section 4, the loss would have to be 12 times larger to wipe out the gain. Even if the contracts lost were all people who never use the plan, there would still be a gain.
+
+**The main limit:** the year 2025, which I kept to open only at the end, neither confirmed nor refuted the effect. The estimate was 0.10 contracts lost per 100, but the interval runs from a loss of 0.61 to a gain of 1.03, and one of the control tests came out badly that year.
+:::
+
+::: {.rh-section}
+## Why April and May
+
+A rule of the Brazilian regulator (ANS) creates the comparison. Contracts with fewer than 30 lives go into a **pool**: the insurer calculates a single increase for all of them, and it applies from May of one year to April of the next, in each contract's anniversary month.
+
+So a contract with an April anniversary pays the increase of the old cycle, and one with a May anniversary pays that of the new cycle. They belong to the same insurer, one month apart, with different increases. In 77% of the cases with a declared increase, the difference is more than one point.
+
+The calculation has three parts:
+
+1. For each insurer and year, see how much renewal changed from April to May.
+2. Compare it with how much the increase changed from April to May.
+3. Take out what changed for everyone that year, and also the next increase each group could expect.
+
+**Renewing**, here, means that the contract shows up again in the registry of increases 11 to 13 months later. One that does not show up "did not renew in the records". It may have been cancelled, given a new code or ended by the insurer.
+:::
+
+::: {.rh-section}
+## The data
+
+I use the open registry in which each insurer reports to ANS the increase of every group contract.
+
+* **1,502,473 possible renewals** in 230 insurers: contracts with an anniversary in April or May, from 2015 to 2024. The same contract counts again each year. On average, 77.5% renewed.
+* **1,334,508 enter the estimate**, from 224 insurers. The others lack the declared percentage for one of the cycles needed.
+* **Only insurers with at least 30 contracts** in each of the two months are used.
+* **73 cases were left out** because almost all the insurer's contracts vanished at once, a sign of a change of codes. The rule looks at both months together and never at the increase.
+* **The increase was checked against two sources.** In 95% of the cases with a declared increase, the change seen in the contracts matches the change in the percentage the insurer reported for the cycle.
+
+**Does vanishing from the registry mean leaving?** I compared it with another ANS database, the one on members, in five states. Where more contracts vanish, more people cancel: 34% a year in the top third of insurers, against 21% in the bottom third. The correlation is 0.39 (0.08 to 0.68) across 37 insurers. The measure is usable, but noisy.
+
+I name no insurer.
+:::
+
+::: {.rh-section}
+## Try it
+
+Enter the numbers of your portfolio to see what the extra point is worth and which loss would wipe out the gain. Nothing you type leaves the browser.
+
+```{=html}
+<link rel="stylesheet" href="../assets/case35/sim.css?v=1">
+<div id="hpr-app" data-src="../assets/case35/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous"></script>
+<script src="../assets/case35/core.js?v=1"></script>
+<script src="../assets/case35/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## 1. The effect
+
+| Contracts lost per 100, for each extra point | Estimate | 95% interval |
+|---|---|---|
+| Average contract | 0.36 | 0.16 to 0.53 |
+| Average insurer | 0.13 | 0.00 to 0.26 |
+| Contracts with 1 or 2 lives | 0.26 | 0.06 to 0.45 |
+| Contracts with 3 to 5 lives | 0.49 | 0.20 to 0.73 |
+| Contracts with 6 to 29 lives | 0.42 | 0.21 to 0.60 |
+
+*The interval redraws whole insurers. For the average insurer, each one has the same weight in each year. The rows by size are for the average contract.*
+
+* **Why two numbers.** The average contract gives more weight to insurers with more contracts, and five insurers hold 58% of the weight. Without those five, the effect is 0.26 (0.06 to 0.42).
+* **The sizes are not clearly different from each other.** The intervals overlap.
+* **The next increase showed no clear effect.** Renewal followed what was paid, not what was coming.
+:::
+
+::: {.rh-section}
+## 2. The tests that could have broken the result
+
+If the comparison works, it must give zero where the increase does not change.
+
+| Test | Contracts lost per 100, for each point | 95% interval |
+|---|---|---|
+| February against March, no change of cycle | -0.04 | -0.20 to 0.10 |
+| Contracts outside the pool | 0.05 | -0.35 to 0.51 |
+| Increase one cycle further ahead, not yet known | -0.04 | -0.25 to 0.19 |
+
+*A negative number means contracts gained.*
+
+From 2015 to 2024, all three came out near zero. The first is the strongest. The second has a wide interval and, on its own, would not rule out an effect as large as the one measured.
+
+The result also holds without 2019 and 2020 (0.35), only with the cases where the two sources of the increase match (0.35), and with other rules for removing changes of codes (0.34 to 0.37).
+:::
+
+::: {.rh-section}
+## 3. The year kept for the end
+
+I fixed code, filters and weights before downloading the 2026 files. Then I opened the boundary of May 2025, with 158 insurers and 273,606 contracts.
+
+| 2025 | Contracts lost per 100, for each point | 95% interval |
+|---|---|---|
+| Average contract | 0.10 | -1.03 to 0.61 |
+| Average insurer | 0.01 | -0.22 to 0.20 |
+| Control: February against March (should be zero) | -1.21 | -3.86 to 0.11 |
+
+**It did not confirm.** The interval includes zero, and it also includes the 0.36 of the earlier years. The rule I wrote before opening it would call this "supported", because the sign is the expected one and the interval contains the old value. The rule was too loose: the right reading is inconclusive. The control points the same way: in 2025 it was far from zero and very imprecise, a sign that that year's rates moved for other reasons.
+
+**What I saw after opening it, which therefore is not evidence:**
+
+* Two insurers decide the sign of 2025. Without the largest, with 25% of the weight, it would be a loss of 0.42 (0.02 to 0.63). Without the second, with 13%, it would be a gain of 0.33 (from a loss of 0.50 to a gain of 1.25). Without both, a loss of 0.28 (from a loss of 0.51 to a gain of 0.04).
+* With all eleven years together, the effect is 0.32 (0.06 to 0.50) for the average contract and 0.12 (0.00 to 0.23) for the average insurer.
+
+**Knowing the effect did not help predict each insurer's renewal.** Repeating last year's rate missed by 12.5 points in 2025; adjusting it for the increase missed by 13.2. The increase explains a small part of what moves the rate up and down.
+:::
+
+::: {.rh-section}
+## 4. Does the extra point pay?
+
+An example with made-up numbers: a thousand contracts of R$ 12,000 a year, a 10% margin, replacing a contract costs 30% of the yearly premium, and the count runs for up to three years.
+
+| Three extra points of increase | Value |
+|---|---|
+| Extra contracts lost at the next renewal | 11 (5 to 16) |
+| Change in margin over three years | R$ 786,000 (R$ 754,000 to R$ 825,000) |
+| The same, if those who leave used nothing of the plan | R$ 578,000 (R$ 451,000 to R$ 734,000) |
+| Loss that would wipe out the gain | 4.5 contracts per 100, for each point |
+| Loss measured | 0.36 |
+
+There is plenty of room because the extra point applies to everyone who stays, and few leave.
+
+**What if the healthiest leave?** They probably do. Strombom, Buchmueller and Feldstein (2002) found that younger, healthier employees are two to four times more sensitive to price than older ones and those with recent illness. So the last count takes the extreme: the extra contracts lost had no claims, and all the spending stays with the others. The gain falls by about a quarter, but does not vanish.
+
+**This does not mean "raise more".** Three things are left out:
+
+* people who leave a contract that stays, above all the healthy ones;
+* large increases several years in a row, which may wear customers out;
+* a stronger reaction than the one measured, for increases larger than those seen here.
+
+An insurer can measure all three with its own data.
+:::
+
+::: {.rh-section}
+## What was already known
+
+Buchmueller and Feldstein (1997) used a change of policy at the University of California: people whose premium rose by less than ten dollars switched plans about five times as often as those with no increase. Handel (2013) showed the other side: at a large firm inertia was strong, and reducing it made adverse selection worse. Dafny (2010) found signs of market power in
+company plans in the United States.
+
+Here the decision is, almost always, a small Brazilian company's, and leaving may mean another insurer or no plan at all. I found no other study using this ANS cycle boundary, but the search was not exhaustive.
+:::
+
+::: {.rh-section}
+## Limits
+
+* **I cannot see why a contract left.** Moving to another insurer, going without a plan, closing the company and changing the contract code all look the same.
+* **The insurer itself may end contracts.** If it ends more of them where it raises more, that is part of the effect.
+* **There are no medical costs and no prices in reais.** The registry has only the percentage. Margin and replacement cost are your inputs.
+* **The effect holds near the changes observed.** Nine in ten were between 9 points less and 11 more. It does not apply to a 40% increase.
+* **It holds for the pools**, almost always contracts with fewer than 30 lives. It does not hold for individual plans or large companies.
+* **Contracts whose plans had different increases were left out.** They are few.
+* **It measures one renewal.** An unhappy customer may leave two years later.
+* **2025 was inconclusive.** The count is worth repeating on the 2026 boundary, once the data exist.
+:::
+
+::: {.rh-section}
+## Applied to your business
+
+Insurer, broker, subscription software, gym, school: a company that raises prices on different dates for similar customers may already have a comparison like this in house. The work starts by finding that boundary in your contracts, measuring how many customers a point costs and, with what each one costs you, finding out whether those who leave are the profitable ones. It starts with the
+<a href="../oquant.html#packages">Data and AI Diagnostic</a> and runs in your environment.
+:::
+
+::: {.rh-section}
+## Code
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/health-plan-renewal-pricing">github.com/rhozon/health-plan-renewal-pricing</a>
+</p>
+```
+
+With Python 3.12 or newer, Node 18 or newer and about 2 GB free in the folder given in `RENEWAL_DATA`:
+
+```bash
+pip install -e ".[dev]"
+python scripts/fetch.py 2015 2026     # downloads the ANS registry
+python scripts/cells.py 2015 2024     # renewal by insurer and month
+python scripts/study.py               # effect, controls and robustness
+python scripts/validate_exits.py      # checks against the member records
+python scripts/holdout.py             # the 2025 boundary
+python scripts/after_holdout.py       # what was seen afterwards
+python scripts/negotiation_check.py 2022 2023  # notices without a final percentage
+python scripts/example.py             # the example of section 4
+python scripts/export_app.py
+pytest -v
+```
+
+The suite has **23 tests**. Among them: the estimator recovers a known effect in simulated data; a contract with several plans counts once; and the page's JavaScript against Python on 300 random cases.
+:::
+
+::: {.rh-section}
+## References
+
+- Agência Nacional de Saúde Suplementar. Increases of group plans, pooled increase percentages, members and plan characteristics, open data. [dadosabertos.ans.gov.br](https://dadosabertos.ans.gov.br/FTP/PDA/)
+- Buchmueller, T. C. and Feldstein, P. J. (1997). The Effect of Price on Switching among Health Plans. *Journal of Health Economics*, 16(2), 231-247. [doi:10.1016/s0167-6296(96)00531-0](https://doi.org/10.1016/s0167-6296%2896%2900531-0)
+- Cameron, A. C., Gelbach, J. B. and Miller, D. L. (2008). Bootstrap-Based Improvements for Inference with Clustered Errors. *Review of Economics and Statistics*, 90(3), 414-427. [doi:10.1162/rest.90.3.414](https://doi.org/10.1162/rest.90.3.414)
+- Dafny, L. (2010). Are Health Insurance Markets Competitive? *American Economic Review*, 100(4), 1399-1431. [doi:10.1257/aer.100.4.1399](https://doi.org/10.1257/aer.100.4.1399)
+- Handel, B. R. (2013). Adverse Selection and Inertia in Health Insurance Markets: When Nudging Hurts. *American Economic Review*, 103(7), 2643-2682. [doi:10.1257/aer.103.7.2643](https://doi.org/10.1257/aer.103.7.2643)
+- Strombom, B. A., Buchmueller, T. C. and Feldstein, P. J. (2002). Switching Costs, Price Sensitivity and Health Plan Choice. *Journal of Health Economics*, 21(1), 89-116. [doi:10.1016/s0167-6296(01)00124-2](https://doi.org/10.1016/s0167-6296%2801%2900124-2)
+:::

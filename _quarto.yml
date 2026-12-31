@@ -41,6 +41,7 @@ project:
     - portfolio/b2b-lead-scoring-mlops.qmd
     - portfolio/perishable-replenishment.qmd
     - portfolio/drug-tender-pricing.qmd
+    - portfolio/health-plan-renewal-pricing.qmd
     - teaching.qmd
     - oquant.qmd
     - contact.qmd

@@ -1,0 +1,229 @@
+---
+title: ""
+pagetitle: "Quantos Contratos um Reajuste Custa? Estudo de Caso"
+description: "Uma operadora de plano de saúde reajusta o preço e perde parte dos contratos. Com 1,5 milhão de renovações possíveis no registro público da ANS, quase todas de pequenas empresas, este caso compara quem renovou em abril com quem renovou em maio e mede quantos contratos cada ponto de reajuste custa, com um simulador que roda no navegador."
+lang: pt-BR
+toc: false
+---
+
+::: {.rh-section}
+<div class="rh-kicker">Estudo de Caso 35 · Dezembro de 2026</div>
+# Quantos Contratos um Reajuste Custa?
+
+<p style="font-family:'IBM Plex Mono',monospace; font-size:.8rem; letter-spacing:.02em;">
+Precificação · Renovação e cancelamento · Planos de saúde empresariais · Inferência causal · Bootstrap por operadora · Testes de controle · DuckDB · Python · JavaScript · 23 testes
+</p>
+:::
+
+::: {.rh-section}
+## A pergunta de negócio
+
+Uma operadora vai reajustar os planos das pequenas empresas. Se subir mais um ponto, quantos contratos perde a mais? E o ponto extra paga essa perda?
+
+Comparar operadoras que reajustaram muito com as que reajustaram pouco não responde. Quem reajusta muito pode ter outros problemas, como custo alto ou rede ruim, que também afastam clientes.
+
+**A resposta curta.**
+
+* **Cada ponto a mais custou cerca de 0,36 contrato a cada 100**, com intervalo de 95% de 0,16 a 0,53. É o resultado de 2015 a 2024, para o contrato médio.
+* **Na operadora média o efeito é menor:** 0,13 a cada 100, com intervalo de zero a 0,26. As maiores operadoras puxam o primeiro número.
+* **Nesse nível de perda, o ponto extra se paga.** No exemplo da seção 4, a perda teria de ser 12 vezes maior para zerar o ganho. Mesmo que os contratos perdidos fossem só de gente que não usa o plano, sobraria ganho.
+
+**O principal limite:** o ano de 2025, que deixei para abrir só no fim, não confirmou nem desmentiu o efeito. A estimativa foi de 0,10 contrato perdido a cada 100, mas o intervalo vai de uma perda de 0,61 a um ganho de 1,03, e um dos testes de controle saiu ruim nesse ano.
+:::
+
+::: {.rh-section}
+## Por que abril e maio
+
+A regra da ANS cria a comparação. Contratos com menos de 30 vidas ficam num **agrupamento**: a operadora calcula um reajuste único para todos eles, e ele vale de maio de um ano a abril do seguinte, no mês de aniversário de cada contrato.
+
+Então quem faz aniversário em abril paga o reajuste do ciclo velho, e quem faz em maio paga o do ciclo novo. São contratos da mesma operadora, separados por um mês, com reajustes diferentes. Em 77% dos casos com reajuste declarado, a diferença passa de um ponto.
+
+A conta tem três partes:
+
+1. Para cada operadora e ano, vejo quanto a renovação mudou de abril para maio.
+2. Comparo com quanto o reajuste mudou de abril para maio.
+3. Desconto o que mudou para todo mundo naquele ano, e também o reajuste seguinte que cada grupo podia esperar.
+
+**Renovar**, aqui, é o contrato aparecer de novo no registro de reajustes 11 a 13 meses depois. Quem não aparece "não renovou nos registros". Pode ter cancelado, trocado de código ou sido encerrado pela operadora.
+:::
+
+::: {.rh-section}
+## Os dados
+
+Uso o registro aberto da ANS em que cada operadora informa o reajuste de cada contrato coletivo.
+
+* **1.502.473 renovações possíveis** em 230 operadoras: contratos com aniversário em abril ou maio, de 2015 a 2024. O mesmo contrato conta de novo a cada ano. Em média, 77,5% renovaram.
+* **1.334.508 entram na estimativa**, de 224 operadoras. Nas outras falta o percentual declarado de algum dos ciclos necessários.
+* **Só entram operadoras com ao menos 30 contratos** em cada um dos dois meses.
+* **73 casos ficaram de fora** porque quase todos os contratos da operadora sumiram de uma vez, sinal de troca de código. A regra olha os dois meses juntos e nunca olha o reajuste.
+* **O reajuste foi conferido em duas fontes.** Em 95% dos casos com reajuste declarado, a mudança vista nos contratos bate com a do percentual que a operadora informou para o ciclo.
+
+**Sumir do registro significa sair?** Comparei com outra base da ANS, a de beneficiários, em cinco estados. Nas operadoras em que mais contratos somem, mais gente cancela: 34% ao ano no terço de cima, contra 21% no de baixo. A correlação é de 0,39 (0,08 a 0,68) em 37 operadoras. A medida serve, mas é ruidosa.
+
+Não cito operadoras.
+:::
+
+::: {.rh-section}
+## Experimente
+
+Ponha os números da sua carteira e veja quanto o ponto extra rende e qual perda zeraria o ganho. Nada do que você digita sai do navegador.
+
+```{=html}
+<link rel="stylesheet" href="../../assets/case35/sim.css?v=1">
+<div id="hpr-app" data-src="../../assets/case35/data.json?v=1"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous"></script>
+<script src="../../assets/case35/core.js?v=1"></script>
+<script src="../../assets/case35/sim.js?v=1"></script>
+```
+:::
+
+::: {.rh-section}
+## 1. O efeito
+
+| Contratos perdidos a cada 100, por ponto a mais | Estimativa | Intervalo de 95% |
+|---|---|---|
+| Contrato médio | 0,36 | 0,16 a 0,53 |
+| Operadora média | 0,13 | 0,00 a 0,26 |
+| Contratos de 1 ou 2 vidas | 0,26 | 0,06 a 0,45 |
+| Contratos de 3 a 5 vidas | 0,49 | 0,20 a 0,73 |
+| Contratos de 6 a 29 vidas | 0,42 | 0,21 a 0,60 |
+
+*O intervalo sorteia de novo as operadoras inteiras. Na operadora média, cada operadora tem o mesmo peso em cada ano. As linhas por tamanho são para o contrato médio.*
+
+* **Por que dois números.** O contrato médio dá mais peso a quem tem mais contratos, e cinco operadoras somam 58% do peso. Sem as cinco, o efeito é 0,26 (0,06 a 0,42).
+* **Os tamanhos não são claramente diferentes entre si.** Os intervalos se sobrepõem.
+* **O reajuste seguinte não mostrou efeito claro.** A renovação acompanhou o que foi pago, não o que vinha depois.
+:::
+
+::: {.rh-section}
+## 2. Os testes que podiam derrubar o resultado
+
+Se a comparação funciona, ela tem de dar zero onde não há mudança de reajuste.
+
+| Teste | Contratos perdidos a cada 100, por ponto | Intervalo de 95% |
+|---|---|---|
+| Fevereiro contra março, sem troca de ciclo | -0,04 | -0,20 a 0,10 |
+| Contratos fora do agrupamento | 0,05 | -0,35 a 0,51 |
+| Reajuste de um ciclo adiante, ainda desconhecido | -0,04 | -0,25 a 0,19 |
+
+*Número negativo quer dizer contratos ganhos.*
+
+De 2015 a 2024, os três deram perto de zero. O primeiro é o mais forte. O segundo tem intervalo largo e, sozinho, não descartaria um efeito igual ao medido.
+
+O resultado também resiste sem 2019 e 2020 (0,35), só com os casos em que as duas fontes do reajuste batem (0,35) e com outras regras para tirar troca de código (0,34 a 0,37).
+:::
+
+::: {.rh-section}
+## 3. O ano guardado para o fim
+
+Fixei código, filtros e pesos antes de baixar os arquivos de 2026. Depois abri a virada de maio de 2025, com 158 operadoras e 273.606 contratos.
+
+| 2025 | Contratos perdidos a cada 100, por ponto | Intervalo de 95% |
+|---|---|---|
+| Contrato médio | 0,10 | -1,03 a 0,61 |
+| Operadora média | 0,01 | -0,22 a 0,20 |
+| Controle: fevereiro contra março (deveria dar zero) | -1,21 | -3,86 a 0,11 |
+
+**Não confirmou.** O intervalo inclui zero e também inclui o 0,36 dos anos anteriores. A regra que escrevi antes de abrir chamaria isso de "apoiado", porque o sinal é o esperado e o intervalo contém o valor antigo. A regra era frouxa demais: a leitura correta é inconclusivo. O controle reforça isso: em 2025 ele ficou longe de zero e muito impreciso, sinal de que as taxas daquele ano oscilaram por outros motivos.
+
+**O que vi depois de abrir, e por isso não conta como prova:**
+
+* Duas operadoras decidem o sinal de 2025. Sem a maior, com 25% do peso, seria uma perda de 0,42 (0,02 a 0,63). Sem a segunda, com 13%, seria um ganho de 0,33 (de uma perda de 0,50 a um ganho de 1,25). Sem as duas, uma perda de 0,28 (de uma perda de 0,51 a um ganho de 0,04).
+* Juntando os onze anos, o efeito é 0,32 (0,06 a 0,50) para o contrato médio e 0,12 (0,00 a 0,23) para a operadora média.
+
+**Saber o efeito não ajudou a prever a renovação de cada operadora.** Repetir a taxa do ano anterior errou 12,5 pontos em 2025; ajustar pelo reajuste errou 13,2. O reajuste explica uma parte pequena do que faz a taxa subir e descer.
+:::
+
+::: {.rh-section}
+## 4. O ponto extra se paga?
+
+Um exemplo com números inventados: mil contratos de R$ 12 mil por ano, margem de 10%, repor um contrato custa 30% do valor anual, e a conta vai até três anos.
+
+| Três pontos a mais de reajuste | Valor |
+|---|---|
+| Contratos perdidos a mais na próxima renovação | 11 (5 a 16) |
+| Mudança na margem em três anos | R$ 786 mil (R$ 754 mil a R$ 825 mil) |
+| A mesma conta, se quem sai não usasse nada do plano | R$ 578 mil (R$ 451 mil a R$ 734 mil) |
+| Perda que zeraria o ganho | 4,5 contratos a cada 100, por ponto |
+| Perda medida | 0,36 |
+
+A folga é grande porque o ponto extra vale para todos os que ficam, e poucos saem.
+
+**E se saírem os mais saudáveis?** É provável. Strombom, Buchmueller e Feldstein (2002) acharam que empregados mais jovens e saudáveis são de duas a quatro vezes mais sensíveis a preço que os mais velhos e com doença recente. Por isso a última conta usa o extremo: os contratos perdidos a mais não gastavam nada, e toda a despesa fica com os demais. O ganho cai cerca de um quarto, mas não some.
+
+**Isso não quer dizer "reajuste mais".** Três coisas ficam fora da conta:
+
+* pessoas que saem de um contrato que continua, sobretudo as saudáveis;
+* reajustes altos em anos seguidos, que podem cansar o cliente;
+* uma reação mais forte que a medida, em aumentos maiores que os vistos aqui.
+
+Uma operadora consegue medir as três com seus próprios dados.
+:::
+
+::: {.rh-section}
+## O que já se sabia
+
+Buchmueller e Feldstein (1997) usaram uma mudança de regra na Universidade da Califórnia: quem teve aumento de menos de dez dólares trocou de plano cerca de cinco vezes mais que quem não teve aumento. Handel (2013) mostrou o outro lado: numa grande empresa, a inércia era forte, e reduzi-la agravava a seleção adversa. Dafny (2010) achou sinais de poder de mercado
+nos planos empresariais dos Estados Unidos.
+
+Aqui quem decide é, quase sempre, uma pequena empresa brasileira, e a saída pode ser para outra operadora ou para plano nenhum. Não encontrei outro estudo que use essa virada de ciclo da ANS, mas a busca não foi exaustiva.
+:::
+
+::: {.rh-section}
+## Limites
+
+* **Não vejo o motivo da saída.** Trocar de operadora, ficar sem plano, fechar a empresa e trocar o código do contrato aparecem do mesmo jeito.
+* **A própria operadora pode encerrar contratos.** Se ela encerra mais onde reajusta mais, isso entra no efeito.
+* **Não há custo assistencial nem preço em reais.** O registro traz só o percentual. Margem e custo de reposição são entradas suas.
+* **O efeito vale perto das mudanças vistas.** Nove em cada dez ficaram entre 9 pontos a menos e 11 a mais. Não serve para um reajuste de 40%.
+* **Vale para os agrupamentos**, quase sempre contratos com menos de 30 vidas. Não vale para plano individual nem para grande empresa.
+* **Contratos cujos planos tiveram reajustes diferentes ficaram de fora.** São poucos.
+* **Mede uma renovação.** Um cliente insatisfeito pode sair dois anos depois.
+* **2025 ficou inconclusivo.** Vale repetir a conta com a virada de 2026, quando os dados existirem.
+:::
+
+::: {.rh-section}
+## Aplicado ao seu negócio
+
+Operadora, corretora, software por assinatura, academia, escola, seguro: quem reajusta em datas diferentes para clientes parecidos pode já ter uma comparação dessas dentro de casa. O trabalho começa por achar essa virada nos seus contratos, medir quantos clientes o ponto custa e, com o custo de cada um, descobrir se quem sai é quem dá lucro. Começa com o
+<a href="../oquant.html#packages">Diagnóstico de Dados e IA</a> e roda no seu ambiente.
+:::
+
+::: {.rh-section}
+## Código
+
+```{=html}
+<p>
+<a class="rh-btn" href="https://github.com/rhozon/health-plan-renewal-pricing">github.com/rhozon/health-plan-renewal-pricing</a>
+</p>
+```
+
+Com Python 3.12 ou mais novo, Node 18 ou mais novo e cerca de 2 GB livres na pasta indicada em `RENEWAL_DATA`:
+
+```bash
+pip install -e ".[dev]"
+python scripts/fetch.py 2015 2026     # baixa o registro da ANS
+python scripts/cells.py 2015 2024     # renovação por operadora e mês
+python scripts/study.py               # efeito, controles e robustez
+python scripts/validate_exits.py      # confere com os beneficiários
+python scripts/holdout.py             # a virada de 2025
+python scripts/after_holdout.py       # o que foi visto depois
+python scripts/negotiation_check.py 2022 2023  # avisos sem percentual final
+python scripts/example.py             # o exemplo da seção 4
+python scripts/export_app.py
+pytest -v
+```
+
+A suíte tem **23 testes**. Entre eles: o estimador recupera um efeito conhecido em dados simulados; um contrato com vários planos conta uma vez; e o JavaScript da página contra o Python em 300 casos sorteados.
+:::
+
+::: {.rh-section}
+## Referências
+
+- Agência Nacional de Saúde Suplementar. Reajustes de planos coletivos, percentuais de reajuste de agrupamento, beneficiários e características dos planos, dados abertos. [dadosabertos.ans.gov.br](https://dadosabertos.ans.gov.br/FTP/PDA/)
+- Buchmueller, T. C. e Feldstein, P. J. (1997). The Effect of Price on Switching among Health Plans. *Journal of Health Economics*, 16(2), 231-247. [doi:10.1016/s0167-6296(96)00531-0](https://doi.org/10.1016/s0167-6296%2896%2900531-0)
+- Cameron, A. C., Gelbach, J. B. e Miller, D. L. (2008). Bootstrap-Based Improvements for Inference with Clustered Errors. *Review of Economics and Statistics*, 90(3), 414-427. [doi:10.1162/rest.90.3.414](https://doi.org/10.1162/rest.90.3.414)
+- Dafny, L. (2010). Are Health Insurance Markets Competitive? *American Economic Review*, 100(4), 1399-1431. [doi:10.1257/aer.100.4.1399](https://doi.org/10.1257/aer.100.4.1399)
+- Handel, B. R. (2013). Adverse Selection and Inertia in Health Insurance Markets: When Nudging Hurts. *American Economic Review*, 103(7), 2643-2682. [doi:10.1257/aer.103.7.2643](https://doi.org/10.1257/aer.103.7.2643)
+- Strombom, B. A., Buchmueller, T. C. e Feldstein, P. J. (2002). Switching Costs, Price Sensitivity and Health Plan Choice. *Journal of Health Economics*, 21(1), 89-116. [doi:10.1016/s0167-6296(01)00124-2](https://doi.org/10.1016/s0167-6296%2801%2900124-2)
+:::
